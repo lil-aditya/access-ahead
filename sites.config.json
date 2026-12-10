@@ -1,0 +1,45 @@
+{
+  "sites": {
+    "planner": {
+      "folder": "sites/planner",
+      "network": "access_ahead",
+      "port": 8090
+    },
+    "cafe": {
+      "folder": "sites/cafe",
+      "network": "saltgrass_cafe",
+      "port": 8091
+    },
+    "museum": {
+      "folder": "sites/museum",
+      "network": "wrenmouth_sea_museum",
+      "port": 8092
+    },
+    "theatre": {
+      "folder": "sites/theatre",
+      "network": "gull_street_playhouse",
+      "port": 8093
+    },
+    "streets": {
+      "folder": "sites/streets",
+      "network": "wrenmouth_streets",
+      "port": 8094
+    }
+  },
+  "environments": {
+    "local": {
+      "planner": "http://127.0.0.1:8090",
+      "cafe": "http://localhost:8091",
+      "museum": "http://localhost:8092",
+      "theatre": "http://localhost:8093",
+      "streets": "http://localhost:8094"
+    },
+    "production": {
+      "planner": "",
+      "cafe": "",
+      "museum": "",
+      "theatre": "",
+      "streets": ""
+    }
+  }
+}

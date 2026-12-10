@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wrenmouth_streets",
+      "front_man": "streets_desk",
+      "aliases": [
+        "wrenmouth_streets",
+        "streets_desk"
+      ],
+      "url": "wrenmouth_streets"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

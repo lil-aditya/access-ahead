@@ -1,0 +1,130 @@
+# Access Statement kit
+
+Open source building blocks for publishing a venue's **measured access facts** on the open
+agentic web, and for checking them against a visitor's needs **on the visitor's own device**.
+
+- A venue describes itself once in an access statement (`access-statement/1`, a JSON
+  document; see [`access-statement.schema.json`](access-statement.schema.json)).
+- Its page shows a readable access guide for any date.
+- Any agentic website can ask the venue's agent for its facts for a date, through a shared
+  `get_access_facts` read. The request carries only the date.
+- A planning site checks the facts against its visitor's needs in code. The needs never
+  leave that site's page.
+
+The kit has no dependencies. Every module is plain ES2022 and runs in a page, in an
+action-bridge frame and in Node.
+
+## Why
+
+Most "accessible: yes" labels are useless to the people who need them. A wheelchair user
+needs the width of the narrowest door. A hard-of-hearing visitor needs to know whether
+tonight's performance is captioned. Someone who uses a Changing Places toilet needs to know
+whether there is one, or where the nearest is and when it closes. Today the answer means
+calling ahead, venue by venue, and often telling a stranger about your body.
+
+The kit turns that phone call into a fact any agent can read, and keeps the visitor's
+needs with the visitor.
+
+## The modules
+
+| File | What it does |
+| --- | --- |
+| `access-facts.js` | `AccessFacts.forDate(statement, date)` works out the facts for one date: opening hours, closed dates, recurring sessions and their date-dependent features (a captioned Thursday, a signed first Friday), quiet times, the next date of each feature, and dated notices, such as a lift out of service. `AccessFacts.sanitize(raw)` rebuilds facts received from another origin, keeping only known fields with the right types. `AccessFacts.problems(statement)` lists mistakes in a statement. |
+| `access-match.js` | `AccessMatch.evaluate(needs, facts)` checks each need against the facts and returns one verdict per need: `fits`, `partial`, `no` or `unknown`. Each verdict comes with the measured reason ("The door is 85 cm wide; your chair is 68 cm."), and every `unknown` comes with the question to ask the venue. It also gives an overall result: works, works with care, check first, doesn't work, or not open that day. |
+| `access-actions.js` | `AccessActions.factsAction({loadStatement, shared})` makes the `get_access_facts` action for the agentify-website runtime: a local read for the venue's own assistant, or (`shared: true`) a bridge read that every site may call. |
+| `access-guide.js`, `access-guide.css` | `AccessGuide.render(container, facts)` renders the facts for people: headline marks, each section with measurements, notices, sessions and the date they were last checked. DOM building only, so it works under a strict CSP and Trusted Types. |
+| `access-page.js` | `AccessPage.mount(container, {loadStatement})` adds a date picker and the guide to a venue page in one call. |
+| `access-route.js` | Journeys between places. A town publishes its street network (`street-network/1`): places, bus stops, and paths with measured length, gradient, width, surface, kerbs and steps, plus dated works. `AccessRoute.forDate(network, date)` applies the day's works; `AccessRoute.leg(needs, net, from, to)` finds the best route this visitor can use. It names any detour and why, offers a gentler way round steep or rough stretches, and when nothing works, suggests a bus stop reachable at each end. `AccessRoute.sanitize(raw)` cleans a network from another origin. |
+| `access-map.js` | `AccessMap.render(container, net, {limits, routes})` draws the network as an SVG map coloured for a visitor (usable, take care, not usable), with works marked and routes on top. DOM building only. |
+| `tests/kit.test.mjs` | Node tests: `node --test "access-kit/tests/*.test.mjs"`. |
+
+## Add it to a venue's agentic website
+
+The venue's site is made with the
+[agentify-website skill](https://github.com/cognizant-ai-labs/agentic-web/tree/main/skills/agentify-website),
+so it already has `runtime/`, `site-actions.js` and `bridge/bridge-actions.js`.
+
+1. Copy this folder into the site as `kit/`.
+2. Write the statement. Measure things: door widths in cm, the highest step, the number of
+   steps to each floor. Leave out anything you have not measured; the kit says "not known"
+   for it. Add the date and who measured.
+3. In `site-actions.js`, for the venue's own assistant:
+
+   ```js
+   import { AccessActions } from "./kit/access-actions.js";
+   actions.register(AccessActions.factsAction({ loadStatement: async () => statement }));
+   ```
+
+4. In `bridge/bridge-actions.js`, for every other agentic website:
+
+   ```js
+   import { AccessActions } from "../kit/access-actions.js";
+   actions.register(AccessActions.factsAction({ loadStatement: async () => statement, shared: true }));
+   ```
+
+5. List `get_access_facts` in `actions.agentTools` in `agent-manifest.json`, and rebuild.
+6. On the page, show the guide:
+
+   ```js
+   import { AccessPage } from "./kit/access-page.js";
+   AccessPage.mount(document.querySelector("#access-guide"), { loadStatement: async () => statement });
+   ```
+
+A venue with live session data, such as wheelchair spaces left at each performance, passes
+`enrich: session => ({wheelchairSpaces, wheelchairSpacesLeft})` to both calls.
+
+A venue can also share its whole statement, so a planning page can work out many dates
+without telling the venue which ones (`AccessFacts.fromStatement(payload, date)` on the
+caller's side):
+
+```js
+actions.register(AccessActions.statementAction({ loadStatement: async () => statement, shared: true }));
+```
+
+## Publish a street network (a town, a campus, a park)
+
+```js
+import { AccessActions } from "../kit/access-actions.js";
+actions.register(AccessActions.streetNetworkAction({ loadNetwork: async () => network, shared: true }));
+```
+
+A planning site fetches it for a date and works out routes for its own visitor:
+
+```js
+import { AccessRoute } from "./kit/access-route.js";
+const net = AccessRoute.sanitize(rawNetworkFromTheTown);
+const leg = AccessRoute.leg({ mobility: "manual_wheelchair", chairWidthCm: 64 }, net, "cafe", "theatre");
+// leg.verdict, leg.detail ("710 m, about 15 min, by ..."), leg.warnings, leg.gentler, leg.bus
+```
+
+The town's route check on its own page can take the visitor's needs there; the shared read
+never needs them.
+
+## Check a visitor's needs on a planning site
+
+```js
+import { AccessFacts } from "./kit/access-facts.js";
+import { AccessMatch } from "./kit/access-match.js";
+
+const facts = AccessFacts.sanitize(rawFactsFromTheVenue);
+const result = AccessMatch.evaluate({ mobility: "powered_wheelchair", chairWidthCm: 68, changingPlaces: true }, facts);
+// result.overallText: "Works, with care"; result.checks: one verdict per need, with reasons;
+// result.questions: what to ask the venue for anything it has not measured.
+```
+
+Access Ahead (`sites/planner/`) shows two ways to get the raw facts without any model
+retyping them: it calls a venue's bridge directly when the visitor presses "Ask", and it
+reads the venue's own `get_access_facts` receipts while its assistant runs the venue's
+network (`sites/planner/js/facts-observer.js`).
+
+## Needs
+
+`AccessMatch.normalize()` accepts: `mobility` (`none`, `walking_aid`, `manual_wheelchair`,
+`powered_wheelchair`, `scooter`), `chairWidthCm`, `maxStepCm`, `stairs` (`yes`, `few`, `no`),
+`maxWalkM`, and the booleans `accessibleToilet`, `changingPlaces`, `hearingLoop`,
+`captions`, `signLanguage`, `audioDescription`, `largePrint`, `quiet`, `assistanceDog`,
+`restSeating`, `companion` and `blueBadge`. They are functional needs, never diagnoses.
+
+## License
+
+Apache License 2.0, like the agentic-web runtime it plugs into.

@@ -1,0 +1,6 @@
+node_modules/
+screenshots/
+*.jsonl
+.DS_Store
+.wrangler/
+.netlify/

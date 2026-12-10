@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:access-statement-kit:access-statement:1",
+  "title": "Access Statement",
+  "description": "A venue's measured access facts, in the Access Statement kit's format (access-statement/1). Every measurement is optional: a missing fact is reported as 'not known', never guessed. Recurring sessions and dated notices make the facts change with the date asked.",
+  "type": "object",
+  "required": ["kit", "venue", "verified"],
+  "$defs": {
+    "isoDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+    "day": { "enum": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] },
+    "on": {
+      "description": "When something recurs: weekly days, one weekday of each month (nth 1-5, or -1 for the last), or exact dates.",
+      "type": "object",
+      "properties": {
+        "days": { "type": "array", "items": { "$ref": "#/$defs/day" } },
+        "nth": { "type": "integer", "minimum": -1, "maximum": 5 },
+        "day": { "$ref": "#/$defs/day" },
+        "dates": { "type": "array", "items": { "$ref": "#/$defs/isoDate" } }
+      },
+      "additionalProperties": false
+    },
+    "feature": { "enum": ["captioned", "sign_language", "audio_described", "relaxed", "quiet", "touch_tour"] },
+    "cm": { "type": ["number", "null"], "minimum": 0, "maximum": 500 },
+    "flag": { "type": ["boolean", "null"] },
+    "text": { "type": ["string", "null"], "maxLength": 300 }
+  },
+  "properties": {
+    "kit": { "const": "access-statement/1" },
+    "venue": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "kind": { "type": "string", "description": "Such as cafe, museum, theatre, shop or park." },
+        "address": { "type": "string" },
+        "page": { "type": "string", "description": "The venue's public page." },
+        "phone": { "type": "string" },
+        "fictional": { "type": "boolean" }
+      }
+    },
+    "verified": {
+      "type": "object",
+      "required": ["date"],
+      "properties": {
+        "date": { "$ref": "#/$defs/isoDate", "description": "When the facts were last measured or checked." },
+        "by": { "type": "string", "description": "Who measured them, such as 'Our staff with a tape measure'." }
+      }
+    },
+    "opening": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["days", "from", "to"],
+        "properties": {
+          "days": { "type": "array", "items": { "$ref": "#/$defs/day" } },
+          "from": { "$ref": "#/$defs/time" },
+          "to": { "$ref": "#/$defs/time" }
+        }
+      }
+    },
+    "closedDates": { "type": "array", "items": { "$ref": "#/$defs/isoDate" } },
+    "sessionsRequired": { "type": "boolean", "description": "True when visits happen only at sessions, such as a theatre's performances." },
+    "entrance": {
+      "type": "object",
+      "properties": {
+        "stepFree": { "$ref": "#/$defs/flag", "description": "There is a way in with no steps." },
+        "route": { "$ref": "#/$defs/text", "description": "Where the step-free way in is." },
+        "maxStepCm": { "$ref": "#/$defs/cm", "description": "The highest single step on that way in." },
+        "doorWidthCm": { "$ref": "#/$defs/cm", "description": "The clear width of the narrowest door on that way in." },
+        "automaticDoor": { "$ref": "#/$defs/flag" },
+        "main": { "$ref": "#/$defs/text", "description": "The main entrance, if it differs." }
+      }
+    },
+    "lift": {
+      "type": ["object", "null"],
+      "properties": {
+        "doorWidthCm": { "$ref": "#/$defs/cm" },
+        "inService": { "type": "boolean", "description": "Leave out: dated notices with affects 'lift' take it out of service on their dates." },
+        "note": { "$ref": "#/$defs/text" }
+      }
+    },
+    "floors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "what": { "$ref": "#/$defs/text" },
+          "stepFree": { "$ref": "#/$defs/flag", "description": "Reachable without steps from the step-free way in." },
+          "viaLift": { "type": "boolean", "description": "Reached by the lift." },
+          "steps": { "type": ["integer", "null"], "minimum": 0 },
+          "note": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "toilets": {
+      "type": "object",
+      "properties": {
+        "accessible": { "$ref": "#/$defs/flag" },
+        "doorWidthCm": { "$ref": "#/$defs/cm" },
+        "transfer": { "$ref": "#/$defs/text", "description": "Transfer side, rails, emergency cord." },
+        "changingPlaces": { "$ref": "#/$defs/flag", "description": "A Changing Places toilet, with a hoist and an adult changing bench." },
+        "nearestChangingPlaces": { "$ref": "#/$defs/text", "description": "Where the nearest one is, with its hours." }
+      }
+    },
+    "hearing": {
+      "type": "object",
+      "properties": {
+        "hearingLoop": { "$ref": "#/$defs/flag" },
+        "loopWhere": { "$ref": "#/$defs/text" },
+        "captionedMedia": { "$ref": "#/$defs/flag", "description": "Videos and screens are captioned." }
+      }
+    },
+    "sensory": {
+      "type": "object",
+      "properties": {
+        "quietSpace": { "$ref": "#/$defs/flag" },
+        "quietWhere": { "$ref": "#/$defs/text" },
+        "noise": { "$ref": "#/$defs/text", "description": "When and where it is busy or loud." },
+        "quietTimes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["on", "from", "to"],
+            "properties": {
+              "on": { "$ref": "#/$defs/on" },
+              "from": { "$ref": "#/$defs/time" },
+              "to": { "$ref": "#/$defs/time" },
+              "what": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "visual": {
+      "type": "object",
+      "properties": {
+        "largePrint": { "$ref": "#/$defs/flag" },
+        "audioGuide": { "$ref": "#/$defs/flag" },
+        "braille": { "$ref": "#/$defs/flag" }
+      }
+    },
+    "assistance": {
+      "type": "object",
+      "properties": {
+        "assistanceDogs": { "$ref": "#/$defs/flag" },
+        "wheelchairLoan": { "$ref": "#/$defs/flag" },
+        "staff": { "$ref": "#/$defs/text" }
+      }
+    },
+    "seating": {
+      "type": "object",
+      "properties": {
+        "restSeating": { "$ref": "#/$defs/text" },
+        "companionFree": { "$ref": "#/$defs/flag" }
+      }
+    },
+    "travel": {
+      "type": "object",
+      "properties": {
+        "blueBadgeBays": { "type": ["integer", "null"], "minimum": 0 },
+        "bayDistanceM": { "type": ["number", "null"], "minimum": 0 },
+        "stop": {
+          "type": ["object", "null"],
+          "properties": {
+            "name": { "type": "string" },
+            "distanceM": { "type": ["number", "null"], "minimum": 0 },
+            "stepFree": { "$ref": "#/$defs/flag" }
+          }
+        }
+      }
+    },
+    "sessions": {
+      "description": "Recurring sessions, such as performances, tours or quiet mornings. A feature can apply on some dates only.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "on"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "time": { "$ref": "#/$defs/time" },
+          "end": { "$ref": "#/$defs/time" },
+          "where": { "type": "string" },
+          "on": { "$ref": "#/$defs/on" },
+          "exceptDates": { "type": "array", "items": { "$ref": "#/$defs/isoDate" } },
+          "features": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                { "$ref": "#/$defs/feature" },
+                {
+                  "type": "object",
+                  "required": ["feature", "on"],
+                  "properties": { "feature": { "$ref": "#/$defs/feature" }, "on": { "$ref": "#/$defs/on" } }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "notices": {
+      "description": "Temporary changes with dates, such as a lift out of service. On its dates a notice takes what it affects out of the facts.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "affects", "text"],
+        "properties": {
+          "id": { "type": "string" },
+          "from": { "$ref": "#/$defs/isoDate" },
+          "to": { "$ref": "#/$defs/isoDate" },
+          "affects": { "enum": ["lift", "entrance", "toilet", "changing_places", "hearing_loop", "parking", "other"] },
+          "text": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "access_ahead",
+      "front_man": "access_ahead_planner",
+      "aliases": [
+        "access_ahead",
+        "access_ahead_planner"
+      ],
+      "url": "access_ahead"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

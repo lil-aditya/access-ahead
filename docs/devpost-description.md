@@ -1,0 +1,168 @@
+# Access Ahead: Devpost submission text
+
+Paste each section into the matching field on the Devpost "Enter a Submission" page. Replace
+the `<...>` links once the sites are hosted and the video is on YouTube.
+
+---
+
+**Tagline:** Plan a day out that works for your body: venues and streets publish measured
+access facts, and your needs never leave your device.
+
+## Inspiration
+
+"Wheelchair accessible: yes" tells a wheelchair user almost nothing. What matters is
+whether a 68 cm chair fits through the narrowest door. Whether the lift works *on
+Saturday*. Whether tonight's show is captioned. Whether the nearest Changing Places toilet
+is still open after the evening performance. Today, disabled people find out by phoning
+venue after venue, often explaining their body to a stranger, and trusting an answer nobody
+wrote down.
+
+And the venues are only half of it. A day out also fails between venues: a raised kerb, a
+steep hill, cobbles, a pavement narrowed by roadworks this week.
+
+An agent could make those calls. But the obvious design, a platform that collects
+everyone's disability details and queries venues, is exactly what people don't want. The
+open agentic web allows the opposite design: venues publish facts, and the visitor's own
+browser does the matching.
+
+## What it does
+
+Access Ahead is an open agentic website that plans an accessible day out across four other
+agentic websites in the made-up town of Wrenmouth:
+
+- three venues: Saltgrass Café, Wrenmouth Sea Museum and Gull Street Playhouse;
+- the town's own streets service, Wrenmouth Streets.
+
+- **Tell it your needs once**, on a form or in your own words in the chat: a powered
+  wheelchair 68 cm wide, no steps, a Changing Places toilet, captions, somewhere quiet.
+  The needs stay on your device.
+- **The planner asks each venue's own agent** for its access facts for the day, after a
+  consent card that shows the exact request: "Access facts for 2026-12-19, please." That is
+  all a venue ever receives.
+- **Each venue answers from its own code**: measured door widths, floors and whether the
+  lift works that day, toilets, hearing loop, quiet times, performances with captioned,
+  relaxed, audio-described or signed sessions and wheelchair spaces left, and temporary
+  notices.
+- **Code, not the model, checks the match.** The page reads each venue's facts straight
+  from the venue's answer, so no AI retypes a measurement and none can invent one. Every need
+  gets works, with care, doesn't work, or not known, with the measured reason. Every "not
+  known" comes with the exact question to ask the venue.
+- **Real insight, not a yes/no.** The demo finds that the museum's lift is out of service
+  this week, so the Upper Gallery is off the plan. It finds that the theatre has no
+  Changing Places toilet and the nearest one closes at 17:00, before the evening show. And
+  it finds that the café is step-free only through its side door.
+- **The journeys between venues, checked too.** Wrenmouth Streets publishes its measured
+  street network for the day: every path's length, gradient, width, surface, kerbs and
+  steps, and that day's works. The planner finds, in code, the best route you can use
+  between each pair of stops, and draws it on a map coloured for you.
+  - It names any detour: "210 m longer, because Harbour Road east is narrowed to 70 cm this
+    week."
+  - It offers a gentler way round a steep hill.
+  - When no route works, it suggests a bus stop you can reach at each end.
+  - The town never learns who is asking.
+- **When can I go?** "Find days that work" reads each site's whole published statement once,
+  sending nothing at all, not even a date, and checks the next four weeks on your device.
+  It ranks the days by what gets in the way, and fills the plan for the day you pick.
+- **Booking stays in your hands.** Ask for a wheelchair space and the theatre's own window
+  opens. You type your name and email there; the planner only gets the reference back.
+- **Works without an AI key.** Press "Ask all four sites" and the page calls each site's
+  bridge directly, still sending only the date.
+
+## How we built it
+
+Five static sites on five origins, each a complete open agentic website built on the
+reference runtime from the agentify-website skill, copied unchanged:
+
+- a Neuro SAN HOCON network published as `.network.json`, and an `agent-manifest.json`;
+- the browser runtime and a BYOK settings panel;
+- site actions exposed as `website_*` tools;
+- an action bridge that other sites load.
+
+The planner's front agent lists the three venues and the streets service by network URL. Each venue network runs in
+the visitor's browser on the visitor's own model and key, and calls its venue's shared
+`get_access_facts` read in a frame on the venue's origin. The planner's page watches the
+runtime's action receipts, takes the venue's facts as the venue's code returned them, keeps
+only known fields, and runs the matching engine. The agent then reads the verdicts back
+through `website_get_plan_state` and explains them.
+
+We packaged the reusable part as the **Access Statement kit**, open source and
+dependency-free. It contains:
+
+- a JSON Schema for measured, dated access statements, with recurring sessions,
+  date-dependent features and temporary notices;
+- the facts engine and the matching engine;
+- a street routing engine: constraint-based shortest paths over kerbs, gradients, widths,
+  surfaces and steps, with dated works, gentler alternatives and bus fallbacks;
+- an SVG map coloured for the visitor;
+- a `get_access_facts` action for any venue's page and bridge;
+- an accessible access guide that renders the same facts for people.
+
+Each of the three venue sites adopts the kit in a few lines, which shows it is reusable.
+
+All four sites send a strict Content Security Policy with Trusted Types. The planner uses
+Atkinson Hyperlegible, a typeface designed for low-vision readers, shows every verdict
+three ways (color, symbol and words), and has full keyboard focus styles.
+
+## Challenges we ran into
+
+- **Getting structured facts across sites without a model in the middle.** A partner's
+  answer reaches the caller as model text, and a model could quietly retype "80 cm" as
+  "85 cm". We read the venue's tool receipts from the runtime instead. The runtime resolves
+  their origin from the venue's network URL, so they can't be forged by a model.
+- **Dates that change the answer.** A lift repair, a captioned Thursday, a signed first
+  Friday that falls on New Year's Day: the facts engine works these out per date.
+- **Days without dates.** Asking a venue about 28 dates would tell it when you are coming.
+  Instead each venue also shares its whole statement, with live wheelchair spaces, and the
+  planner works out every date itself.
+- **Routing without sending needs.** A town's routing service would normally take your
+  needs as input. Instead the town publishes its network and the planner routes on your
+  device; the town's page-only route check is deliberately not shared with other sites.
+- **Testing without spending tokens.** We wrote a scripted, OpenAI-compatible router and a
+  headless-Chrome check that drives the real runtime through two turns. It runs 26 checks:
+  consent before any contact, what each model saw, that the key reached only the router,
+  that venues saw no needs, and that details typed in the theatre's window reached no model.
+
+## Accomplishments that we're proud of
+
+- A privacy model that is correct by construction: the needs never enter any message to a
+  venue, and the venue servers' logs show only GET requests for their own public files.
+- "Not known" as a first-class answer, with the question to ask.
+- A reusable kit that any venue or town can adopt in a few lines, and any planner can use.
+
+## What we learned
+
+The most useful thing an agent can do for accessibility is to stop guessing. Measured,
+dated facts and an honest "not known" are worth more than a confident summary. The open
+agentic web's split between public, inspectable agent networks and private, local data
+fits this problem well.
+
+## What's next
+
+- Venue owners publish real statements, starting with a measuring guide and a statement
+  editor.
+- More functional needs and fact types, such as ramp gradients, bed heights for hotels,
+  and allergen-free kitchens.
+- Live notices fed from a venue's own systems.
+- Live works fed from a council's own systems, and real survey data from a first town.
+
+## Built with
+
+`javascript` · `html` · `css` · `json-schema` · `neuro-san-hocon` · `open-agentic-web` ·
+`agentify-website-runtime` · `byok` · `otari` · `openrouter` · `chrome-devtools-protocol` ·
+`cloudflare-pages`
+
+## Try it
+
+- Access Ahead: `<https://...>` (start here)
+- Saltgrass Café: `<https://...>` · Wrenmouth Sea Museum: `<https://...>` ·
+  Gull Street Playhouse: `<https://...>` · Wrenmouth Streets: `<https://...>`
+- Network files: `<planner>/access_ahead.network.json`, and one per venue
+- Source: `<repository URL>`
+
+**No key?** On Access Ahead, tick a few needs and press **Ask all four sites**.
+**With a key:** open ⚙ AI model settings, connect Otari or OpenRouter, and ask: "I use a
+powered wheelchair, 68 cm wide, and need a Changing Places toilet. Plan this Saturday: lunch
+at Saltgrass at 12:30, the museum at 14:00 and the 19:30 show at Gull Street, and check the
+routes between them."
+
+**Created during the Submission Period:** this is a new project, started in December 2026.

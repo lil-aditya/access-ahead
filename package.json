@@ -1,0 +1,23 @@
+{
+  "name": "access-ahead",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Access Ahead: an open agentic website that plans an accessible day out by asking venues' own agentic websites for their measured access facts, and checking them against the visitor's needs on the visitor's device. With the open Access Statement kit.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "sync": "node tools/sync.mjs",
+    "origins:local": "node tools/origins.mjs --env local",
+    "origins:production": "node tools/origins.mjs --env production",
+    "build": "node tools/build-all.mjs",
+    "check": "node tools/build-all.mjs --check",
+    "test": "node --test \"tests/*.test.mjs\" \"access-kit/tests/*.test.mjs\"",
+    "serve": "node tools/serve.mjs",
+    "e2e:smoke": "node tools/e2e/smoke.mjs",
+    "e2e:manual": "node tools/e2e/manual-check.mjs",
+    "e2e:agent": "node tools/e2e/agent-check.mjs"
+  }
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gull Street Playhouse · The Lighthouse Keeper's Daughter</title>
+  <meta name="description" content="A theatre in Wrenmouth with captioned, audio-described, relaxed and signed performances, and measured access facts that people and AI agents can read.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="kit/access-guide.css">
+  <script type="module" src="js/playhouse-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <p class="demo-banner" role="note">A made-up theatre in a made-up town, built to demonstrate the open agentic web. Requests are kept in this browser only.</p>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./"><img class="brand-mark" src="favicon.svg" alt="" width="36" height="36"> Gull Street Playhouse</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#whats-on">What's on</a></li>
+          <li><a href="#request">Access booking</a></li>
+          <li><a href="#access">Access</a></li>
+          <li><a href="#assistant">Ask us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Now playing</p>
+          <h1 id="show-title">The Lighthouse Keeper's Daughter</h1>
+          <p class="lead" id="show-about"></p>
+          <p id="show-schedule"></p>
+          <p><a class="button" href="#request">Book a wheelchair space</a></p>
+        </div>
+        <ul class="hero-stats" aria-label="Access at a glance">
+          <li><span class="stat">Captioned</span> every Thursday evening</li>
+          <li><span class="stat">Relaxed</span> every Saturday matinee</li>
+          <li><span class="stat">4 spaces</span> for wheelchairs at every show, companion free</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="whats-on" class="band">
+      <div class="wrap">
+        <h2>What's on: the next two weeks</h2>
+        <p id="show-prices"></p>
+        <ul id="performance-list" class="performance-grid"></ul>
+      </div>
+    </section>
+
+    <section id="request" class="band band-alt">
+      <div class="wrap request-grid">
+        <div>
+          <h2>Access booking</h2>
+          <p>Ask for a wheelchair space, a companion seat beside it, and anything else that helps. The box office confirms by email within a day. Our assistant can fill this in for you; only you can send it.</p>
+          <div id="my-requests-box" class="panel" hidden>
+            <h3>Your requests</h3>
+            <ul id="my-requests"></ul>
+          </div>
+        </div>
+        <form id="request-form" class="panel" novalidate>
+          <div class="field">
+            <label for="performance">Performance</label>
+            <select id="performance" name="performance"></select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="wheelchairSpaces">Wheelchair spaces</label>
+              <select id="wheelchairSpaces" name="wheelchairSpaces">
+                <option value="0">0</option><option value="1" selected>1</option><option value="2">2</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="companionSeats">Companion seats</label>
+              <select id="companionSeats" name="companionSeats">
+                <option value="0">0</option><option value="1" selected>1</option><option value="2">2</option>
+              </select>
+            </div>
+          </div>
+          <fieldset>
+            <legend>Anything else</legend>
+            <label class="check"><input type="checkbox" name="aisleSeat"> Aisle seat for an assistance dog</label>
+            <label class="check"><input type="checkbox" name="headset"> Infrared headset kept at the cloakroom</label>
+            <label class="check"><input type="checkbox" name="meetAtDoor"> Meet me at the door</label>
+          </fieldset>
+          <p id="request-summary" class="summary" aria-live="polite"></p>
+          <fieldset>
+            <legend>Your details</legend>
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" autocomplete="name" maxlength="80">
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" maxlength="120">
+            </div>
+          </fieldset>
+          <button type="submit" class="button">Send request</button>
+          <p id="request-message" class="message" tabindex="-1" role="status" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="access" class="band">
+      <div class="wrap">
+        <h2>Access</h2>
+        <p>Pick a date to see that day's performances, their access features, the wheelchair spaces left and the measured facts of the building.</p>
+        <div id="access-guide"></div>
+        <aside class="agent-note" aria-label="For AI agents">
+          <p><strong>For AI agents:</strong> these facts are published with the open Access Statement kit. Any agentic website can ask our agent network at <code id="agent-url"></code> for <code>get_access_facts</code> and <code>find_performances</code>. Planning a day out? <a id="planner-link" href="#">Access Ahead</a> can also send us an access request, which you finish in our own window.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="assistant" class="band band-alt assistant" aria-labelledby="assistant-heading">
+      <div class="wrap">
+        <h2 id="assistant-heading">Ask Gull Street Playhouse</h2>
+        <p>Ask about performances, captioned or relaxed dates, wheelchair spaces, or our access facts. The assistant can fill in the access booking form for you to send.</p>
+        <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below. Your name and email are typed only into the form above.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Gull Street Playhouse is fictional. Built for the Open Agentic Web Challenge with the open Access Statement kit.</p>
+    </div>
+  </footer>
+</body>
+</html>

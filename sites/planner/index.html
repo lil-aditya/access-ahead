@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Access Ahead · Plan a day out that works for your body</title>
+  <meta name="description" content="Tell Access Ahead your access needs once. It asks each venue's own website for its measured access facts and checks them on your device. Venues never learn anything about you.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/planner-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./"><img src="favicon.svg" alt="" width="36" height="36"> Access Ahead</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#needs">Your needs</a></li>
+          <li><a href="#day">Your day</a></li>
+          <li><a href="#assistant">Ask the planner</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#venues">For venues</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <h1>Plan a day out that works for your body, before you leave home.</h1>
+        <p class="lead">Tell Access Ahead what you need once. It asks each venue's own website for its measured access facts, and checks them against your needs on your device. Venues never learn anything about you.</p>
+        <ol class="flow" aria-label="How a check works">
+          <li><span class="flow-step">1</span><strong>Your needs stay here.</strong> In this page, on your device. Never sent to a venue.</li>
+          <li><span class="flow-step">2</span><strong>Venues and streets publish facts.</strong> Door widths, lifts, toilets, quiet times, kerbs, slopes and roadworks: measured, and dated.</li>
+          <li><span class="flow-step">3</span><strong>Code checks the match.</strong> Each venue and every journey between them: works, with care, doesn't work, or not known, with the reason.</li>
+        </ol>
+        <p class="demo-note" role="note">Demo: the three venues and the town's streets service are made-up places in the made-up town of Wrenmouth, each a real agentic website on its own address.</p>
+      </div>
+    </section>
+
+    <div class="wrap planner-grid">
+      <section id="needs" class="panel needs-panel" aria-labelledby="needs-heading">
+        <h2 id="needs-heading">Your access needs</h2>
+        <p class="privacy">Kept on this device. Never sent to a venue. If you use the chat, it goes to the AI provider you choose.</p>
+        <form id="needs-form" novalidate>
+          <fieldset>
+            <legend>Getting around</legend>
+            <div class="field">
+              <label for="mobility">How you get around</label>
+              <select id="mobility" name="mobility">
+                <option value="none">On foot, no mobility aid</option>
+                <option value="walking_aid">Walking stick, frame or crutches</option>
+                <option value="manual_wheelchair">Manual wheelchair</option>
+                <option value="powered_wheelchair">Powered wheelchair</option>
+                <option value="scooter">Mobility scooter</option>
+              </select>
+            </div>
+            <div class="field" id="chair-field">
+              <label for="chairWidthCm">Width of your chair or scooter, in cm</label>
+              <input id="chairWidthCm" name="chairWidthCm" type="number" min="40" max="150" inputmode="numeric" aria-describedby="chair-hint">
+              <p class="hint" id="chair-hint">At the widest point, wheels and hands included. Many chairs are 60–70 cm.</p>
+            </div>
+            <div class="field">
+              <label for="maxStepCm">Highest step you can manage</label>
+              <select id="maxStepCm" name="maxStepCm">
+                <option value="">Steps are fine</option>
+                <option value="0">No steps at all</option>
+                <option value="2">A threshold, up to 2 cm</option>
+                <option value="5">Up to 5 cm</option>
+                <option value="10">Up to 10 cm</option>
+                <option value="20">Up to 20 cm</option>
+              </select>
+            </div>
+            <fieldset class="radios">
+              <legend>Stairs between floors</legend>
+              <label class="check"><input type="radio" name="stairs" value="yes"> I can use stairs</label>
+              <label class="check"><input type="radio" name="stairs" value="few"> A few steps</label>
+              <label class="check"><input type="radio" name="stairs" value="no"> No stairs</label>
+            </fieldset>
+            <div class="field">
+              <label for="maxWalkM">Furthest you can go without a rest, in metres</label>
+              <input id="maxWalkM" name="maxWalkM" type="number" min="0" max="5000" step="10" inputmode="numeric" placeholder="No limit">
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Toilets</legend>
+            <label class="check"><input type="checkbox" name="accessibleToilet"> Accessible toilet</label>
+            <label class="check"><input type="checkbox" name="changingPlaces"> Changing Places toilet, with a hoist and adult changing bench</label>
+          </fieldset>
+          <fieldset>
+            <legend>Hearing and seeing</legend>
+            <label class="check"><input type="checkbox" name="hearingLoop"> Hearing loop</label>
+            <label class="check"><input type="checkbox" name="captions"> Captions</label>
+            <label class="check"><input type="checkbox" name="signLanguage"> Sign language interpretation</label>
+            <label class="check"><input type="checkbox" name="audioDescription"> Audio description or audio guide</label>
+            <label class="check"><input type="checkbox" name="largePrint"> Large print</label>
+          </fieldset>
+          <fieldset>
+            <legend>Noise, help and getting there</legend>
+            <label class="check"><input type="checkbox" name="quiet"> Somewhere quiet, or a quiet or relaxed session</label>
+            <label class="check"><input type="checkbox" name="assistanceDog"> I bring an assistance dog</label>
+            <label class="check"><input type="checkbox" name="restSeating"> Seats to rest on</label>
+            <label class="check"><input type="checkbox" name="companion"> A companion or carer comes with me</label>
+            <label class="check"><input type="checkbox" name="blueBadge"> Blue Badge parking</label>
+          </fieldset>
+          <div class="remember-row">
+            <label class="check"><input type="checkbox" id="remember"> Remember on this device</label>
+            <button type="button" id="forget" class="secondary">Forget my needs</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="day" class="day-panel" aria-labelledby="day-heading">
+        <div class="panel day-head">
+          <h2 id="day-heading">Your day: <span id="plan-date-text"></span></h2>
+          <div class="date-row">
+            <label for="plan-date">Date</label>
+            <input id="plan-date" type="date">
+            <button type="button" class="chip" data-quick-date="today">Today</button>
+            <button type="button" class="chip" data-quick-date="saturday">This Saturday</button>
+          </div>
+          <div id="needs-summary" class="needs-summary" aria-label="Your needs"></div>
+          <p id="plan-tally" class="tally"></p>
+          <div class="ask-all-row">
+            <button type="button" id="ask-all" class="primary">Ask all four sites</button>
+            <p id="ask-all-note" class="ask-note"></p>
+          </div>
+          <div class="finder">
+            <h3>Not sure which day?</h3>
+            <p id="find-days-note" class="hint"></p>
+            <div class="finder-row">
+              <button type="button" id="find-days" class="secondary">Find days that work</button>
+              <label class="check"><input type="checkbox" id="find-weekends"> Weekends only</label>
+            </div>
+            <p id="find-status" class="venue-status"></p>
+            <div id="days-result" aria-live="polite"></div>
+          </div>
+        </div>
+        <p id="plan-live" class="sr-only" role="status" aria-live="polite"></p>
+        <div id="venue-list" class="venue-list"></div>
+        <section id="route-panel" class="panel route-panel" aria-labelledby="route-heading" data-overall="none">
+          <p class="venue-kind">Streets</p>
+          <h3 id="route-heading">Getting between them</h3>
+          <p class="venue-blurb">The journey between your stops, in the order of your day, worked out on this device from Wrenmouth's measured streets: kerbs, slopes, widths, surfaces and that day's works.</p>
+          <div class="venue-ask">
+            <button type="button" id="ask-streets" class="ask-button">Ask Wrenmouth Streets</button>
+            <p id="ask-streets-note" class="ask-note"></p>
+          </div>
+          <p id="route-status" class="venue-status"></p>
+          <p id="route-meta" class="facts-meta"></p>
+          <div id="route-map" class="route-map" hidden></div>
+          <ol id="route-legs" class="checks legs"></ol>
+        </section>
+      </section>
+    </div>
+
+    <section id="assistant" class="band assistant" aria-labelledby="assistant-heading">
+      <div class="wrap">
+        <h2 id="assistant-heading">Or tell the planner in your own words</h2>
+        <p>Say what you need and what you would like to do. The planner fills in your needs, asks each venue for its facts (you agree to each contact on a card), and explains what this page's check found. It can also ask Gull Street Playhouse for a wheelchair space; you finish that in the theatre's own window.</p>
+        <p class="assistant-note">Your messages and this page's data, your needs included, go to the AI provider you choose in the settings below. Venues get only a date.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="band band-alt" aria-labelledby="how-heading">
+      <div class="wrap">
+        <h2 id="how-heading">How it works</h2>
+        <div class="how-grid">
+          <div class="panel">
+            <h3>Nothing about you goes to a venue</h3>
+            <p>A venue is only ever asked "Access facts for 2026-12-19, please." The consent card shows you that exact request before anything is sent. Its facts come back to this page, and the check runs here.</p>
+          </div>
+          <div class="panel">
+            <h3>Facts come from the venue's own code</h3>
+            <p>Each venue's agent reads its facts with its own code, on its own site. This page takes those facts straight from the venue's answer, as the browser delivers it, so an AI never retypes a measurement and cannot invent one.</p>
+          </div>
+          <div class="panel">
+            <h3>Not known is an answer</h3>
+            <p>A venue that has not measured something gets "Not known", never a guess, and you get the exact question to ask them. Every fact shows when it was measured, and temporary notices, like a broken lift, count on their dates.</p>
+          </div>
+          <div class="panel">
+            <h3>Open, on the open agentic web</h3>
+            <p>Each venue is an open agentic website: its agent network is a public JSON file, it runs in your browser on the AI provider and key you choose, and any other site can call it. Access Ahead is one of them too.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="venues" class="band" aria-labelledby="venues-heading">
+      <div class="wrap venues-grid">
+        <div>
+          <h2 id="venues-heading">For venues: publish your access facts</h2>
+          <p>The Access Statement kit is open source. Describe your venue once in a JSON statement, measured and dated, and add one folder to your site. Your page gets a readable access guide with a date picker, and every agent on the open agentic web can ask for your facts, while your visitors' needs stay with them.</p>
+          <ul>
+            <li>A JSON Schema for access statements, with recurring sessions and dated notices.</li>
+            <li>A <code>get_access_facts</code> read for your page and your action bridge.</li>
+            <li>An access guide that renders the same facts for people.</li>
+            <li>The matching engine, for any site that plans visits.</li>
+          </ul>
+        </div>
+        <pre class="code" aria-label="Example: two lines in a venue's bridge actions"><code>import { AccessActions } from "../kit/access-actions.js";
+
+actions.register(AccessActions.factsAction({
+  loadStatement: async () =&gt; statement,
+  shared: true,   // every site may read public facts
+}));</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Access Ahead was built for the Open Agentic Web Challenge. The venues are fictional. Access Ahead gives information, not a promise: check anything that matters with the venue.</p>
+    </div>
+  </footer>
+</body>
+</html>

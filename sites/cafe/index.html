@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saltgrass Café · Wrenmouth harbour</title>
+  <meta name="description" content="Breakfast, lunch and cake on Wrenmouth harbour, with measured access facts that people and AI agents can read.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="kit/access-guide.css">
+  <script type="module" src="js/cafe-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <p class="demo-banner" role="note">A made-up café in a made-up town, built to demonstrate the open agentic web. Nothing here can be ordered.</p>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./"><img class="brand-mark" src="favicon.svg" alt="" width="32" height="32"> Saltgrass Café</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#access">Access</a></li>
+          <li><a href="#visit">Find us</a></li>
+          <li><a href="#assistant">Ask us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Saltgrass Café</h1>
+          <p class="lead">Breakfast, lunch and cake on Wrenmouth harbour.</p>
+          <ul class="facts-row" aria-label="Opening and access at a glance">
+            <li><strong>Open</strong> Tue–Sun, 08:30–17:00</li>
+            <li><strong>Step-free</strong> via the Pier Lane side door</li>
+            <li><strong>Quiet hour</strong> Tue and Thu, 14:00–16:00</li>
+          </ul>
+          <p><a class="button" href="#access">See our access facts</a></p>
+        </div>
+        <figure class="hero-card" aria-label="Our access facts are measured, not guessed">
+          <p class="hero-card-big">85 cm</p>
+          <p>the side door, measured with a tape measure. Every access fact on this page is a measurement, with the date we took it.</p>
+        </figure>
+      </div>
+    </section>
+
+    <section id="menu" class="band">
+      <div class="wrap">
+        <h2>Menu</h2>
+        <p>Allergens are listed with every dish. Ask us if you need anything changed.</p>
+        <div id="menu-list" class="menu-grid"></div>
+      </div>
+    </section>
+
+    <section id="access" class="band band-alt">
+      <div class="wrap">
+        <h2>Access</h2>
+        <p>Pick the day you want to come. The facts change with the day: quiet hours, closures and anything out of service.</p>
+        <div id="access-guide"></div>
+        <aside class="agent-note" aria-label="For AI agents">
+          <p><strong>For AI agents:</strong> these same facts are published with the open Access Statement kit. Any agentic website can ask our agent network at <code id="agent-url"></code> for <code>get_access_facts</code>, with only a date. Planning a day out? Try <a id="planner-link" href="#">Access Ahead</a>, which checks your needs against our facts on your own device.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="visit" class="band">
+      <div class="wrap visit-grid">
+        <div>
+          <h2>Find us</h2>
+          <p class="address">14 Harbour Road, Wrenmouth</p>
+          <p>Phone <a href="tel:+441632960214">01632 960214</a></p>
+          <p>Open Tuesday to Sunday, 08:30–17:00. Closed on Mondays, 25 and 26 December and 1 January.</p>
+        </div>
+        <div>
+          <h3>Getting here</h3>
+          <ul>
+            <li>Harbour Road bus stop is 80 m away, on a step-free pavement.</li>
+            <li>One Blue Badge bay in Pier Lane, 60 m from the side door.</li>
+            <li>We do not take table bookings, delivery or orders by phone.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="assistant" class="band band-alt assistant" aria-labelledby="assistant-heading">
+      <div class="wrap">
+        <h2 id="assistant-heading">Ask Saltgrass Café</h2>
+        <p>Ask about the menu, allergens, opening hours or our access facts for the day you plan to come.</p>
+        <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below. Nothing is ordered or booked here.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Saltgrass Café is fictional. Built for the Open Agentic Web Challenge with the open Access Statement kit.</p>
+    </div>
+  </footer>
+</body>
+</html>

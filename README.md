@@ -1,0 +1,218 @@
+# Access Ahead
+
+**Plan a day out that works for your body, before you leave home.**
+
+Access Ahead is an open agentic website for disabled people and their companions. You tell
+it what you need once: a 68 cm powered wheelchair, a Changing Places toilet, captions,
+somewhere quiet. It asks each venue's *own* agentic website for its measured access facts
+for the day. It asks the town's streets service for its measured kerbs, slopes, widths
+and roadworks. Then it checks every venue, and every journey between them, against your
+needs **in code, on your device**. Nobody learns anything about you: each site is only asked
+"Access facts for 2026-12-19, please." or "Street network for 2026-12-19, please."
+
+It ships with the **Access Statement kit**, an open, reusable format and set of modules
+that lets any venue publish measured, dated access facts that people and every agent on
+the open agentic web can read ([`access-kit/`](access-kit/README.md)).
+
+Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) on the
+[open agentic web specification](https://github.com/cognizant-ai-labs/agentic-web)
+(MVP Profile 0.3).
+
+## The problem
+
+"Wheelchair accessible: yes" tells a wheelchair user almost nothing. What they need is the
+width of the narrowest door, whether the lift is working *on Saturday*, and whether the
+accessible toilet has room to transfer. A Deaf visitor needs to know whether tonight's
+performance is signed or captioned. Someone who needs a Changing Places toilet needs to
+know where the nearest one is, and whether it is still open after the evening show.
+
+And the venues are only half of it. A day out also fails between venues: a raised kerb, a
+steep hill, cobbles, a pavement narrowed by roadworks this week.
+
+Today, finding out means phoning each venue, often telling a stranger about your body, and
+trusting an answer nobody wrote down. Agents could do the calling, but a central platform
+that collects everyone's disability details is the last thing anyone needs.
+
+## How it works
+
+```text
+ Your browser, on Access Ahead                        Each venue's own website
+ ┌──────────────────────────────────────────┐         ┌───────────────────────────────┐
+ │ Your needs (form or chat): stay here     │  date   │ access statement: measured,   │
+ │                                          │ ──────► │ dated, with notices           │
+ │ Planner agent ──consent card──► each     │ ◄────── │ get_access_facts (shared read)│
+ │ partner's network, run here on YOUR      │  facts  └───────────────────────────────┘
+ │ model and key                            │         The town's streets service
+ │                                          │  date   ┌───────────────────────────────┐
+ │ Facts arrive from the partners' own code │ ──────► │ street network: kerbs, slopes,│
+ │ AccessMatch (code): each venue           │ ◄────── │ widths, surfaces, dated works │
+ │ AccessRoute (code): each journey between │ streets │ get_street_network (shared)   │
+ │ → works / with care / doesn't work /     │         └───────────────────────────────┘
+ │   not known, with reasons and questions  │
+ └──────────────────────────────────────────┘
+```
+
+1. **Your needs stay here.** In the page and, if you choose, this site's own storage.
+2. **Venues publish facts.** Café, museum and theatre are each a separate agentic website
+   on its own origin. Each publishes its access statement through a shared
+   `get_access_facts` read in its action bridge: door widths, floors, lift status on the
+   date, toilets, hearing loop, quiet times, sessions with their access features, and
+   temporary notices.
+3. **Code checks the match.** The planner page receives each venue's facts straight from
+   the venue's own code, as the runtime delivers them. No model ever retypes a
+   measurement, so no model can invent one. The kit's matching engine gives one verdict
+   per need, with the measured reason and the question to ask for anything not known.
+4. **The journeys too.** Wrenmouth Streets, the town's own agentic website, publishes its
+   street network for the date: every path's length, gradient, width, surface, kerbs and
+   steps, and that day's works. The planner finds, in code, the best route this visitor
+   can use between each pair of stops. It names any detour ("210 m longer, because Harbour
+   Road east is narrowed to 70 cm this week"), offers a gentler way round a steep hill, and
+   when there is no usable route, suggests a bus stop near each end that the visitor can
+   reach. The town never learns who is asking or what they need.
+5. **When can I go?** "Find days that work" reads each site's whole published statement
+   or survey once, sending nothing at all, not even a date. Then it checks the next four
+   weeks on your device: every venue and every journey for each day. It ranks the days by
+   what gets in the way, shows problems that every listed day shares once, and fills the
+   plan for the day you pick.
+6. **You stay in charge of anything binding.** Gull Street Playhouse shares one write with
+   the planner: an access-seat request. It opens in the theatre's own window, where you type
+   your name and email. The planner only gets the reference back.
+
+It works **with no AI key too**: press "Ask all four sites" and the page calls each site's
+bridge directly, sending only the date.
+
+## What's in this repository
+
+| Path | What it is |
+| --- | --- |
+| [`sites/planner/`](sites/planner/) | **Access Ahead**, the planner (network `access_ahead`). Calls the three venues. |
+| [`sites/cafe/`](sites/cafe/) | **Saltgrass Café**, a venue site (network `saltgrass_cafe`). |
+| [`sites/museum/`](sites/museum/) | **Wrenmouth Sea Museum**, a venue site (network `wrenmouth_sea_museum`), with a lift repair notice. |
+| [`sites/theatre/`](sites/theatre/) | **Gull Street Playhouse**, a venue site (network `gull_street_playhouse`) with performances, wheelchair spaces and a shared access-request write. |
+| [`sites/streets/`](sites/streets/) | **Wrenmouth Streets**, the town's step-free streets service (network `wrenmouth_streets`): map, dated works, a route checker and the measured street network. |
+| [`access-kit/`](access-kit/) | **The Access Statement kit**: schema, facts engine, matching engine, street routing engine, SVG map, actions, access guide. Reusable by any venue, town or planner. |
+| [`tools/`](tools/) | Sync, origin switching, build, a local server that applies `_headers` like a static host, and the headless-Chrome checks. |
+| [`tests/`](tests/) | Node tests for the planner's day logic and the theatre's booking rules. |
+| [`vendor/agentify-website/`](vendor/agentify-website/) | The agentify-website skill from cognizant-ai-labs/agentic-web (Apache-2.0), unmodified: browser runtime and build scripts. |
+| [`docs/`](docs/) | Submission text, video script, hosting guide, screenshots. |
+
+The venues, the council and the town of Wrenmouth are fictional, and each site says so.
+
+## Conformance to the open agentic web specification
+
+Each of the five sites is a complete open agentic website:
+
+| Requirement | Where |
+| --- | --- |
+| Public `.json` file describing the agent network | `<site>/<network>.network.json`, built from `<network>.hocon` (Neuro SAN HOCON data model) by the skill's `build_network.mjs`, and `agent-manifest.json` (`name`, `front_man`, `hocon`, router, peer policy, actions). Served with `Access-Control-Allow-Origin: *` (see each `_headers`). |
+| Runtime that runs the network in the browser | `<site>/runtime/`, the skill's runtime copied unchanged (`tools/sync.mjs`), booted by `site.js`. No server-side agent code. |
+| Interface for users and agents | Each site's chat section; venue networks are called by the planner; every site has an action bridge other sites load. |
+| Interface to configure LLM and keys (BYOK) | ⚙ AI model settings on every site: Otari, OpenRouter, any OpenAI-compatible provider. The key stays in the visitor's browser and goes only to their router. |
+| The network interacts with the website | `website_*` tools from each site's `site-actions.js`: the planner's needs form and day plan, the theatre's access-request form, every venue's facts, the streets service's network and route check. |
+| Calls, and is called by, other agentic websites | The planner calls four networks on four other origins, after a consent card each. Each venue's and the streets service's bridge shares reads with every site; the theatre shares a write with the planner. The planner shares `list_access_venues`. |
+
+The [spec's MVP interoperability checks (§6)](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md#6-mvp-interoperability-checks)
+that `tools/e2e/agent-check.mjs` demonstrates in a real browser: a network calling a
+grounded local site action; after approval, an exact named network loaded from a second
+origin and run in the caller's browser; the user's key never reaching the second site;
+and the second site never seeing anything about the visitor. Privacy here goes beyond
+`sly_data` filtering: the needs never enter any message to a venue at all.
+
+## Run it locally
+
+Needs Node.js 22 or newer. No packages to install.
+
+```shell
+node tools/origins.mjs --env local   # point every site at its local origin
+node tools/sync.mjs                  # copy runtime/ and kit/ into every site
+node tools/build-all.mjs             # build every network with the skill's build script
+node tools/serve.mjs                 # serve all four sites with their hosted headers
+```
+
+Then open:
+
+| Site | Address |
+| --- | --- |
+| Access Ahead | http://127.0.0.1:8090/ |
+| Saltgrass Café | http://localhost:8091/ |
+| Wrenmouth Sea Museum | http://localhost:8092/ |
+| Gull Street Playhouse | http://localhost:8093/ |
+| Wrenmouth Streets | http://localhost:8094/ |
+
+Try the no-key path first: fill in a few needs, then press **Ask all four sites**. For the
+assistant, open **⚙ AI model settings**, then **Connect with Otari** or **Connect with
+OpenRouter**, or paste a key. The default model is `alibaba/qwen3.8-flash` on hosted Otari.
+On loopback addresses the runtime also keeps the key in a cookie other local pages can read,
+so use a key with a low spending limit, and delete the setup afterwards.
+
+Try: *"I use a powered wheelchair, 68 cm wide, and need a Changing Places toilet. Plan this
+Saturday: lunch at Saltgrass at 12:30, the museum at 14:00 and the 19:30 show at Gull
+Street."* Then: *"Book a wheelchair space and a companion seat for the 19:30 show."*
+
+## Tests
+
+```shell
+node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 46 unit tests
+node tools/build-all.mjs --check                                 # the skill's checks, all five sites
+node tools/serve.mjs &                                           # then, in headless Chrome:
+node tools/e2e/smoke.mjs          # every page loads under its CSP with no console errors
+node tools/e2e/manual-check.mjs   # no-key path: bridge reads, verdicts, routes, days that work (18 checks)
+node tools/e2e/mobile.mjs         # every site at a phone's width, with nothing wider than the screen
+# stop the server, then:
+node tools/e2e/agent-check.mjs    # agent path with a scripted model router (26 checks)
+```
+
+`agent-check.mjs` drives the real runtime with a scripted, OpenAI-compatible router, so it
+needs no key and calls no model. It checks that:
+
+- every site gets a consent card naming it, its host and the exact request before any contact;
+- each partner network runs in the planner's browser on the visitor's router and key;
+- the venues' facts and the street network reach the plan from their own code, and the
+  routes between the stops are worked out on the page;
+- the streets network is offered only its shared read, never its page-only route check;
+- no partner model or partner server ever sees the needs or the key;
+- the theatre's request opens in the theatre's own window;
+- the name and email typed there reach no model.
+
+## Hosting
+
+Each folder in `sites/` is a static site and must be on **its own origin**. On Cloudflare
+Pages it is one command after signing in once:
+
+```shell
+npx --yes wrangler login
+node tools/deploy.mjs            # or --dry-run to see every step first
+```
+
+`tools/deploy.mjs` creates the five projects, reads back their addresses, rebuilds every
+site for them, runs the build checks and tests, uploads each folder, and checks each live
+site the way another agentic website would. Other hosts: see
+[`docs/hosting.md`](docs/hosting.md). To get listed: [`docs/listing.md`](docs/listing.md).
+
+## Limits, honestly
+
+- The venues are fictional, and their "booked" wheelchair spaces are seeded. A real venue's
+  bridge would read its own booking system.
+- Wrenmouth's streets are a small made-up network of 14 places and 18 paths. The routing
+  engine works on any network in the same format; a real town would publish its own survey.
+- The theatre keeps access requests in its own site storage; a real box office would
+  receive them on its server.
+- Write actions on the planner (`update_needs`, `set_day`, `clear_plan`) run without a
+  dialog, as the skill's runtime does for `write` effects. They only change what the
+  visitor sees on the page and can change back there. The one binding action, the seat
+  request, is confirmed in the theatre's own window.
+- The facts observer wraps the runtime's action registry (`engine.actions.execute`) from
+  `site.js`. It reads receipts and never changes them, but it depends on that runtime
+  interface.
+- Access Ahead gives information, not a promise. Every card links to the venue's own guide.
+
+## Credits and licenses
+
+- Access Ahead and the Access Statement kit: Apache License 2.0 ([`LICENSE`](LICENSE)).
+- Browser runtime and build scripts: the agentify-website skill from
+  [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web), itself
+  based on [nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy), Apache License 2.0
+  ([`vendor/agentify-website/`](vendor/agentify-website/NOTICE.md)). The headless-Chrome
+  helpers in `tools/e2e/vendor/` come from the same repository.
+- Fonts: Atkinson Hyperlegible (Braille Institute), Fredoka and Nunito, all under the SIL
+  Open Font License (licenses next to each font file).

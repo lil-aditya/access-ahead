@@ -1,0 +1,43 @@
+# Getting listed
+
+Once the sites are hosted, two places help other builders and agents find them. Both are
+public, so do this only when you are happy for the sites to be found. Replace each
+`https://...pages.dev` with the real address if Cloudflare gave another one, and
+`<your Devpost name>` with yours.
+
+## 1. The Agentic Websites list (a pull request)
+
+The list is `docs/agentic_websites.md` in
+[cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web). Fork it,
+add these rows at the end of the table, and open a pull request titled
+"Add Access Ahead and the Wrenmouth sites".
+
+```markdown
+|https://access-ahead.pages.dev/|Access Ahead| Plan a day out that works for your body. Your access needs stay on your device; the planner asks each venue's own agentic website for its measured access facts (door widths, lift status that day, toilets, captioned or relaxed sessions) and the town's streets service for kerbs, slopes and roadworks, then checks every venue and every journey between them in code. Finds the days that work in the next four weeks without sending even a date. Ships the open Access Statement kit. Callable by peers: its bridge shares list_access_venues.| <your Devpost name> | [Link](https://access-ahead.pages.dev/access_ahead.network.json) |
+|https://saltgrass-cafe.pages.dev/|Saltgrass Café (Access Ahead)| A harbour café that publishes its menu and measured, dated access facts with the Access Statement kit. Callable by peers: its bridge shares get_access_facts (one date), get_access_statement (the whole statement) and get_venue_state with every site. Fictional demo venue.| <your Devpost name> | [Link](https://saltgrass-cafe.pages.dev/saltgrass_cafe.network.json) |
+|https://wrenmouth-sea-museum.pages.dev/|Wrenmouth Sea Museum (Access Ahead)| A museum with a Changing Places toilet, quiet mornings, touch and sign language tours, and a dated lift repair notice, all as measured access facts. Callable by peers: its bridge shares get_access_facts, get_access_statement and get_venue_state with every site. Fictional demo venue.| <your Devpost name> | [Link](https://wrenmouth-sea-museum.pages.dev/wrenmouth_sea_museum.network.json) |
+|https://gull-street-playhouse.pages.dev/|Gull Street Playhouse (Access Ahead)| A theatre with captioned, audio-described, relaxed and signed performances and live wheelchair spaces. Callable by peers: its bridge shares get_access_facts, get_access_statement, find_performances and get_venue_state with every site, and an access-seat request with Access Ahead that the visitor completes in the theatre's own window. Fictional demo venue.| <your Devpost name> | [Link](https://gull-street-playhouse.pages.dev/gull_street_playhouse.network.json) |
+|https://wrenmouth-streets.pages.dev/|Wrenmouth Streets (Access Ahead)| A town's step-free streets service: every path's measured length, gradient, width, surface, kerbs and steps, with dated works, a map and a route checker that runs in the page. Callable by peers: its bridge shares get_street_network (one date), get_street_survey (everything) and get_service_state with every site, so callers route on their own visitor's device. Fictional demo town.| <your Devpost name> | [Link](https://wrenmouth-streets.pages.dev/wrenmouth_streets.network.json) |
+```
+
+With the GitHub CLI, after editing your fork's copy of the file:
+
+```shell
+gh repo fork cognizant-ai-labs/agentic-web --clone
+# add the rows to agentic-web/docs/agentic_websites.md, then:
+cd agentic-web
+git checkout -b add-access-ahead
+git commit -am "Add Access Ahead and the Wrenmouth sites"
+git push -u origin add-access-ahead
+gh pr create --title "Add Access Ahead and the Wrenmouth sites" --body "Five linked open agentic websites: a planner and four partners, built with the agentify-website runtime and the open Access Statement kit."
+```
+
+## 2. The NANDA Index (optional)
+
+Register at [nandaindex.org](https://nandaindex.org/) with:
+
+- **Name:** Access Ahead
+- **Agent URL:** `https://access-ahead.pages.dev/access_ahead`
+- **Description:** Plans an accessible day out: checks venues' measured access facts and
+  the journeys between them against a visitor's needs on the visitor's own device.
+- **Capabilities:** accessibility, day planning, access facts, step-free routes.

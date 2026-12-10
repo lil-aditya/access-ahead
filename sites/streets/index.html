@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrenmouth Streets · Step-free routes around the town centre</title>
+  <meta name="description" content="Every kerb, slope and surface in Wrenmouth town centre, measured, with dated works, for people and for AI agents.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/streets-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <p class="demo-banner" role="note">A made-up council in a made-up town, built to demonstrate the open agentic web.</p>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./"><img src="favicon.svg" alt="" width="36" height="36"> Wrenmouth Streets</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#map">Map and works</a></li>
+          <li><a href="#route">Check a route</a></li>
+          <li><a href="#streets">Every street</a></li>
+          <li><a href="#assistant">Ask us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Wrenmouth Town Council · Highways</p>
+        <h1>Step-free routes around Wrenmouth</h1>
+        <p class="lead">Every kerb, slope, width and surface in the town centre, measured. Works are dated, so you know what is in the way on the day you go.</p>
+      </div>
+    </section>
+
+    <section id="map" class="band" aria-labelledby="map-heading">
+      <div class="wrap map-grid">
+        <div>
+          <h2 id="map-heading">The town centre on <span id="streets-date-text"></span></h2>
+          <div class="date-row">
+            <label for="streets-date">Date</label>
+            <input id="streets-date" type="date">
+            <button type="button" class="chip" data-quick-date="today">Today</button>
+            <button type="button" class="chip" data-quick-date="saturday">This Saturday</button>
+          </div>
+          <div id="streets-map" class="map-box"></div>
+          <ul class="legend" aria-label="Map key">
+            <li><span class="key key-fine"></span> Usable</li>
+            <li><span class="key key-care"></span> Take care, or works</li>
+            <li><span class="key key-blocked"></span> Not usable</li>
+            <li><span class="key key-route"></span> Route checked</li>
+            <li><span class="key key-stop">B</span> Bus stop</li>
+          </ul>
+        </div>
+        <aside class="panel" aria-labelledby="works-heading">
+          <h3 id="works-heading">Works on this date</h3>
+          <div id="works-list"></div>
+          <h3>Measured</h3>
+          <p>Surveyed on 25 November 2026 by the highways team with Wrenmouth Access Group, with a tape measure and a slope meter.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="route" class="band band-alt" aria-labelledby="route-heading">
+      <div class="wrap route-grid">
+        <div>
+          <h2 id="route-heading">Check a route</h2>
+          <p>Choose where you are going and how you get around. The check runs in this page: nothing you choose here is sent anywhere.</p>
+          <form id="route-form" class="panel" novalidate>
+            <div class="field-row">
+              <div class="field"><label for="from">From</label><select id="from" name="from"></select></div>
+              <div class="field"><label for="to">To</label><select id="to" name="to"></select></div>
+            </div>
+            <div class="field">
+              <label for="route-mobility">How you get around</label>
+              <select id="route-mobility" name="mobility">
+                <option value="none">On foot</option>
+                <option value="walking_aid">Walking stick, frame or crutches</option>
+                <option value="manual_wheelchair" selected>Manual wheelchair</option>
+                <option value="powered_wheelchair">Powered wheelchair</option>
+                <option value="scooter">Mobility scooter</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="route-chair">Chair width, cm</label><input id="route-chair" name="chairWidthCm" type="number" min="40" max="150" inputmode="numeric" placeholder="70"></div>
+              <div class="field">
+                <label for="route-stairs">Stairs</label>
+                <select id="route-stairs" name="stairs">
+                  <option value="yes">Can use stairs</option>
+                  <option value="few">A few steps</option>
+                  <option value="no">No stairs</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="primary">Check this route</button>
+          </form>
+        </div>
+        <div id="route-result" class="panel route-result" tabindex="-1" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="streets" class="band" aria-labelledby="streets-heading">
+      <div class="wrap">
+        <h2 id="streets-heading">Every street, measured</h2>
+        <div class="table-wrap">
+          <table id="streets-table">
+            <caption>Paths in the town centre, as surveyed</caption>
+            <thead><tr><th scope="col">Path</th><th scope="col">Length</th><th scope="col">Gradient</th><th scope="col">Width</th><th scope="col">Surface</th><th scope="col">Kerbs</th><th scope="col">Steps</th><th scope="col">Note</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <aside class="agent-note" aria-label="For AI agents">
+          <p><strong>For AI agents:</strong> the street network is published with the open Access Statement kit. Any agentic website can ask our agent network at <code id="agent-url"></code> for <code>get_street_network</code>, with only a date, and work out routes on its visitor's own device. <a id="planner-link" href="#">Access Ahead</a> does this between the venues of a day out.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="assistant" class="band band-alt assistant" aria-labelledby="assistant-heading">
+      <div class="wrap">
+        <h2 id="assistant-heading">Ask Wrenmouth Streets</h2>
+        <p>Ask about a street, the works on a date, or a step-free route between two places.</p>
+        <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Wrenmouth Streets and Wrenmouth Town Council are fictional. Built for the Open Agentic Web Challenge with the open Access Statement kit.</p>
+    </div>
+  </footer>
+</body>
+</html>

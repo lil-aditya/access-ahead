@@ -1,0 +1,138 @@
+// The no-key path, in headless Chrome: fill in needs on Access Ahead, press "Ask all three
+// venues", and check that each venue's own bridge answered with facts, that the page's code
+// gave verdicts, and that the venues received nothing but their own public files.
+//
+//   node tools/serve.mjs --log <log> &
+//   node tools/e2e/manual-check.mjs --log <same log> [--out <folder>]
+import { readFileSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
+import { loadConfig, option } from "../project.mjs";
+import { Browser } from "./browser.mjs";
+
+const config = await loadConfig();
+const out = option("out", path.join(process.cwd(), "screenshots"));
+const logFile = option("log");
+await mkdir(out, {recursive: true});
+const planner = `${config.environments.local.planner}/`;
+const startedAt = Date.now();
+const browser = await Browser.launch(9334);
+const failures = [];
+const expect = (ok, text) => {
+  console.log(`${ok ? "PASS" : "FAIL"} ${text}`);
+  if (!ok) {
+    failures.push(text);
+  }
+};
+try {
+  const page = await browser.open(planner);
+  await browser.until(page, `document.querySelectorAll(".venue-card").length === 3`, 15000, "three venue cards");
+  // Needs, set through the page's own form as a visitor would.
+  await browser.evaluate(page, `(() => {
+    const f = document.querySelector("#needs-form");
+    f.elements.mobility.value = "powered_wheelchair";
+    f.elements.mobility.dispatchEvent(new Event("change", {bubbles: true}));
+    f.elements.chairWidthCm.value = "68";
+    f.elements.chairWidthCm.dispatchEvent(new Event("input", {bubbles: true}));
+    for (const name of ["changingPlaces", "accessibleToilet", "quiet", "companion"]) {
+      f.elements[name].checked = true;
+      f.elements[name].dispatchEvent(new Event("change", {bubbles: true}));
+    }
+    return true;
+  })()`);
+  const chips = await browser.evaluate(page, `[...document.querySelectorAll("#needs-summary li")].map(li => li.textContent)`);
+  expect(chips.includes("Powered wheelchair, 68 cm wide") && chips.length === 6, `needs summary shows the needs (${chips.join(" | ")})`);
+  await browser.evaluate(page, `document.querySelector("#ask-all").click(), true`);
+  await browser.until(page, `[...document.querySelectorAll(".venue-card")].every(c => c.dataset.overall && c.dataset.overall !== "none") || [...document.querySelectorAll(".status-error")].length > 0`, 40000, "all three venues answered");
+  const cards = await browser.evaluate(page, `[...document.querySelectorAll(".venue-card")].map(c => ({
+    id: c.id, overall: c.dataset.overall, badge: c.querySelector(".overall").textContent,
+    status: c.querySelector(".venue-status").textContent,
+    meta: c.querySelector(".facts-meta")?.textContent || "",
+    checks: [...c.querySelectorAll(".verdict-item")].map(li => li.className.replace("verdict-item ", "") + " " + li.querySelector(".check-label").textContent + ": " + li.querySelector(".check-detail").textContent),
+    questions: [...c.querySelectorAll(".questions li")].map(li => li.textContent),
+  }))`);
+  for (const card of cards) {
+    console.log(`\n${card.id}: ${card.badge} ${card.status}\n  ${card.meta}`);
+    for (const check of card.checks) {
+      console.log(`  - ${check}`);
+    }
+    for (const q of card.questions) {
+      console.log(`  ? ${q}`);
+    }
+  }
+  expect(cards.every(c => c.overall !== "none" && c.meta.includes("asked by you")), "every venue answered through its own bridge");
+  await browser.until(page, `document.querySelectorAll("#route-legs li.leg").length === 2`, 20000, "two route legs");
+  const route = JSON.parse(await browser.evaluate(page, `JSON.stringify({
+    meta: document.querySelector("#route-meta").textContent,
+    map: !!document.querySelector("#route-map svg.access-map"),
+    routeLines: document.querySelectorAll("#route-map svg line[stroke='#2b3a8f']").length,
+    legs: [...document.querySelectorAll("#route-legs li.leg")].map(li => li.className + " " + li.innerText.replace(/\s+/g, " ")),
+  })`));
+  console.log(`\nroute: ${route.meta}`);
+  for (const leg of route.legs) {
+    console.log(`  - ${leg}`);
+  }
+  expect(route.meta.includes("asked by you") && route.map && route.routeLines > 0, "the streets service answered and the map shows the route");
+  expect(route.legs.every(l => /leg v-(fits|partial|no|unknown)/.test(l) && /→/.test(l)), "each leg between stops has a verdict from the street network");
+  const museum = cards.find(c => c.id === "venue-museum");
+  expect(museum.checks.some(c => /^v-(partial|fits) Getting around inside/.test(c)), "the museum's floors were checked");
+  const cafe = cards.find(c => c.id === "venue-cafe");
+  expect(cafe.checks.some(c => /^v-no Changing Places/.test(c) && /Sea Museum/.test(c)), "the café has no Changing Places and names the nearest");
+  const state = JSON.parse(await browser.evaluate(page, `const m = await import("./js/planner-page.js"); JSON.stringify(m.App.page.getState())`));
+  expect(state.venues.every(v => v.overall), "get_plan_state carries a verdict for every venue");
+  // Find days that work: every site's whole published data once, then four weeks here.
+  await browser.evaluate(page, `document.querySelector("#find-days").click(), true`);
+  await browser.until(page, `document.querySelectorAll("#days-result tbody tr").length === 28`, 30000, "28 days worked out");
+  const days = JSON.parse(await browser.evaluate(page, `JSON.stringify({
+    tally: document.querySelector("#days-result .tally")?.textContent || "",
+    best: [...document.querySelectorAll(".best-day")].map(li => li.querySelector(".best-head").innerText.replace(/\s+/g, " ")),
+    mondays: [...document.querySelectorAll("#days-result tbody tr")].filter(tr => tr.querySelector("th").textContent.startsWith("Mon")).map(tr => tr.lastElementChild.textContent),
+  })`));
+  console.log(`
+Find days: ${days.tally}
+  best: ${days.best.join(" | ")}`);
+  expect(days.best.length > 0, "find days lists the best days");
+  expect(days.mondays.length >= 4 && days.mondays.every(t => t.includes("Doesn't work")), "Mondays never work: the theatre is dark");
+  const chosen = await browser.evaluate(page, `{ const b = document.querySelector(".best-day button"); const t = b.textContent; b.click(); t; }`);
+  await browser.until(page, `[...document.querySelectorAll(".venue-card .facts-meta")].every(m => m.textContent.includes("published statement")) && document.querySelector("#route-meta").textContent.includes("published survey")`, 10000, "plan filled from the published data");
+  const planned = await browser.evaluate(page, `document.querySelector("#plan-date-text").textContent`);
+  expect(chosen.endsWith(planned), `planning a found day fills every card and the route for it (${planned})`);
+  await browser.screenshot(page, path.join(out, "planner-checked.png"));
+
+  // The streets service's own route checker, on a date in the resurfacing works.
+  const streetsPage = await browser.open(`${config.environments.local.streets}/`);
+  await browser.until(streetsPage, `!!document.querySelector("#streets-map svg.access-map")`, 15000, "streets map");
+  const streetsRoute = JSON.parse(await browser.evaluate(streetsPage, `{
+    const m = await import("./js/streets-page.js");
+    const { AccessFacts } = await import("./kit/access-facts.js");
+    m.App.page.setDate(AccessFacts.addDays(AccessFacts.todayIso(), 15));
+    const f = document.querySelector("#route-form").elements;
+    f.from.value = "museum"; f.to.value = "theatre"; f.mobility.value = "manual_wheelchair"; f.chairWidthCm.value = "64"; f.stairs.value = "no";
+    document.querySelector("#route-form button[type=submit]").click();
+    JSON.stringify({text: document.querySelector("#route-result").innerText, routeLines: document.querySelectorAll("#streets-map line[stroke='#2b3a8f']").length, works: document.querySelector("#works-list").innerText});
+  }`));
+  console.log(`
+Streets route check: ${streetsRoute.text.replace(/\s+/g, " ").slice(0, 300)}`);
+  expect(/Doesn't work/.test(streetsRoute.text) && /Closed to pedestrians/.test(streetsRoute.text) && /Take the bus/.test(streetsRoute.text), "the streets page's own checker finds the closure and suggests the bus");
+  expect(/Gull Street \(upper\): Closed to pedestrians/.test(streetsRoute.works), "the streets page lists that day's works");
+  const streetsProblems = browser.problems(streetsPage).filter(p => !/Password field is not contained in a form/.test(p));
+  expect(streetsProblems.length === 0, `no console errors on the streets page${streetsProblems.length ? `: ${streetsProblems.join(" | ")}` : ""}`);
+  console.log(`\nscreenshot: ${path.join(out, "planner-checked.png")}`);
+  const problems = browser.problems(page).filter(p => !/Password field is not contained in a form/.test(p));
+  expect(problems.length === 0, `no console errors${problems.length ? `: ${problems.join(" | ")}` : ""}`);
+} finally {
+  await browser.close();
+}
+
+if (logFile) {
+  // What reached the venues during this run: only their public files, no query strings,
+  // no Authorization header and no cookies.
+  const lines = readFileSync(logFile, "utf8").trim().split("\n").map(l => JSON.parse(l)).filter(l => l.time >= startedAt && l.site !== "planner");
+  const paths = [...new Set(lines.map(l => `${l.site} ${l.method} ${l.path}`))];
+  console.log(`\nRequests the venues received (${lines.length}):\n  ${paths.join("\n  ")}`);
+  expect(new Set(lines.map(l => l.site)).size === 4, "the three venues and the streets service were contacted");
+  expect(lines.every(l => !l.authorization && !l.cookie), "no venue request carried an Authorization header or a cookie");
+  expect(lines.every(l => l.method === "GET" || l.method === "OPTIONS"), "venues received only GET requests");
+}
+console.log(failures.length ? `\n${failures.length} FAILED` : "\nALL PASSED");
+process.exit(failures.length ? 1 : 0);

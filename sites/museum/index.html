@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrenmouth Sea Museum · Free entry on the quay</title>
+  <meta name="description" content="Boats, storms and lighthouses on Wrenmouth quay, with measured access facts that people and AI agents can read.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="kit/access-guide.css">
+  <script type="module" src="js/museum-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <p class="demo-banner" role="note">A made-up museum in a made-up town, built to demonstrate the open agentic web.</p>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./"><img class="brand-mark" src="favicon.svg" alt="" width="36" height="36"> Wrenmouth Sea Museum</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#galleries">Galleries</a></li>
+          <li><a href="#access">Access</a></li>
+          <li><a href="#visit">Visit</a></li>
+          <li><a href="#assistant">Ask us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="notices" class="notice-strip wrap" role="note" hidden></div>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Free entry · Tuesday to Sunday, 10:00–17:00</p>
+          <h1>Wrenmouth Sea Museum</h1>
+          <p class="lead">Three galleries of boats, storms and lighthouses on the quay, with a Changing Places toilet, a Calm Room and a quiet morning every Saturday.</p>
+          <p><a class="button" href="#access">Plan your visit: access facts</a></p>
+        </div>
+        <ul class="hero-stats" aria-label="Access at a glance">
+          <li><span class="stat">110 cm</span> automatic main doors, up a 1:15 ramp</li>
+          <li><span class="stat">Changing Places</span> toilet on the ground floor</li>
+          <li><span class="stat">09:00</span> quiet morning, every Saturday</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="galleries" class="band">
+      <div class="wrap">
+        <h2>Galleries</h2>
+        <ul id="gallery-list" class="gallery-grid"></ul>
+      </div>
+    </section>
+
+    <section id="access" class="band band-alt">
+      <div class="wrap">
+        <h2>Access</h2>
+        <p>Pick the day of your visit: tours, quiet mornings and anything out of service change with the day.</p>
+        <div id="access-guide"></div>
+        <aside class="agent-note" aria-label="For AI agents">
+          <p><strong>For AI agents:</strong> these same facts are published with the open Access Statement kit. Any agentic website can ask our agent network at <code id="agent-url"></code> for <code>get_access_facts</code>, with only a date. Planning a day out? Try <a id="planner-link" href="#">Access Ahead</a>, which checks your needs against our facts on your own device.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="visit" class="band">
+      <div class="wrap visit-grid">
+        <div>
+          <h2>Visit</h2>
+          <p class="address">The Quay, Wrenmouth</p>
+          <p>Phone <a href="tel:+441632960388">01632 960388</a></p>
+          <p>Open Tuesday to Sunday, 10:00–17:00. Closed on Mondays, 24–26 December and 1 January. Entry is free and needs no booking.</p>
+        </div>
+        <div>
+          <h3>Tours and quiet times</h3>
+          <ul>
+            <li>Quiet morning: Saturdays, 09:00–10:00.</li>
+            <li>Touch tour of Harbour Hall, audio described: Wednesdays at 14:00.</li>
+            <li>Sign language tour: the first Sunday of each month at 11:00.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="assistant" class="band band-alt assistant" aria-labelledby="assistant-heading">
+      <div class="wrap">
+        <h2 id="assistant-heading">Ask the Sea Museum</h2>
+        <p>Ask about the galleries, opening hours, tours, or our access facts for the day of your visit.</p>
+        <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below. Nothing is booked here.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Wrenmouth Sea Museum is fictional. Built for the Open Agentic Web Challenge with the open Access Statement kit.</p>
+    </div>
+  </footer>
+</body>
+</html>

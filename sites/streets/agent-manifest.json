@@ -1,0 +1,79 @@
+{
+  "brand": "Wrenmouth Streets Assistant",
+  "networks": [
+    {
+      "name": "wrenmouth_streets",
+      "front_man": "streets_desk",
+      "hocon": "./wrenmouth_streets.network.json",
+      "description": "Ask Wrenmouth Streets about any street in the town centre, the works on a date, and the step-free route between two places.",
+      "tags": [
+        "agentified-website",
+        "access-statement", "street-network"
+      ],
+      "sample_queries": [
+        "Are there any works in the town centre this week?",
+        "Is there a step-free way from Saltgrass Café to the theatre for a manual wheelchair 64 cm wide?",
+        "How steep is Gull Street, and is there a gentler way up?",
+        "Which bus stops are near the Sea Museum?",
+        "Can you book me an accessible taxi?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wrenmouth_streets",
+    "front_man": "streets_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1e5a3c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wrenmouth_streets",
+        "front_man": "streets_desk",
+        "aliases": [
+          "wrenmouth_streets",
+          "streets_desk"
+        ],
+        "url": "wrenmouth_streets"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_service_state",
+      "get_street_network",
+      "check_route"
+    ]
+  }
+}

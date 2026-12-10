@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wrenmouth_sea_museum",
+      "front_man": "sea_museum_desk",
+      "aliases": [
+        "wrenmouth_sea_museum",
+        "sea_museum_desk"
+      ],
+      "url": "wrenmouth_sea_museum"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

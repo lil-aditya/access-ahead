@@ -1,0 +1,81 @@
+{
+  "brand": "Gull Street Playhouse Assistant",
+  "networks": [
+    {
+      "name": "gull_street_playhouse",
+      "front_man": "playhouse_desk",
+      "hocon": "./gull_street_playhouse.network.json",
+      "description": "Ask Gull Street Playhouse about performances and their access features, wheelchair spaces and its measured access facts, and get the access booking form filled in.",
+      "tags": [
+        "agentified-website",
+        "access-statement"
+      ],
+      "sample_queries": [
+        "When are the next captioned and relaxed performances?",
+        "Are there wheelchair spaces left for this Saturday evening?",
+        "Fill in a request for one wheelchair space and one companion seat at the next captioned performance.",
+        "Is there a lift to the circle?",
+        "Can I pay for tickets here and get a refund later?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "gull_street_playhouse",
+    "front_man": "playhouse_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#7a1f35"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "gull_street_playhouse",
+        "front_man": "playhouse_desk",
+        "aliases": [
+          "gull_street_playhouse",
+          "playhouse_desk"
+        ],
+        "url": "gull_street_playhouse"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_venue_state",
+      "get_access_facts",
+      "find_performances",
+      "fill_access_request",
+      "request_access_seats"
+    ]
+  }
+}

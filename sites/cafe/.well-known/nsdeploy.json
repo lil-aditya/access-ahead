@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "saltgrass_cafe",
+      "front_man": "saltgrass_cafe_desk",
+      "aliases": [
+        "saltgrass_cafe",
+        "saltgrass_cafe_desk"
+      ],
+      "url": "saltgrass_cafe"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

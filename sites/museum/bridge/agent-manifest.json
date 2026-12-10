@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "wrenmouth_sea_museum"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

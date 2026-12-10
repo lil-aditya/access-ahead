@@ -1,0 +1,78 @@
+{
+  "brand": "Wrenmouth Sea Museum Assistant",
+  "networks": [
+    {
+      "name": "wrenmouth_sea_museum",
+      "front_man": "sea_museum_desk",
+      "hocon": "./wrenmouth_sea_museum.network.json",
+      "description": "Ask Wrenmouth Sea Museum about its galleries, tours and quiet mornings, its opening hours and its measured access facts for any day.",
+      "tags": [
+        "agentified-website",
+        "access-statement"
+      ],
+      "sample_queries": [
+        "What is in each gallery, and which floor is it on?",
+        "Can I reach every gallery in a wheelchair this Saturday?",
+        "Do you have a Changing Places toilet?",
+        "When is the next touch tour or sign language tour?",
+        "Can I buy tickets for a school group of 30?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wrenmouth_sea_museum",
+    "front_man": "sea_museum_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d3f5e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wrenmouth_sea_museum",
+        "front_man": "sea_museum_desk",
+        "aliases": [
+          "wrenmouth_sea_museum",
+          "sea_museum_desk"
+        ],
+        "url": "wrenmouth_sea_museum"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_venue_state",
+      "get_access_facts"
+    ]
+  }
+}

@@ -1,0 +1,112 @@
+/* Access Statement kit: the access guide's styles. Theme it with the --ag-* variables. */
+.access-guide {
+  --ag-yes: var(--ag-yes-color, #136f3a);
+  --ag-no: var(--ag-no-color, #b3261e);
+  --ag-unknown: var(--ag-unknown-color, #6b5800);
+  --ag-line: var(--ag-border, #d6d0c8);
+  --ag-card: var(--ag-surface, #ffffff);
+  display: grid;
+  gap: 16px;
+}
+
+.ag-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ag-datebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+.ag-datebar label { font-weight: 700; }
+.ag-datebar input[type="date"] {
+  font: inherit;
+  padding: 8px 10px;
+  border: 2px solid var(--ag-border, #d6d0c8);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  min-height: 44px;
+}
+.ag-quick { display: flex; gap: 8px; flex-wrap: wrap; }
+.ag-chip {
+  font: inherit;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ag-chip:hover { background: rgba(0, 0, 0, 0.05); }
+
+.ag-highlights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+.ag-highlights li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--ag-line);
+  border-radius: 10px;
+  background: var(--ag-card);
+  font-weight: 600;
+}
+
+.ag-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  font-weight: 700;
+  color: #fff;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.ag-yes { background: var(--ag-yes); }
+.ag-no { background: var(--ag-no); }
+.ag-unknown { background: #fff; color: var(--ag-unknown); border: 2px solid var(--ag-unknown); }
+
+.ag-notices {
+  border-left: 6px solid var(--ag-no);
+  background: #fdf0ef;
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+.ag-notices p { margin: 4px 0; font-weight: 600; }
+
+.ag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+.ag-section {
+  border: 1px solid var(--ag-line);
+  border-radius: 12px;
+  background: var(--ag-card);
+  padding: 14px 16px;
+}
+.ag-section > :is(h2, h3, h4, h5, h6) { margin: 0 0 8px; font-size: 1.05em; }
+.ag-section dl { margin: 0; display: grid; gap: 6px; }
+.ag-section dt { font-weight: 700; }
+.ag-section dd { margin: 0 0 6px; }
+.ag-text { vertical-align: middle; }
+.ag-verified { font-size: 0.95em; opacity: 0.85; margin: 0; }
+.ag-error { color: var(--ag-no); font-weight: 700; }

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "gull_street_playhouse",
+      "front_man": "playhouse_desk",
+      "aliases": [
+        "gull_street_playhouse",
+        "playhouse_desk"
+      ],
+      "url": "gull_street_playhouse"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

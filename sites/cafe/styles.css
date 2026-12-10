@@ -1,0 +1,130 @@
+/* Saltgrass Café: a warm harbour café. */
+@font-face { font-family: "Fredoka"; src: url("fonts/fredoka.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("fonts/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
+
+:root {
+  --bg: #fbf6ee;
+  --surface: #ffffff;
+  --ink: #2b2622;
+  --muted: #5b5148;
+  --brand: #0f5e5a;
+  --brand-dark: #0a4643;
+  --accent: #a8401f;
+  --line: #e3d9cb;
+  --focus: #1b4dd8;
+  --head: "Fredoka", "Nunito", system-ui, sans-serif;
+  --body: "Nunito", system-ui, sans-serif;
+  --ag-border: #e3d9cb;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.55 var(--body); }
+h1, h2, h3 { font-family: var(--head); line-height: 1.15; margin: 0 0 12px; }
+h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); color: var(--brand-dark); }
+h2 { font-size: clamp(1.7rem, 4vw, 2.2rem); }
+h3 { font-size: 1.25rem; }
+p { margin: 0 0 12px; }
+a { color: var(--brand); text-underline-offset: 3px; }
+a:hover { color: var(--brand-dark); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+code { font-size: 0.9em; background: rgba(15, 94, 90, 0.08); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.skip-link { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 10px 14px; z-index: 10; border-radius: 6px; }
+.skip-link:focus { left: 12px; }
+.demo-banner { margin: 0; padding: 8px 20px; background: var(--ink); color: #fff; font-size: 0.9rem; text-align: center; }
+
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; flex-wrap: wrap; }
+.brand { font-family: var(--head); font-size: 1.5rem; font-weight: 600; color: var(--brand-dark); text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark { display: block; border-radius: 8px; }
+.site-header nav ul { list-style: none; display: flex; gap: 6px; margin: 0; padding: 0; flex-wrap: wrap; }
+.site-header nav a { display: inline-block; padding: 8px 12px; border-radius: 999px; text-decoration: none; color: var(--ink); font-weight: 700; }
+.site-header nav a:hover { background: rgba(15, 94, 90, 0.1); }
+
+.hero { padding: 56px 0 40px; background: radial-gradient(1200px 400px at 80% -10%, #f3e3cc, transparent), var(--bg); }
+.hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center; }
+.lead { font-size: 1.3rem; color: var(--muted); }
+.facts-row { list-style: none; padding: 0; margin: 20px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.facts-row li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
+.facts-row strong { color: var(--brand-dark); margin-right: 4px; }
+.button { display: inline-block; background: var(--brand); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 800; text-decoration: none; min-height: 44px; }
+.button:hover { background: var(--brand-dark); color: #fff; }
+.hero-card { margin: 0; background: var(--brand); color: #fff; border-radius: 24px; padding: 28px; box-shadow: 0 20px 40px -24px rgba(10, 70, 67, 0.6); }
+.hero-card-big { font-family: var(--head); font-size: 3.4rem; line-height: 1; margin-bottom: 8px; }
+
+.band { padding: 48px 0; }
+.band-alt { background: #f4ece0; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.menu-group { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+.menu-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.menu-top { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 2px; font-weight: 800; }
+.menu-price { color: var(--accent); }
+.menu-item p { margin: 0 0 4px; }
+.menu-tags { font-size: 0.92rem; color: var(--muted); }
+
+.agent-note { margin-top: 20px; padding: 14px 18px; border: 2px dashed var(--brand); border-radius: 14px; background: var(--surface); }
+.agent-note p { margin: 0; }
+.visit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.address { font-size: 1.3rem; font-weight: 800; }
+.site-footer { padding: 24px 0 40px; color: var(--muted); font-size: 0.95rem; }
+
+@media (max-width: 760px) {
+  .hero-grid, .visit-grid { grid-template-columns: 1fr; }
+}
+
+/* Assistant (from the agentify-website skill's assistant.css), in the café's colors. */
+.assistant { margin-top: 0; }
+#agent-app {
+  --ns-font: var(--body);
+  --ns-bg: #ffffff;
+  --ns-fg: #2b2622;
+  --ns-primary: #0f5e5a;
+  --ns-accent: #a8401f;
+  --ns-border: #d9cdbc;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #f6efe4;
+  --ns-muted: #5b5148;
+}
+.assistant-note { color: var(--muted); }
+.assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; margin-top: 16px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 640px; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-w-label { font-family: inherit; }
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label, #agent-app .ns-w-multi label, #agent-app .ns-w-toggle { font-weight: 400; }
+#agent-app .ns-w-toggle { font-size: 13px; }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-devtoggle:not(.on):hover, #agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}
+
+/* The hidden attribute always hides, whatever display a class sets. */
+[hidden] { display: none !important; }
+/* On a phone the wrapped header would take a quarter of the screen: let it scroll away. */
+@media (max-width: 760px) { .site-header { position: static; } }

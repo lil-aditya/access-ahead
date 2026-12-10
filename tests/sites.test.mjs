@@ -1,0 +1,255 @@
+// Node tests for the site logic that needs no browser: the planner's day plan (time checks,
+// date rules, ordering, verdicts from stored facts) and the theatre's booking rules.
+// Run: node --test "tests/*.test.mjs"
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { AccessFacts } from "../access-kit/access-facts.js";
+import { DayPlan } from "../sites/planner/js/day-plan.js";
+import { VenueDirectory } from "../sites/planner/js/venue-directory.js";
+import { VenueData as CafeData } from "../sites/cafe/js/venue-data.js";
+import { VenueData as MuseumData } from "../sites/museum/js/venue-data.js";
+import { VenueData as TheatreData } from "../sites/theatre/js/venue-data.js";
+import { PlayhouseStore } from "../sites/theatre/js/playhouse-store.js";
+
+// 2026-12-14 is a Monday; the 15th a Tuesday, the 19th a Saturday.
+const TODAY = "2026-12-14";
+
+test("venue statements have no problems the kit can find", () => {
+  for (const data of [CafeData, MuseumData, TheatreData]) {
+    assert.deepEqual(AccessFacts.problems(data.statement()), [], data.VENUE.name);
+  }
+});
+
+test("the directory's networks match each venue's own network name", () => {
+  const ids = {cafe: CafeData.VENUE.id, museum: MuseumData.VENUE.id, theatre: TheatreData.VENUE.id};
+  for (const venue of VenueDirectory.all()) {
+    assert.equal(venue.network, ids[venue.id]);
+    assert.equal(venue.networkUrl, `${venue.origin}/${venue.network}`);
+  }
+});
+
+test("day plan: starts on the next Saturday and refuses bad dates without changing", () => {
+  const plan = new DayPlan(TODAY);
+  assert.equal(plan.date, "2026-12-19");
+  assert.match(plan.setDate("2026-12-13"), /passed/);
+  assert.match(plan.setDate("2027-12-01"), /180 days/);
+  assert.match(plan.setDate("soon"), /YYYY-MM-DD/);
+  assert.equal(plan.date, "2026-12-19");
+  assert.equal(plan.setDate("2026-12-15"), "");
+  assert.equal(new DayPlan("2026-12-19").date, "2026-12-19");
+});
+
+test("day plan: times order the day, and bad times are refused", () => {
+  const plan = new DayPlan(TODAY);
+  assert.equal(plan.setTime("theatre", "19:30"), "");
+  assert.equal(plan.setTime("cafe", "12:30"), "");
+  assert.deepEqual(plan.order(), ["cafe", "theatre", "museum"]);
+  assert.match(plan.setTime("cafe", "25:00"), /HH:MM/);
+  assert.match(plan.setTime("pub", "12:00"), /No venue/);
+  assert.equal(plan.stops.get("cafe").time, "12:30");
+});
+
+test("day plan: verdicts come from facts for the plan's date only", () => {
+  const plan = new DayPlan(TODAY);
+  const facts = AccessFacts.sanitize(AccessFacts.forDate(CafeData.statement(), "2026-12-19", {today: TODAY}));
+  assert.equal(plan.evaluate({}, "cafe").state, "none");
+  plan.recordFacts("cafe", facts, "asked by you");
+  const checked = plan.evaluate({mobility: "manual_wheelchair", chairWidthCm: 66, changingPlaces: true}, "cafe");
+  assert.equal(checked.state, "checked");
+  assert.equal(checked.result.overall, "no");
+  plan.setDate("2026-12-20");
+  assert.equal(plan.evaluate({}, "cafe").state, "other-date");
+});
+
+test("day plan: a time outside opening hours, or with no performance, does not work", () => {
+  const plan = new DayPlan(TODAY);
+  plan.setDate("2026-12-15");
+  plan.recordFacts("cafe", AccessFacts.forDate(CafeData.statement(), "2026-12-15", {today: TODAY}), "asked by you");
+  plan.setTime("cafe", "18:00");
+  let time = plan.evaluate({}, "cafe").result.checks.find(c => c.id === "time");
+  assert.equal(time.verdict, "no");
+  assert.match(time.detail, /08:30–17:00/);
+  // The café's quiet hour is 14:00–16:00 on Tuesdays.
+  plan.setTime("cafe", "14:30");
+  time = plan.evaluate({quiet: true}, "cafe").result.checks.find(c => c.id === "time");
+  assert.equal(time.verdict, "fits");
+  plan.setTime("cafe", "12:30");
+  time = plan.evaluate({quiet: true}, "cafe").result.checks.find(c => c.id === "time");
+  assert.equal(time.verdict, "partial");
+  const store = new PlayhouseStore({storage: null, today: TODAY});
+  plan.recordFacts("theatre", AccessFacts.forDate(TheatreData.statement(), "2026-12-15", {today: TODAY, enrich: s => store.enrich(s)}), "asked by you");
+  plan.setTime("theatre", "18:00");
+  const theatre = plan.evaluate({}, "theatre").result;
+  assert.equal(theatre.checks.find(c => c.id === "time").verdict, "no");
+  assert.equal(theatre.overall, "no");
+  plan.setTime("theatre", "19:30");
+  assert.equal(plan.evaluate({}, "theatre").result.checks.find(c => c.id === "time").verdict, "fits");
+});
+
+test("museum: the lift notice moves with today and takes the Upper Gallery out", () => {
+  const statement = MuseumData.statement(TODAY);
+  const during = AccessFacts.forDate(statement, AccessFacts.addDays(TODAY, 3), {today: TODAY});
+  assert.equal(during.lift.inService, false);
+  const before = AccessFacts.forDate(statement, TODAY, {today: TODAY});
+  assert.equal(before.lift.inService, true);
+});
+
+test("theatre: performances, features and seats left", () => {
+  const store = new PlayhouseStore({storage: null, today: TODAY});
+  assert.deepEqual(store.performancesOn("2026-12-14"), []);
+  const saturday = store.performancesOn("2026-12-19");
+  assert.deepEqual(saturday.map(p => [p.time, p.features]), [["14:30", ["relaxed"]], ["19:30", []]]);
+  assert.deepEqual(store.performancesOn("2026-12-17")[0].features, ["captioned"]);
+  assert.deepEqual(store.performancesOn("2026-12-25"), []);
+  assert.ok(store.performances(TODAY, 14, "captioned").every(p => p.features.includes("captioned")));
+  for (const p of store.performances(TODAY, 30)) {
+    assert.ok(p.wheelchairSpacesLeft >= 0 && p.wheelchairSpacesLeft <= 4);
+  }
+  assert.ok(store.requestableIds().includes("evening@2026-12-19"));
+});
+
+test("theatre: requests are checked before details, and details before sending", () => {
+  const store = new PlayhouseStore({storage: null, today: TODAY});
+  const open = store.performances(TODAY, 30).find(p => p.wheelchairSpacesLeft >= 2 && p.companionSeatsLeft >= 2);
+  const full = store.performances(TODAY, 60).find(p => p.wheelchairSpacesLeft === 0);
+  assert.match(store.problem({performanceId: "evening@2026-12-14", wheelchairSpaces: 1, companionSeats: 0}), /no such performance/);
+  assert.match(store.problem({performanceId: open.id, wheelchairSpaces: 0, companionSeats: 0}), /at least one/);
+  assert.match(store.problem({performanceId: open.id, wheelchairSpaces: 3, companionSeats: 0}), /up to 2/);
+  if (full) {
+    assert.match(store.problem({performanceId: full.id, wheelchairSpaces: 1, companionSeats: 0}), /Only 0 wheelchair spaces/);
+  }
+  assert.equal(store.problem({performanceId: open.id, wheelchairSpaces: 1, companionSeats: 1}), "");
+  assert.deepEqual(Object.keys(store.detailErrors({name: "A", email: "nope"})).sort(), ["email", "name"]);
+  const refused = store.submit({performanceId: open.id, wheelchairSpaces: 1, companionSeats: 1}, {name: "Ada", email: "bad"});
+  assert.equal(refused.ok, false);
+  assert.equal(store.requests().length, 0);
+  const before = store.spacesLeft(open.id);
+  const done = store.submit({performanceId: open.id, wheelchairSpaces: 1, companionSeats: 1, headset: true}, {name: "  Ada Lovelace ", email: "ada@example.org"});
+  assert.equal(done.ok, true);
+  assert.match(done.reference, /^GSP-[0-9A-Z]{3}\d{2}$/);
+  assert.ok(!JSON.stringify(done).includes("ada@example.org") && !JSON.stringify(done).includes("Ada"), "the result carries no personal details");
+  assert.equal(store.spacesLeft(open.id), before - 1);
+  assert.equal(store.requests()[0].name, "Ada Lovelace");
+  assert.deepEqual(store.requests()[0].extras, ["headset"]);
+  assert.match(store.summaryLines({performanceId: open.id, wheelchairSpaces: 2, companionSeats: 1}).join(" "), /2 wheelchair spaces.*1 companion seat .*£36/);
+});
+
+// ---- Wrenmouth Streets and the planner's routes ----
+import { AccessRoute } from "../access-kit/access-route.js";
+import { StreetsData } from "../sites/streets/js/streets-data.js";
+
+const streetsFor = offset => AccessRoute.forDate(StreetsData.network(TODAY), AccessFacts.addDays(TODAY, offset), {today: TODAY});
+
+test("streets: every path joins two places, and every venue is on the network", () => {
+  const net = StreetsData.network(TODAY);
+  const ids = new Set(net.places.map(p => p.id));
+  for (const path of net.paths) {
+    assert.ok(ids.has(path.from) && ids.has(path.to), path.id);
+  }
+  const venues = net.places.filter(p => p.venue).map(p => p.venue).sort();
+  assert.deepEqual(venues, [CafeData.VENUE.id, TheatreData.VENUE.id, MuseumData.VENUE.id].sort());
+  assert.ok(net.places.filter(p => p.stop).length >= 3);
+});
+
+test("streets: the cable work sends a wheelchair round, and only on its dates", () => {
+  const chair = {mobility: "powered_wheelchair", chairWidthCm: 68};
+  const normal = AccessRoute.leg(chair, streetsFor(0), "cafe", "museum");
+  assert.equal(normal.verdict, "fits");
+  assert.ok(normal.pathIds.includes("harbour_4"));
+  const works = AccessRoute.leg(chair, streetsFor(3), "cafe", "museum");
+  assert.equal(works.verdict, "partial");
+  assert.ok(!works.pathIds.includes("harbour_4"));
+  assert.match(works.warnings[0], /detour of \d+ m, because Harbour Road \(east\) is only 70 cm wide/);
+  // Someone on foot fits through 70 cm and keeps the direct way.
+  assert.ok(AccessRoute.leg({}, streetsFor(3), "cafe", "museum").pathIds.includes("harbour_4"));
+});
+
+test("streets: walkers may take Church Steps; wheels never do; resurfacing means the bus", () => {
+  assert.ok(AccessRoute.leg({}, streetsFor(0), "cafe", "theatre").pathIds.includes("church_steps"));
+  const chair = AccessRoute.leg({mobility: "manual_wheelchair", chairWidthCm: 64}, streetsFor(0), "cafe", "theatre");
+  assert.ok(!chair.pathIds.includes("church_steps"));
+  assert.ok(chair.gentler, "a gentler way than the 7% hill is offered");
+  const closed = AccessRoute.leg({mobility: "manual_wheelchair", chairWidthCm: 64}, streetsFor(15), "museum", "theatre");
+  assert.equal(closed.verdict, "no");
+  assert.match(closed.detail, /Gull Street \(upper\): Closed to pedestrians/);
+  assert.match(closed.bus.text, /The Quay stop.*Gull Street stop/);
+});
+
+test("day plan: legs follow the order of the day, from the street network for its date", () => {
+  const plan = new DayPlan(TODAY);
+  const needs = {mobility: "powered_wheelchair", chairWidthCm: 68};
+  assert.equal(plan.legs(needs).state, "none");
+  plan.setDate(AccessFacts.addDays(TODAY, 3));
+  plan.recordStreets(AccessRoute.sanitize(streetsFor(3)), "asked by you");
+  plan.setTime("theatre", "19:30");
+  plan.setTime("cafe", "12:30");
+  plan.setTime("museum", "14:00");
+  const {state, legs} = plan.legs(needs);
+  assert.equal(state, "checked");
+  assert.deepEqual(legs.map(l => `${l.fromVenue}>${l.toVenue}`), ["cafe>museum", "museum>theatre"]);
+  assert.equal(legs[0].verdict, "partial");
+  plan.setDate(AccessFacts.addDays(TODAY, 4));
+  assert.equal(plan.legs(needs).state, "other-date");
+  plan.clear();
+  assert.equal(plan.legs(needs).state, "none");
+});
+
+// ---- Find days that work ----
+import { DayFinder } from "../sites/planner/js/day-finder.js";
+import { AccessActions } from "../access-kit/access-actions.js";
+
+async function finderData() {
+  const store = new PlayhouseStore({storage: null, today: TODAY});
+  const statement = (data, enrich = null) => AccessActions.statementAction({loadStatement: async () => data.statement(TODAY), enrich: enrich, today: () => TODAY}).execute({});
+  return {
+    venues: {
+      cafe: await statement(CafeData),
+      museum: await statement(MuseumData),
+      theatre: await statement(TheatreData, s => store.enrich(s)),
+    },
+    survey: await AccessActions.streetSurveyAction({loadNetwork: async () => StreetsData.network(TODAY)}).execute({}),
+    errors: [],
+  };
+}
+
+test("find days: four weeks worked out on the device, closed days never work", async () => {
+  const data = await finderData();
+  const plan = new DayPlan(TODAY);
+  plan.setTime("cafe", "12:30");
+  plan.setTime("museum", "14:00");
+  plan.setTime("theatre", "19:30");
+  const needs = {mobility: "powered_wheelchair", chairWidthCm: 68, accessibleToilet: true};
+  const rows = DayFinder.days(data, needs, plan);
+  assert.equal(rows.length, DayFinder.DAYS);
+  // The theatre has no performance on Mondays, so a Monday never works.
+  for (const r of rows.filter(r => AccessFacts.dayName(r.date) === "Mon")) {
+    assert.equal(r.overall, "no", r.date);
+  }
+  // During the cable work the café-to-museum leg is a detour: at best "with care".
+  const during = rows.find(r => r.date === AccessFacts.addDays(TODAY, 4));
+  assert.equal(during.legs.find(l => l.from === "cafe").verdict, "partial");
+  const best = DayFinder.best(rows);
+  assert.equal(best.length, 5);
+  for (let i = 1; i < best.length; i++) {
+    assert.ok(DayFinder.score(best[i - 1]) <= DayFinder.score(best[i]));
+  }
+  assert.ok(best.every(r => r.closest === !(r.overall === "works" || r.overall === "care")));
+  // A Changing Places toilet is never at the café or the theatre: every day falls short,
+  // and the best days are still the ones with the fewest other problems, such as no lift repair.
+  const strict = DayFinder.days(data, {...needs, changingPlaces: true}, plan);
+  assert.ok(strict.every(r => r.overall === "no"));
+  const closest = DayFinder.best(strict);
+  assert.ok(closest.every(r => r.closest));
+  assert.ok(DayFinder.score(closest[0]) < Math.max(...strict.map(DayFinder.score)));
+  const weekends = DayFinder.days(data, needs, plan, {weekendsOnly: true});
+  assert.ok(weekends.every(r => ["Sat", "Sun"].includes(AccessFacts.dayName(r.date))));
+});
+
+test("find days: a missing site is a gap, not a guess", async () => {
+  const data = await finderData();
+  delete data.venues.museum;
+  data.survey = null;
+  const rows = DayFinder.days(data, {mobility: "manual_wheelchair"}, new DayPlan(TODAY));
+  assert.ok(rows.every(r => r.venues.museum.overallText === "No facts" && r.overall !== "works"));
+  assert.ok(rows.every(r => r.routes === null));
+});
