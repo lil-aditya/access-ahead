@@ -1,5 +1,9 @@
 node_modules/
-screenshots/
+# The checks write their screenshots here by default.
+/screenshots/
+# Full-page shots for the video and Devpost stay local; the README gallery is tracked.
+docs/screenshots/*
+!docs/screenshots/gallery-*.png
 *.jsonl
 .DS_Store
 .wrangler/
