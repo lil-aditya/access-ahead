@@ -100,7 +100,13 @@ for (const [name, site] of existingSites(config)) {
       }
       const real = existsSync(file) ? await realpath(file) : null;
       if (!real || !(real === root || real.startsWith(root + path.sep))) {
-        finish(404, {"Content-Type": "text/plain"}, "Not found");
+        // Like Cloudflare Pages and Netlify: a site's 404.html, with status 404.
+        const notFound = path.join(root, "404.html");
+        if (existsSync(notFound)) {
+          finish(404, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...headersFor(rules, url.pathname)}, await readFile(notFound));
+        } else {
+          finish(404, {"Content-Type": "text/plain"}, "Not found");
+        }
         return;
       }
       const headers = headersFor(rules, url.pathname);

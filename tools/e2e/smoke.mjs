@@ -33,6 +33,16 @@ try {
     } else {
       console.log("  no console errors");
     }
+    // A mistyped address: the site's own 404 page, with status 404, styled from any depth.
+    const missingUrl = `${url}no/such/page`;
+    const missing = await fetch(missingUrl);
+    const missingPage = await browser.open(missingUrl);
+    const missingView = JSON.parse(await browser.evaluate(missingPage, `JSON.stringify({h1: document.querySelector("h1")?.textContent || "", styled: getComputedStyle(document.querySelector(".site-header") || document.body).borderBottomStyle !== "none" || getComputedStyle(document.body).fontFamily !== "Times New Roman"})`));
+    // Chrome logs the page's own 404 status; anything else is a problem.
+    const missingProblems = browser.problems(missingPage).filter(p => !(p.includes("status of 404") && p.trim().endsWith(missingUrl)));
+    const missingOk = missing.status === 404 && missingView.h1 === "There is no page at this address" && missingView.styled && missingProblems.length === 0;
+    console.log(`  ${missingOk ? "404 page OK" : "404 page PROBLEM"}: ${missing.status} ${missingView.h1}${missingProblems.length ? ` | ${missingProblems.join(" | ")}` : ""}`);
+    failed ||= !missingOk;
   }
 } finally {
   await browser.close();
