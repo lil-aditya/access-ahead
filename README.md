@@ -182,6 +182,7 @@ node tools/e2e/smoke.mjs          # every page loads under its CSP with no conso
 node tools/e2e/manual-check.mjs   # no-key path: bridge reads, verdicts, routes, days that work, calendar, print (21 checks)
 node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, refusals, rows, export and import, its bridge (8 checks)
 node tools/e2e/mobile.mjs         # every site at a phone's width, with nothing wider than the screen
+node tools/e2e/a11y.mjs           # axe-core, WCAG 2.2 A and AA: every site and the planner's busiest states
 # stop the server, then:
 node tools/e2e/agent-check.mjs    # agent path with a scripted model router (29 checks)
 ```

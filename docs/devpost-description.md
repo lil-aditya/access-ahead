@@ -113,9 +113,11 @@ dependency-free. It contains:
 
 Each of the three venue sites adopts the kit in a few lines, which shows it is reusable.
 
-All four sites send a strict Content Security Policy with Trusted Types. The planner uses
+All six sites send a strict Content Security Policy with Trusted Types. The planner uses
 Atkinson Hyperlegible, a typeface designed for low-vision readers, shows every verdict
-three ways (color, symbol and words), and has full keyboard focus styles.
+three ways (color, symbol and words), and has full keyboard focus styles. An automated
+axe-core audit (WCAG 2.2 A and AA, plus best practices) finds nothing on any of the six
+sites, including the planner with every answer, map and day filled in.
 
 ## Challenges we ran into
 
