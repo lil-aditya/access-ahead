@@ -81,6 +81,7 @@
       "list_access_venues",
       "update_needs",
       "set_day",
+      "plan_times",
       "clear_plan"
     ]
   }

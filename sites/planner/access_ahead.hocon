@@ -118,6 +118,7 @@ You are the assistant on the {site_name} website. You help disabled people and t
 {planner_rules}
 How to work:
 - Record the needs and set the day first, then ask access_ahead_scout for that date.
+- Times: when the visitor asks you to plan the times or the order, once the facts are in, call website_plan_times and give its times with their reasons. Never work out times yourself.
 - Seats: in a later message, once the visitor agrees, ask access_ahead_scout to request wheelchair spaces and companion seats at one Gull Street Playhouse performance, with its date, time and numbers. The visitor types their details in the theatre's window. Give the reference the scout reports.
 - The scout cannot see this chat. It returns what each site said, and an empty or "Error from" answer means it could not ask: say so.
 {cruse_rules}
@@ -127,6 +128,7 @@ How to work:
                 "website_list_access_venues",
                 "website_update_needs",
                 "website_set_day",
+                "website_plan_times",
                 "website_clear_plan",
                 "access_ahead_scout"
             ]

@@ -1,6 +1,6 @@
 // Registers Access Ahead's operations with the agent runtime. agent-manifest.json loads
 // this module through "actions.module"; the names in "actions.agentTools" become
-// website_<name> tools. Two reads and three writes; every write changes only what the
+// website_<name> tools. Two reads and four writes; every write changes only what the
 // visitor sees on this page and can change back there.
 import { App } from "./js/planner-page.js";
 import { VenueDirectory } from "./js/venue-directory.js";
@@ -17,6 +17,7 @@ class SiteActions {
     actions.register(SiteActions.listVenuesAction());
     actions.register(SiteActions.updateNeedsAction());
     actions.register(SiteActions.setDayAction());
+    actions.register(SiteActions.planTimesAction());
     actions.register(SiteActions.clearPlanAction());
   }
 
@@ -87,6 +88,27 @@ class SiteActions {
         },
       },
       execute: args => App.page.setDay(args),
+    };
+  }
+
+  static planTimesAction() {
+    const time = description => ({type: "string", maxLength: 5, description: description});
+    return {
+      name: "plan_times",
+      description: "Call it only when the visitor asks you to plan or choose the times, or the order, of their day. This page's code works out the order of the stops and when to arrive at each, from the venues' facts for the plan's date and the journeys at the visitor's pace: hours, performances, quiet times and sessions they need, a rest between stops. It sets each venue's time on the page and returns the day with the reason for each time, stops left out and why, and notes. It asks no venue: when facts for the date are missing it says which, and changes nothing.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          startAfter: time("Earliest start as HH:MM, if the visitor said. Default 10:00."),
+          doneBy: time("Latest finish as HH:MM, if the visitor said. Default 22:00."),
+          restMinutes: {type: "integer", minimum: 0, maximum: 120, description: "Rest between stops in minutes, if the visitor said. Default 15."},
+          maxOutHours: {type: "integer", minimum: 1, maximum: 16, description: "Most hours the visitor can be out, if they said."},
+          keepTimes: {type: "boolean", description: "False to plan every time afresh; by default times already set are kept."},
+        },
+      },
+      execute: args => App.page.planTimes(args),
     };
   }
 
