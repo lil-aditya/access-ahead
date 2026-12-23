@@ -175,6 +175,60 @@ Find days: ${days.tally}
   expect(fresh.ok === true && fresh.stops.length === 3 && fresh.stops.every(x => x.why.length) && fresh.timesOnCards === true, `plan_times sets the times and gives a reason for each (${fresh.outFor})`);
   await browser.screenshot(page, path.join(out, "planner-schedule.png"));
 
+  // A venue the planner does not list joins by its address: Wrenmouth Library's own link
+  // fills in the address, and nothing is contacted until the visitor presses Add.
+  const libraryOrigin = config.environments.local.library;
+  const libraryPage = await browser.open(`${libraryOrigin}/`);
+  await browser.until(libraryPage, `document.querySelector("#planner-add-link")?.href.includes("#add=")`, 10000, "the library's link to Access Ahead");
+  const addLink = await browser.evaluate(libraryPage, `document.querySelector("#planner-add-link").href`);
+  expect(addLink === `${planner}#add=${encodeURIComponent(libraryOrigin)}`, `the library links to Access Ahead with its address (${addLink})`);
+  const adder = await browser.open(addLink);
+  await browser.until(adder, `document.querySelector("#venue-address").value !== ""`, 10000, "the address filled in");
+  const filled = JSON.parse(await browser.evaluate(adder, `JSON.stringify({
+    value: document.querySelector("#venue-address").value,
+    focused: document.activeElement?.id,
+    cards: document.querySelectorAll(".venue-card").length,
+    status: document.querySelector("#add-venue-status").textContent,
+  })`));
+  expect(filled.value === libraryOrigin && filled.focused === "venue-address" && filled.cards === 3 && /nothing has been contacted/.test(filled.status), "the link only fills in the address: no card, no contact");
+  // The same open day as above: next Saturday can be a holiday, when everything is closed.
+  await browser.evaluate(adder, `{ const d = document.querySelector("#plan-date"); d.value = ${JSON.stringify(shared.date)}; d.dispatchEvent(new Event("change", {bubbles: true})); true; }`);
+  await browser.evaluate(adder, `document.querySelector("#add-venue-button").click(), true`);
+  const libraryCard = "#venue-site-localhost-8096";
+  await browser.until(adder, `document.querySelector("${libraryCard}")?.dataset.overall && document.querySelector("${libraryCard}").dataset.overall !== "none"`, 20000, "the library's card with its verdict");
+  const added = JSON.parse(await browser.evaluate(adder, `JSON.stringify({
+    name: document.querySelector("${libraryCard} h3").textContent,
+    tag: document.querySelector("${libraryCard} .added-tag")?.textContent || "",
+    meta: document.querySelector("${libraryCard} .facts-meta")?.textContent || "",
+    checks: document.querySelectorAll("${libraryCard} .verdict-item").length,
+    askAll: document.querySelector("#ask-all").textContent,
+    status: document.querySelector("#add-venue-status").textContent,
+  })`));
+  expect(added.name === "Wrenmouth Library" && added.tag === "Added by you" && added.meta.includes("asked by you") && added.checks > 0, `pressing Add reads the library's own facts and checks them like any venue's (${added.status})`);
+  expect(added.askAll === "Ask all five sites", `the library is asked with the others from now on (${added.askAll})`);
+  await browser.evaluate(adder, `{ const i = document.querySelector("#time-site-localhost-8096"); i.focus(); i.value = "10:30"; i.dispatchEvent(new Event("change", {bubbles: true})); i.blur(); true; }`);
+  await browser.evaluate(adder, `document.querySelector("#ask-all").click(), true`);
+  await browser.until(adder, `[...document.querySelectorAll(".venue-card")].every(c => c.dataset.overall && c.dataset.overall !== "none") && document.querySelectorAll("#route-legs li.leg").length === 3`, 40000, "five sites answered, three legs");
+  const libraryLegs = await browser.evaluate(adder, `[...document.querySelectorAll("#route-legs li.leg")].map(li => li.className + " " + li.querySelector(".check-label").textContent).filter(t => t.includes("Wrenmouth Library"))`);
+  expect(libraryLegs.length === 1 && !libraryLegs[0].includes("v-unknown"), `the journey from the library is worked out from the town's streets (${libraryLegs.join(" | ")})`);
+  await browser.evaluate(adder, `document.querySelector("#plan-times").click(), true`);
+  await browser.until(adder, `document.querySelectorAll("#schedule-result .tl-stop, #schedule-result .tl-left li").length > 0`, 15000, "a day with the library");
+  const withLibrary = await browser.evaluate(adder, `[...document.querySelectorAll("#schedule-result .tl-stop")].map(x => x.querySelector(".tl-time").textContent + " " + x.querySelector(".tl-name").textContent).join(" | ")`);
+  expect(withLibrary.includes("Wrenmouth Library") && withLibrary.split(" | ").length === 4, `the scheduler plans the added venue too (${withLibrary})`);
+  await browser.screenshot(adder, path.join(out, "planner-added-venue.png"));
+  // Kept on this device while Remember is on, and gone when removed.
+  await browser.goto(adder, planner);
+  await browser.until(adder, `document.querySelectorAll(".venue-card").length === 4`, 10000, "the added venue after a reload");
+  await browser.evaluate(adder, `document.querySelector("${libraryCard} .remove-venue").click(), true`);
+  const removed = JSON.parse(await browser.evaluate(adder, `JSON.stringify({cards: document.querySelectorAll(".venue-card").length, askAll: document.querySelector("#ask-all").textContent, kept: localStorage.getItem("access-ahead-venues")})`));
+  expect(removed.cards === 3 && removed.askAll === "Ask all four sites" && removed.kept === null, "an added venue stays after a reload, and Remove takes it off the plan and the device");
+  const refusals = [];
+  for (const address of [new URL(config.environments.local.streets).host, "http://example.org"]) {
+    await browser.evaluate(adder, `{ const i = document.querySelector("#venue-address"); i.value = ${JSON.stringify(address)}; document.querySelector("#add-venue-button").click(); true; }`);
+    refusals.push(await browser.until(adder, `(() => { const s = document.querySelector("#add-venue-status"); return s.classList.contains("status-error") ? s.textContent : ""; })()`, 15000, "a refusal"));
+  }
+  expect(/not a venue/.test(refusals[0]) && /Only https/.test(refusals[1]) && await browser.evaluate(adder, `document.querySelectorAll(".venue-card").length`) === 3, `a site that is not a venue, and a plain http address, are refused with the reason (${refusals.join(" | ")})`);
+
   // The streets service's own route checker, on a date in the resurfacing works.
   const streetsPage = await browser.open(`${config.environments.local.streets}/`);
   await browser.until(streetsPage, `!!document.querySelector("#streets-map svg.access-map")`, 15000, "streets map");
