@@ -127,14 +127,15 @@ Find days: ${days.tally}
   await browser.evaluate(page, `document.querySelector("#share-day").click(), true`);
   const shared = JSON.parse(await browser.until(page, `(() => { const u = document.querySelector("#export-note .share-url")?.textContent; return u ? JSON.stringify({url: u, hash: location.hash, date: document.querySelector("#plan-date").value}) : ""; })()`, 5000, "the link to the day"));
   expect(shared.url.endsWith(shared.hash) && shared.hash === `#day=${shared.date}&cafe=12:30` && !/wheelchair|68|toilet|quiet/i.test(shared.url), `the link holds the date and the café's time only (${shared.hash})`);
-  const opened = await browser.open(`${planner}#day=${shared.date}&museum=14:00&theatre=19:30&mobility=powered_wheelchair`);
+  const opened = await browser.open(`${planner}#day=${shared.date}&museum=14:00&theatre=19:30&mobility=none&chairWidthCm=99`);
   await browser.until(opened, `document.querySelector("#export-note").textContent.startsWith("Opened a shared day")`, 10000, "the shared day opened");
   const openedDay = JSON.parse(await browser.evaluate(opened, `JSON.stringify({
     date: document.querySelector("#plan-date").value,
     times: ["cafe", "museum", "theatre"].map(id => document.querySelector("#venue-" + id + " .time-badge").textContent).join(","),
     asked: [...document.querySelectorAll(".venue-card")].some(c => c.dataset.overall && c.dataset.overall !== "none"),
+    needs: document.querySelector("#mobility").value + "/" + document.querySelector("#chairWidthCm").value,
   })`));
-  expect(openedDay.date === shared.date && openedDay.times === ",14:00,19:30" && !openedDay.asked, `opening a link sets its date and times and asks no site (${JSON.stringify(openedDay)})`);
+  expect(openedDay.date === shared.date && openedDay.times === ",14:00,19:30" && !openedDay.asked && openedDay.needs === "powered_wheelchair/68", `opening a link sets its date and times, keeps this device's needs, ignores needs put in the link, and asks no site (${JSON.stringify(openedDay)})`);
 
   // The streets service's own route checker, on a date in the resurfacing works.
   const streetsPage = await browser.open(`${config.environments.local.streets}/`);
