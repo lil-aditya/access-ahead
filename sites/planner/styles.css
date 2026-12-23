@@ -175,6 +175,8 @@ button { font: inherit; cursor: pointer; }
 #agent-app .ns-devtoggle:not(.on):hover, #agent-app .ns-modal-close:hover { background: transparent; }
 #agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
 #agent-app .ns-consent { background: #fffbeb; }
+/* The runtime's warning hint (#b45309) falls under 4.5:1 on this site's tinted panels. */
+#agent-app .ns-hint.warn { color: #8a3a00; }
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
 #agent-app .ns-msg { overflow-wrap: break-word; }
 #agent-app .ns-consent-actions { flex-wrap: wrap; }
