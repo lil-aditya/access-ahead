@@ -183,6 +183,13 @@ export class DayPlan {
       }
       return make("fits", `${session.title} starts at ${time}${session.featureText.length ? ` (${session.featureText.join(", ")})` : ""}.`);
     }
+    // A session the venue publishes, such as a quiet morning before the doors open to
+    // everyone, is a time to visit too.
+    const session = (facts.sessions || []).find(s => s.time && s.end && s.time <= time && time < s.end);
+    if (session) {
+      const features = session.featureText.length ? ` (${session.featureText.join(", ").toLowerCase()})` : "";
+      return make("fits", `${time} is in the ${session.title}, ${session.time}–${session.end}${features}.`);
+    }
     const hours = facts.open?.hours;
     if (hours) {
       const inside = hours.split(", ").some(range => {

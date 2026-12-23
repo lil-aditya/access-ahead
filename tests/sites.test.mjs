@@ -87,6 +87,20 @@ test("day plan: a time outside opening hours, or with no performance, does not w
   assert.equal(plan.evaluate({}, "theatre").result.checks.find(c => c.id === "time").verdict, "fits");
 });
 
+test("day plan: a time in a session before the doors open, such as a quiet morning, works", () => {
+  const plan = new DayPlan(TODAY);
+  plan.setDate("2026-12-19");
+  plan.recordFacts("museum", AccessFacts.forDate(MuseumData.statement(), "2026-12-19", {today: TODAY}), "asked by you");
+  plan.setTime("museum", "09:00");
+  const time = plan.evaluate({quiet: true}, "museum").result.checks.find(c => c.id === "time");
+  assert.equal(time.verdict, "fits", time.detail);
+  assert.match(time.detail, /Quiet morning, 09:00–10:00/);
+  plan.setTime("museum", "09:30");
+  assert.equal(plan.evaluate({}, "museum").result.checks.find(c => c.id === "time").verdict, "fits");
+  plan.setTime("museum", "08:00");
+  assert.equal(plan.evaluate({}, "museum").result.checks.find(c => c.id === "time").verdict, "no");
+});
+
 test("museum: the lift notice moves with today and takes the Upper Gallery out", () => {
   const statement = MuseumData.statement(TODAY);
   const during = AccessFacts.forDate(statement, AccessFacts.addDays(TODAY, 3), {today: TODAY});
