@@ -10,6 +10,11 @@ and roadworks. Then it checks every venue, and every journey between them, again
 needs **in code, on your device**. Nobody learns anything about you: each site is only asked
 "Access facts for 2026-12-19, please." or "Street network for 2026-12-19, please."
 
+Then it plans the day for you: the order of your stops and when to arrive at each, in a quiet
+time if you need quiet, at a relaxed or captioned session if there is one, with the journeys
+at your pace and a rest between stops. And it is not limited to the venues it knows: **any
+venue on the web that publishes its facts with the kit can join your day by its address.**
+
 It ships with the **Access Statement kit**, an open, reusable format and set of modules
 that lets any venue publish measured, dated access facts that people and every agent on
 the open agentic web can read ([`access-kit/`](access-kit/README.md)). The kit comes with
@@ -31,6 +36,8 @@ Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.
 | **Access Ahead**, the planner. Your needs never leave the page. | Each venue's own facts, checked against your needs, with the reason for every verdict. |
 | ![The route panel: a map of Wrenmouth with the day's route, a street closed for resurfacing, and the suggestion to take the bus](docs/screenshots/gallery-route.png) | ![Find days that work: the next four weeks worked out on the device, with the best days first](docs/screenshots/gallery-days.png) |
 | The journeys between stops, from the town's measured streets and that day's works. | **Find days that work**: four weeks worked out on your device, sending nothing. |
+| ![Plan the times for me: the museum at 09:00 in its quiet morning, the café at lunch, the relaxed 14:30 performance, with the journeys between them and a warning that one journey has no usable way that day](docs/screenshots/gallery-times.png) | ![Wrenmouth Library, a venue the planner does not list, added by its address and checked like the others](docs/screenshots/gallery-added.png) |
+| **Plan the times for me**: the order and times worked out on your device, with a reason for each. | **Add a venue by its address**: any venue that publishes the kit's facts can join your day. |
 | ![Wrenmouth Streets' map of measured streets, steps and bus stops](docs/screenshots/gallery-streets.png) | ![The Access Statement Builder with its example venue and completeness score](docs/screenshots/gallery-builder.png) |
 | **Wrenmouth Streets**, the town's streets service. | **The Access Statement Builder**, for venue owners. |
 
@@ -90,16 +97,30 @@ that collects everyone's disability details is the last thing anyone needs.
    weeks on your device: every venue and every journey for each day. It ranks the days by
    what gets in the way, shows problems that every listed day shares once, and fills the
    plan for the day you pick.
-6. **Take it with you.** "Add to calendar" saves the day as an `.ics` file. Each stop is
+6. **Plan the times for me.** One button works out the order of the stops and when to arrive
+   at each, from the venues' hours and performances and the journeys at your pace. It puts a
+   visit in a quiet time when you need quiet, picks a relaxed, captioned or signed session when
+   you need one, gets you to a performance 15 minutes early, puts the café at lunch, avoids a
+   journey that does not work when another order is possible, keeps any time you set, and
+   keeps the day inside the hours you can be out, leaving out as few stops as it must, each
+   with why. Every time comes with its reason. It is the kit's `AccessSchedule`, run on your
+   device; the assistant gets the same as `website_plan_times` and is told never to work out
+   times itself.
+7. **Any venue can join.** Paste a venue's address into "Add a venue by its address". If its
+   site shares `get_access_facts`, as every site built with the kit does, it gets a card like
+   the others: checked against your needs, routed on the town's streets, planned into your
+   times, and asked with the others from then on. Wrenmouth Library is the demo: the planner
+   does not list it, and its own page has a link that fills in its address for you.
+8. **Take it with you.** "Add to calendar" saves the day as an `.ics` file. Each stop is
    an event with its verdict, what does not work, the questions to ask and the route in
    from the previous stop. "Print my day" gives a clean sheet to carry. Both are made on
    your device.
-7. **Plan it together.** "Copy a link to this day" puts the date and the stops' times in the
+9. **Plan it together.** "Copy a link to this day" puts the date and the stops' times in the
    address, and never the needs. A companion or carer who opens it adds their own needs and
    checks the same day; opening a link contacts no one.
-8. **You stay in charge of anything binding.** Gull Street Playhouse shares one write with
+10. **You stay in charge of anything binding.** Gull Street Playhouse shares one write with
    the planner: an access-seat request. It opens in the theatre's own window, where you type
-   your name and email. The planner only gets the reference back.
+    your name and email. The planner only gets the reference back.
 
 It works **with no AI key too**: set a time on each venue's card, press "Ask all four
 sites", and the page calls each site's bridge directly, sending only the date.
@@ -113,8 +134,9 @@ sites", and the page calls each site's bridge directly, sending only the date.
 | [`sites/museum/`](sites/museum/) | **Wrenmouth Sea Museum**, a venue site (network `wrenmouth_sea_museum`), with a lift repair notice. |
 | [`sites/theatre/`](sites/theatre/) | **Gull Street Playhouse**, a venue site (network `gull_street_playhouse`) with performances, wheelchair spaces and a shared access-request write. |
 | [`sites/streets/`](sites/streets/) | **Wrenmouth Streets**, the town's step-free streets service (network `wrenmouth_streets`): map, dated works, a route checker and the measured street network. |
+| [`sites/library/`](sites/library/) | **Wrenmouth Library**, a venue site (network `wrenmouth_library`) that Access Ahead does **not** list. Built only from the kit, it joins a visitor's day when they add it by its address. |
 | [`sites/builder/`](sites/builder/) | **The Access Statement Builder** (network `statement_builder`), for venue owners: measuring tips, a completeness score against the questions visitors ask most, a live preview, import and download; its assistant fills the form from the owner's own words. Shares `check_statement` and `get_measuring_tips` with every site. |
-| [`access-kit/`](access-kit/) | **The Access Statement kit**: schema, facts engine, matching engine, street routing engine, SVG map, actions, access guide. Reusable by any venue, town or planner. |
+| [`access-kit/`](access-kit/) | **The Access Statement kit**: schema, facts engine, matching engine, street routing engine, day scheduler, SVG map, actions, access guide. Reusable by any venue, town or planner. |
 | [`tools/`](tools/) | Sync, origin switching, build, a local server that applies `_headers` like a static host, the headless-Chrome checks, and a runner for the challenge's own conformance check. |
 | [`tests/`](tests/) | Node tests for the planner's day logic and the theatre's booking rules. |
 | [`vendor/agentify-website/`](vendor/agentify-website/) | The agentify-website skill from cognizant-ai-labs/agentic-web (Apache-2.0), unmodified: browser runtime and build scripts. |
@@ -124,7 +146,7 @@ The venues, the council and the town of Wrenmouth are fictional, and each site s
 
 ## Conformance to the open agentic web specification
 
-Each of the six sites is a complete open agentic website:
+Each of the seven sites is a complete open agentic website:
 
 | Requirement | Where |
 | --- | --- |
@@ -147,7 +169,7 @@ the needs, sets the day and reads the page's verdicts. `access_ahead_scout`, an 
 agent, is the only one that may contact other sites: it gets only the date from the front
 agent, never the chat or the needs, and cannot change the plan.
 
-All six sites pass the challenge's own conformance check (Stage 1), which opens each page
+All seven sites pass the challenge's own conformance check (Stage 1), which opens each page
 in headless Chrome and drives it with a scripted model:
 
 ```shell
@@ -164,7 +186,7 @@ Needs Node.js 22 or newer. No packages to install.
 node tools/origins.mjs --env local   # point every site at its local origin
 node tools/sync.mjs                  # copy runtime/ and kit/ into every site
 node tools/build-all.mjs             # build every network with the skill's build script
-node tools/serve.mjs                 # serve all six sites with their hosted headers
+node tools/serve.mjs                 # serve all seven sites with their hosted headers
 ```
 
 Then open:
@@ -177,8 +199,10 @@ Then open:
 | Gull Street Playhouse | http://localhost:8093/ |
 | Wrenmouth Streets | http://localhost:8094/ |
 | Access Statement Builder | http://localhost:8095/ |
+| Wrenmouth Library | http://localhost:8096/ |
 
-Try the no-key path first: fill in a few needs, then press **Ask all four sites**. For the
+Try the no-key path first: fill in a few needs, then press **Ask all four sites** and **Plan
+the times for me**. Then add `localhost:8096` under **Add a venue by its address**. For the
 assistant, open **⚙ AI model settings**, then **Connect with Otari** or **Connect with
 OpenRouter**, or paste a key. The default model is `alibaba/qwen3.8-flash` on hosted Otari.
 On loopback addresses the runtime also keeps the key in a cookie other local pages can read,
@@ -191,16 +215,16 @@ Street."* Then: *"Book a wheelchair space and a companion seat for the 19:30 sho
 ## Tests
 
 ```shell
-node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 55 unit tests
-node tools/build-all.mjs --check                                 # the skill's checks, all six sites
+node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 72 unit tests
+node tools/build-all.mjs --check                                 # the skill's checks, all seven sites
 node tools/serve.mjs &                                           # then, in headless Chrome:
 node tools/e2e/smoke.mjs          # every page loads under its CSP with no console errors
-node tools/e2e/manual-check.mjs   # no-key path: bridge reads, verdicts, routes, days that work, times, calendar, print, share links (20 checks)
+node tools/e2e/manual-check.mjs   # no-key path: bridge reads, verdicts, routes, days that work, times, the scheduler, calendar, print, share links, adding a venue by its address (35 checks)
 node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, refusals, rows, export and import, its bridge (8 checks)
 node tools/e2e/mobile.mjs         # every site at a phone's width, with nothing wider than the screen
 node tools/e2e/a11y.mjs           # axe-core, WCAG 2.2 A and AA: every site and the planner's busiest states
 # stop the server, then:
-node tools/e2e/agent-check.mjs    # agent path with a scripted model router (29 checks)
+node tools/e2e/agent-check.mjs    # agent path with a scripted model router (30 checks)
 ```
 
 Every push runs all of these, and the challenge's conformance check, on GitHub Actions
@@ -211,6 +235,8 @@ needs no key and calls no model. It checks that:
 
 - every site gets a consent card naming it, its host and the exact request before any contact;
 - only the internal scout agent can contact other sites, and it sees only the date;
+- the front agent's `website_plan_times` has the page's code work out the times, keeping the
+  visitor's own;
 - each partner network runs in the planner's browser on the visitor's router and key;
 - the venues' facts and the street network reach the plan from their own code, and the
   routes between the stops are worked out on the page;
@@ -229,7 +255,7 @@ npx --yes wrangler login
 node tools/deploy.mjs            # or --dry-run to see every step first
 ```
 
-`tools/deploy.mjs` creates the six projects, reads back their addresses, rebuilds every
+`tools/deploy.mjs` creates the seven projects, reads back their addresses, rebuilds every
 site for them, runs the build checks and tests, uploads each folder, and checks each live
 site the way another agentic website would. Other hosts: see
 [`docs/hosting.md`](docs/hosting.md). To get listed: [`docs/listing.md`](docs/listing.md).
@@ -246,6 +272,12 @@ site the way another agentic website would. Other hosts: see
   dialog, as the skill's runtime does for `write` effects. They only change what the
   visitor sees on the page and can change back there. The one binding action, the seat
   request, is confirmed in the theatre's own window.
+- A venue added by its address is read by the page, not by the assistant's scout, whose
+  partners are fixed in its network file. To reach any venue's bridge, the planner's CSP
+  allows frames from any https origin. What comes back passes the kit's `AccessFacts.sanitize`
+  and is shown as text, as every venue's facts are.
+- The scheduler's visit lengths come from each statement's `visitMinutes`, or a usual length
+  for the kind of venue, and it says when it assumed one.
 - The facts observer wraps the runtime's action registry (`engine.actions.execute`) from
   `site.js`. It reads receipts and never changes them, but it depends on that runtime
   interface.
