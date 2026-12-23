@@ -20,7 +20,7 @@ The report is in `screenshots/live-check.md`, with `live-turn1.png` and `live-tu
 If anything fails, give Claude that report. For OpenRouter, add
 `--provider openrouter --model <model id>`.
 
-## 2. Put the six sites online (15 minutes, free)
+## 2. Put the seven sites online (15 minutes, free)
 
 ```powershell
 git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web ..\agentic-web
@@ -29,8 +29,8 @@ node tools/deploy.mjs --checker ..\agentic-web
 ```
 
 `wrangler login` opens a browser to sign in to a free Cloudflare account. The deploy creates
-the six sites, uploads them, checks them as another site would, and runs the challenge's own
-conformance check on them. It should end with `6 of 6 sites pass the conformance check` and
+the seven sites, uploads them, checks them as another site would, and runs the challenge's own
+conformance check on them. It should end with `7 of 7 sites pass the conformance check` and
 `Done. Start here: https://access-ahead.pages.dev/`.
 
 - If a name is taken, add `--prefix <your name>`.
@@ -68,7 +68,7 @@ On the "Enter a Submission" page:
 | Built with | The list under "Built with" there |
 | Try it out links | https://access-ahead.pages.dev/ and https://github.com/lil-aditya/access-ahead |
 | Video | Your YouTube link |
-| Images | `docs/screenshots/gallery-*.png` (six), plus `live-turn1.png` from step 1 if you like |
+| Images | `docs/screenshots/gallery-*.png` (eight), plus `live-turn1.png` from step 1 if you like |
 
 Keep the sites online until judging ends on 18 January. Cloudflare's free plan keeps them up.
 

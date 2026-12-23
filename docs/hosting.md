@@ -1,8 +1,8 @@
 # Hosting Access Ahead
 
-The six sites must be on **six different origins** (scheme, host and port). That is what
+The seven sites must be on **seven different origins** (scheme, host and port). That is what
 makes them separate agentic websites: the planner gets a consent card for each venue and the streets service, and
-the browser keeps each site's storage, keys and bridge frames apart. Six paths on one
+the browser keeps each site's storage, keys and bridge frames apart. Seven paths on one
 domain would be one origin and would not demonstrate cross-site linking.
 
 Each `sites/<name>/` folder is a self-contained static site with a `_headers` file in the
@@ -14,7 +14,7 @@ Netlify / Cloudflare Pages format. It sends:
 
 Any static host works if it sends the same headers.
 
-## 1. Pick the four addresses first
+## 1. Pick the seven addresses first
 
 The origins are written into the networks, manifests and CSPs at build time, so choose them
 before deploying. With Cloudflare Pages each project gets `https://<project>.pages.dev`, so
@@ -28,12 +28,13 @@ the address is known from the project name:
 | Gull Street Playhouse | `sites/theatre` | `gull-street-playhouse` | `https://gull-street-playhouse.pages.dev` |
 | Wrenmouth Streets | `sites/streets` | `wrenmouth-streets` | `https://wrenmouth-streets.pages.dev` |
 | Access Statement Builder | `sites/builder` | `access-statement-builder` | `https://access-statement-builder.pages.dev` |
+| Wrenmouth Library | `sites/library` | `wrenmouth-library` | `https://wrenmouth-library.pages.dev` |
 
 If a name is taken, pick another and use that origin.
 
 ## 2. Build for production
 
-Put the six origins in `sites.config.json` under `environments.production`, then:
+Put the seven origins in `sites.config.json` under `environments.production`, then:
 
 ```shell
 node tools/origins.mjs --env production   # swaps every local origin for the https one
