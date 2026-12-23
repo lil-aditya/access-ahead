@@ -1,7 +1,7 @@
 {
   "name": "access-statement-kit",
-  "version": "1.0.0",
-  "description": "Publish a venue's measured, dated access facts on the open agentic web, and check them, and the streets between venues, against a visitor's needs on the visitor's own device.",
+  "version": "1.1.0",
+  "description": "Publish a venue's measured, dated access facts on the open agentic web, and check them, and the streets between venues, against a visitor's needs on the visitor's own device, and plan a day's times from them.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
@@ -13,6 +13,7 @@
     "./access-match.js": "./access-match.js",
     "./access-page.js": "./access-page.js",
     "./access-route.js": "./access-route.js",
+    "./access-schedule.js": "./access-schedule.js",
     "./access-statement.schema.json": "./access-statement.schema.json"
   },
   "files": [
@@ -24,6 +25,7 @@
     "access-match.js",
     "access-page.js",
     "access-route.js",
+    "access-schedule.js",
     "access-statement.schema.json",
     "README.md"
   ],
@@ -45,7 +47,8 @@
     "open-agentic-web",
     "agentify-website",
     "neuro-san",
-    "routing"
+    "routing",
+    "scheduling"
   ],
   "repository": {
     "type": "git",

@@ -36,7 +36,8 @@ needs with the visitor.
 | `access-page.js` | `AccessPage.mount(container, {loadStatement})` adds a date picker and the guide to a venue page in one call. |
 | `access-route.js` | Journeys between places. A town publishes its street network (`street-network/1`): places, bus stops, and paths with measured length, gradient, width, surface, kerbs and steps, plus dated works. `AccessRoute.forDate(network, date)` applies the day's works; `AccessRoute.leg(needs, net, from, to)` finds the best route this visitor can use. It names any detour and why, offers a gentler way round steep or rough stretches, and when nothing works, suggests a bus stop reachable at each end. `AccessRoute.sanitize(raw)` cleans a network from another origin. |
 | `access-map.js` | `AccessMap.render(container, net, {limits, routes})` draws the network as an SVG map coloured for a visitor (usable, take care, not usable), with works marked and routes on top. DOM building only. |
-| `tests/kit.test.mjs` | Node tests: `node --test "access-kit/tests/*.test.mjs"`. |
+| `access-schedule.js` | `AccessSchedule.plan(needs, stops, travel, options)` works out a day's times from each venue's facts for the date: the order of the stops and when to arrive at each, with the reasons. It keeps to opening hours and sessions, gets the visitor to a performance early, puts a visit in a quiet time or a captioned, signed or relaxed session when they need one, puts a café at lunch, leaves a rest between stops, avoids journeys that do not work when another order is possible, keeps times the visitor set, and keeps the day within the hours they can be out, leaving out as few stops as possible, each with why. A visit's length comes from the statement's `venue.visitMinutes`. |
+| `tests/*.test.mjs` | Node tests: `node --test "access-kit/tests/*.test.mjs"`. |
 
 ## Get it
 
@@ -128,6 +129,20 @@ const facts = AccessFacts.sanitize(rawFactsFromTheVenue);
 const result = AccessMatch.evaluate({ mobility: "powered_wheelchair", chairWidthCm: 68, changingPlaces: true }, facts);
 // result.overallText: "Works, with care"; result.checks: one verdict per need, with reasons;
 // result.questions: what to ask the venue for anything it has not measured.
+```
+
+To plan the day's times from the facts and the journeys between the stops:
+
+```js
+import { AccessSchedule } from "./kit/access-schedule.js";
+
+const day = AccessSchedule.plan(needs, [
+  { id: "cafe", name: "Saltgrass Café", facts: cafeFacts, fixed: null },
+  { id: "theatre", name: "Gull Street Playhouse", facts: theatreFacts, fixed: "19:30" },  // a time the visitor set is kept
+], (from, to) => ({ minutes: 9, verdict: "fits" }),  // the journey at the visitor's pace, such as AccessRoute.leg's
+{ startAfter: "10:00", doneBy: "22:00", restMinutes: 15, maxOutHours: 8 });
+// day.visits: [{id, arrive, start, end, why: ["At lunch time."]}, ...]; day.left: stops that
+// could not fit, each with why; day.notes, such as a quiet time before the day starts.
 ```
 
 Access Ahead (`sites/planner/`) shows two ways to get the raw facts without any model
