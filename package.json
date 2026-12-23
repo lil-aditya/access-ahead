@@ -19,6 +19,7 @@
     "e2e:smoke": "node tools/e2e/smoke.mjs",
     "e2e:manual": "node tools/e2e/manual-check.mjs",
     "e2e:agent": "node tools/e2e/agent-check.mjs",
+    "e2e:live": "node tools/e2e/live-check.mjs",
     "e2e:builder": "node tools/e2e/builder-check.mjs",
     "e2e:mobile": "node tools/e2e/mobile.mjs",
     "e2e:a11y": "node tools/e2e/a11y.mjs",
