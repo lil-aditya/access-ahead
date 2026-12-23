@@ -16,6 +16,7 @@ import { BridgeCheck } from "./bridge-check.js";
 import { DayFinder } from "./day-finder.js";
 import { DayExport } from "./day-export.js";
 import { DayLink } from "./day-link.js";
+import { VenueAdder } from "./venue-adder.js";
 import { SITES } from "../config.js";
 
 export class App {
@@ -40,6 +41,13 @@ function el(tag, text = "", className = "") {
 }
 
 const MARKS = {fits: "✓", partial: "!", no: "✗", unknown: "?"};
+
+/**
+ * A small count in words, as the buttons say it: "four", "five".
+ */
+function inWords(n) {
+  return ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"][n] || String(n);
+}
 
 /**
  * Minutes in words: "45 min", "1 h", "2 h 10 min".
@@ -93,7 +101,10 @@ export class PlannerPage {
     this.form.addEventListener("submit", event => event.preventDefault());
     const remember = this.doc.querySelector("#remember");
     remember.checked = this.store.remember;
-    remember.addEventListener("change", () => this.store.setRemember(remember.checked));
+    remember.addEventListener("change", () => {
+      this.store.setRemember(remember.checked);
+      VenueDirectory.save(NeedsStore.defaultStorage(), remember.checked);
+    });
     this.doc.querySelector("#forget").addEventListener("click", () => {
       this.store.forget();
       this.writeNeedsForm();
@@ -117,16 +128,25 @@ export class PlannerPage {
     }
     this.doc.querySelector("#ask-all").addEventListener("click", () => this.askAllByHand());
     const streets = StreetsSource.get();
-    this.doc.querySelector("#ask-all-note").textContent = `Contacts ${[...VenueDirectory.all().map(v => v.host), streets.host].join(", ")}, and sends each only the date.`;
+    this.doc.querySelector("#add-venue-form").addEventListener("submit", event => {
+      event.preventDefault();
+      this.addVenueByHand();
+    });
+    if (SITES.library) {
+      this.doc.querySelector("#add-venue-example").textContent = `Such as ${new URL(SITES.library).host}, or any venue's address.`;
+    }
     this.doc.querySelector("#ask-streets").addEventListener("click", () => this.checkStreetsByHand());
     this.doc.querySelector("#find-days").addEventListener("click", () => this.findDays());
     this.doc.querySelector("#plan-times").addEventListener("click", () => this.planTimesByHand());
-    this.doc.querySelector("#plan-times-note").textContent = `Works out the best order and times for your stops on this device: each venue's hours and performances, quiet times and sessions you need, the journeys between them at your pace, and a rest between stops. If facts for the day are missing, it first asks the sites (${[...VenueDirectory.all().map(v => v.host), streets.host].join(", ")}), sending each only the date.`;
+
     this.doc.querySelector("#export-ics").addEventListener("click", () => this.downloadCalendar());
     this.doc.querySelector("#builder-link").href = `${SITES.builder}/`;
     this.doc.querySelector("#print-day").addEventListener("click", () => window.print());
     this.doc.querySelector("#share-day").addEventListener("click", () => this.shareDay());
-    window.addEventListener("hashchange", () => this.openSharedDay(window.location.hash));
+    window.addEventListener("hashchange", () => {
+      this.openSharedDay(window.location.hash);
+      this.openAddLink(window.location.hash);
+    });
     // A printout shows everything: open the folded parts while printing, then put them back.
     window.addEventListener("beforeprint", () => {
       this.printOpened = [...this.doc.querySelectorAll("#day details:not([open])")];
@@ -140,11 +160,142 @@ export class PlannerPage {
       }
     });
     this.doc.querySelector("#find-weekends").addEventListener("change", () => this.renderAll());
-    this.doc.querySelector("#find-days-note").textContent = `Reads each site's whole published facts once (${[...VenueDirectory.all().map(v => v.host), streets.host].join(", ")}) and works out the next four weeks here. It sends nothing at all, not even a date.`;
     this.doc.querySelector("#ask-streets-note").textContent = `Contacts ${streets.host} and sends only the date. The route is worked out here.`;
     this.buildCards();
     this.renderAll();
     this.openSharedDay(window.location.hash);
+    this.openAddLink(window.location.hash);
+  }
+
+  /**
+   * The hosts the page contacts when it asks every site.
+   */
+  siteHosts() {
+    return [...VenueDirectory.all().map(v => v.host), StreetsSource.get().host].join(", ");
+  }
+
+  /**
+   * Say on the buttons and their notes which sites they contact: the list grows when the
+   * visitor adds a venue.
+   */
+  renderSiteNotes() {
+    const hosts = this.siteHosts();
+    this.doc.querySelector("#ask-all").textContent = `Ask all ${inWords(VenueDirectory.all().length + 1)} sites`;
+    this.doc.querySelector("#ask-all-note").textContent = `Contacts ${hosts}, and sends each only the date.`;
+    this.doc.querySelector("#find-days-note").textContent = `Reads each site's whole published facts once (${hosts}) and works out the next four weeks here. It sends nothing at all, not even a date.`;
+    this.doc.querySelector("#plan-times-note").textContent = `Works out the best order and times for your stops on this device: each venue's hours and performances, quiet times and sessions you need, the journeys between them at your pace, and a rest between stops. If facts for the day are missing, it first asks the sites (${hosts}), sending each only the date.`;
+    const full = VenueDirectory.added.length >= VenueDirectory.MAX_ADDED;
+    this.doc.querySelector("#add-venue-button").disabled = full || this.adding === true;
+    if (full && !this.adding) {
+      this.setAddStatus("idle", `You have added ${VenueDirectory.MAX_ADDED} venues, the most a day can hold. Remove one to add another.`);
+    }
+  }
+
+  // ----- Venues added by address -----
+
+  /**
+   * Show what happened to the last address.
+   */
+  setAddStatus(status, note) {
+    const line = this.doc.querySelector("#add-venue-status");
+    line.textContent = note;
+    line.className = `venue-status status-${status}`;
+  }
+
+  /**
+   * Add the venue at the address the visitor typed: check that it publishes access facts,
+   * get its facts for the plan's date, and give it a card like the others.
+   */
+  async addVenueByHand() {
+    const input = this.doc.querySelector("#venue-address");
+    this.adding = true;
+    this.renderSiteNotes();
+    this.setAddStatus("asking", `Checking ${input.value.trim() || "the address"}…`);
+    try {
+      const {entry, facts} = await VenueAdder.inspect(input.value, this.plan.date);
+      const venue = VenueDirectory.add(entry);
+      VenueDirectory.save(NeedsStore.defaultStorage(), this.store.remember);
+      this.plan.addStop(venue.id);
+      this.plan.recordFacts(venue.id, facts, "asked by you");
+      this.buildCard(venue);
+      this.venuesChanged();
+      input.value = "";
+      const {result} = this.plan.evaluate(this.store.needs, venue.id);
+      this.setAddStatus("received", `Added ${venue.name}, from ${venue.host}.`);
+      this.announce(`${venue.name} added: ${result ? result.overallText : "facts received"}.`);
+    } catch (error) {
+      this.setAddStatus("error", error.message);
+      this.announce(error.message);
+    } finally {
+      this.adding = false;
+      this.renderAll();
+    }
+  }
+
+  /**
+   * Take an added venue out of the plan and off this device.
+   *
+   * :param venueId: The venue.
+   */
+  removeVenue(venueId) {
+    const venue = VenueDirectory.byId(venueId);
+    if (!venue?.added) {
+      return;
+    }
+    VenueDirectory.remove(venueId);
+    VenueDirectory.save(NeedsStore.defaultStorage(), this.store.remember);
+    this.plan.removeStop(venueId);
+    this.cards.get(venueId)?.card.remove();
+    this.cards.delete(venueId);
+    this.venuesChanged();
+    this.setAddStatus("idle", "");
+    this.renderAll();
+    this.announce(`${venue.name} is no longer in your plan.`);
+    this.doc.querySelector("#venue-address").focus();
+  }
+
+  /**
+   * When the venues change, days and times worked out for the old list no longer hold.
+   */
+  venuesChanged() {
+    this.finder = {data: null, rows: null, status: "idle", note: ""};
+    this.schedule = null;
+    this.scheduleStatus = {status: "idle", note: ""};
+  }
+
+  /**
+   * Open a link such as a venue's own "Add us to Access Ahead": #add=<address>. It only
+   * fills in the address; nothing is contacted until the visitor presses Add.
+   *
+   * :param hash: The address's fragment.
+   */
+  openAddLink(hash) {
+    const match = /^#add=([^&]{1,300})$/.exec(hash || "");
+    if (!match) {
+      return;
+    }
+    let address = "";
+    try {
+      address = decodeURIComponent(match[1]);
+    } catch {
+      return;
+    }
+    const input = this.doc.querySelector("#venue-address");
+    input.value = address.slice(0, 300);
+    this.setAddStatus("idle", "A venue's link filled in its address. Press Add to check it: nothing has been contacted yet.");
+    input.focus();
+  }
+
+  /**
+   * Ask every added venue for its facts for the plan's date, when it has none for it yet.
+   * The visitor added each one, and was told it would be asked with the others.
+   */
+  async askAddedVenues() {
+    const waiting = VenueDirectory.all().filter(v => v.added).filter(v => {
+      const stop = this.plan.stops.get(v.id);
+      return stop && stop.status !== "asking" && (!stop.facts || stop.facts.date !== this.plan.date);
+    });
+    await Promise.all(waiting.map(v => this.checkByHand(v.id)));
   }
 
   // ----- Needs -----
@@ -279,12 +430,16 @@ export class PlannerPage {
           name: venue.name,
           kind: venue.kind,
           page: venue.page,
-          partnerTool: venue.network,
+          partnerTool: venue.added ? null : venue.network,
           time: stop.time,
           requests: stop.requests.map(r => ({reference: r.reference, summary: r.summary})),
         };
+        if (venue.added) {
+          entry.addedByVisitor = "The visitor added this venue by its address. The page asks it for its facts itself, with the other sites; the scout does not contact it.";
+        }
         if (state === "none") {
-          entry.facts = stop.status === "error" ? `Could not get facts: ${stop.note}` : "No facts yet: ask this venue for the date.";
+          entry.facts = stop.status === "error" ? `Could not get facts: ${stop.note}`
+            : venue.added ? "No facts yet: the page asks it when the other sites answer, or the visitor can press Ask on its card." : "No facts yet: ask this venue for the date.";
           return entry;
         }
         if (state === "other-date") {
@@ -781,6 +936,8 @@ export class PlannerPage {
         this.plan.setStatus(venue.id, "error", event.result.reason);
       } else {
         this.acceptFacts(venue, event.result, "read by the assistant");
+        // Venues the visitor added are not the scout's partners: the page asks them itself.
+        this.askAddedVenues();
       }
       this.renderAll();
     } else if (event.name === "request_access_seats" && event.status === "succeeded" && event.result?.ok === true) {
@@ -979,57 +1136,75 @@ export class PlannerPage {
    * Make one card per venue, once.
    */
   buildCards() {
-    const list = this.doc.querySelector("#venue-list");
     for (const venue of VenueDirectory.all()) {
-      const card = el("article", "", "venue-card");
-      card.id = `venue-${venue.id}`;
-      card.setAttribute("aria-labelledby", `venue-${venue.id}-name`);
-      const head = el("header", "", "venue-head");
-      const titles = el("div");
-      const kind = el("p", venue.kind, "venue-kind");
-      const name = el("h3");
-      name.id = `venue-${venue.id}-name`;
-      const link = el("a", venue.name);
-      link.href = venue.page;
-      name.append(link);
-      const blurb = el("p", venue.blurb, "venue-blurb");
-      titles.append(kind, name, blurb);
-      const badges = el("div", "", "venue-badges");
-      const time = el("p", "", "time-badge");
-      const overall = el("p", "", "overall");
-      badges.append(time, overall);
-      head.append(titles, badges);
-      const ask = el("div", "", "venue-ask");
-      const button = el("button", `Ask ${venue.name}`, "ask-button");
-      button.type = "button";
-      button.addEventListener("click", () => this.checkByHand(venue.id));
-      const note = el("p", `Contacts ${venue.host} and sends only the date.`, "ask-note");
-      // The time of the visit, set by hand or by the assistant's set_day. Times order the
-      // day for the routes, and each is checked against the venue's hours or performances.
-      const timeField = el("p", "", "time-field");
-      const timeLabel = el("label", "Arrive at");
-      const timeInput = el("input");
-      timeInput.type = "time";
-      timeInput.step = "300";
-      timeInput.id = `time-${venue.id}`;
-      timeLabel.htmlFor = timeInput.id;
-      timeInput.addEventListener("change", () => {
-        const reason = this.plan.setTime(venue.id, timeInput.value || null);
-        if (reason) {
-          this.announce(reason);
-          return;
-        }
-        this.renderAll();
-        this.announce(timeInput.value ? `${venue.name} at ${timeInput.value}.` : `No time for ${venue.name}.`);
-      });
-      timeField.append(timeLabel, timeInput);
-      ask.append(timeField, button, note);
-      const status = el("p", "", "venue-status");
-      const result = el("div", "", "venue-result");
-      card.append(head, ask, status, result);
-      list.append(card);
-      this.cards.set(venue.id, {card, time, timeInput, overall, button, status, result});
+      this.buildCard(venue);
     }
+  }
+
+  /**
+   * Build one venue's card.
+   *
+   * :param venue: The venue, as VenueDirectory.all() gives it.
+   */
+  buildCard(venue) {
+    const list = this.doc.querySelector("#venue-list");
+    const card = el("article", "", "venue-card");
+    card.id = `venue-${venue.id}`;
+    card.setAttribute("aria-labelledby", `venue-${venue.id}-name`);
+    const head = el("header", "", "venue-head");
+    const titles = el("div");
+    const kind = el("p", venue.kind, "venue-kind");
+    const name = el("h3");
+    name.id = `venue-${venue.id}-name`;
+    const link = el("a", venue.name);
+    link.href = venue.page;
+    name.append(link);
+    const blurb = el("p", venue.blurb, "venue-blurb");
+    titles.append(kind, name, blurb);
+    if (venue.added) {
+      const row = el("p", "", "added-row");
+      const remove = el("button", "Remove", "secondary remove-venue");
+      remove.type = "button";
+      remove.setAttribute("aria-label", `Remove ${venue.name} from your plan`);
+      remove.addEventListener("click", () => this.removeVenue(venue.id));
+      row.append(el("span", "Added by you", "added-tag"), remove);
+      titles.append(row);
+    }
+    const badges = el("div", "", "venue-badges");
+    const time = el("p", "", "time-badge");
+    const overall = el("p", "", "overall");
+    badges.append(time, overall);
+    head.append(titles, badges);
+    const ask = el("div", "", "venue-ask");
+    const button = el("button", `Ask ${venue.name}`, "ask-button");
+    button.type = "button";
+    button.addEventListener("click", () => this.checkByHand(venue.id));
+    const note = el("p", `Contacts ${venue.host} and sends only the date.`, "ask-note");
+    // The time of the visit, set by hand or by the assistant's set_day. Times order the
+    // day for the routes, and each is checked against the venue's hours or performances.
+    const timeField = el("p", "", "time-field");
+    const timeLabel = el("label", "Arrive at");
+    const timeInput = el("input");
+    timeInput.type = "time";
+    timeInput.step = "300";
+    timeInput.id = `time-${venue.id}`;
+    timeLabel.htmlFor = timeInput.id;
+    timeInput.addEventListener("change", () => {
+      const reason = this.plan.setTime(venue.id, timeInput.value || null);
+      if (reason) {
+        this.announce(reason);
+        return;
+      }
+      this.renderAll();
+      this.announce(timeInput.value ? `${venue.name} at ${timeInput.value}.` : `No time for ${venue.name}.`);
+    });
+    timeField.append(timeLabel, timeInput);
+    ask.append(timeField, button, note);
+    const status = el("p", "", "venue-status");
+    const result = el("div", "", "venue-result");
+    card.append(head, ask, status, result);
+    list.append(card);
+    this.cards.set(venue.id, {card, time, timeInput, overall, button, status, result});
   }
 
   /**
@@ -1063,6 +1238,7 @@ export class PlannerPage {
       }
       this.renderCard(id, parts);
     }
+    this.renderSiteNotes();
     this.renderTally();
     this.renderRoute();
     this.renderSchedule();
@@ -1204,7 +1380,7 @@ export class PlannerPage {
       box.open = !issues.length;
       box.append(el("summary", issues.length
         ? `${works.length} ${works.length === 1 ? "thing works" : "things work"}: ${works.map(c => c.label.toLowerCase()).join(", ")}`
-        : `Everything you need works here (${works.length} checks)`));
+        : `Everything you need works here (${works.length} ${works.length === 1 ? "check" : "checks"})`));
       box.append(this.checkList(works));
       parts.result.append(box);
     }
@@ -1279,6 +1455,9 @@ export class PlannerPage {
 }
 
 if (typeof document !== "undefined") {
-  App.page = new PlannerPage(document, new NeedsStore(), new DayPlan());
+  const store = new NeedsStore();
+  // Venues the visitor added on an earlier visit, while "Remember on this device" was on.
+  VenueDirectory.load(store.remember ? NeedsStore.defaultStorage() : null);
+  App.page = new PlannerPage(document, store, new DayPlan());
   App.page.start();
 }

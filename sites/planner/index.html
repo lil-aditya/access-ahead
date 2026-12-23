@@ -190,6 +190,20 @@
         </div>
         <p id="plan-live" class="sr-only" role="status" aria-live="polite"></p>
         <div id="venue-list" class="venue-list"></div>
+        <section id="add-venue" class="panel add-venue" aria-labelledby="add-venue-heading">
+          <h3 id="add-venue-heading">Add a venue by its address</h3>
+          <p class="hint">Any venue that publishes its access facts with the open Access Statement kit can join your day, wherever its website is. Its facts are checked against your needs here, as the others' are.</p>
+          <form id="add-venue-form" class="add-venue-row" novalidate>
+            <div class="field">
+              <label for="venue-address">The venue's web address</label>
+              <input id="venue-address" name="address" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="add-venue-example add-venue-note">
+              <p id="add-venue-example" class="hint"></p>
+            </div>
+            <button type="submit" id="add-venue-button" class="primary">Add</button>
+          </form>
+          <p id="add-venue-note" class="ask-note">Pressing Add contacts that address and sends only the date. After that, it is asked with only the date whenever the other sites are. Its address is kept on this device while "Remember on this device" is on.</p>
+          <p id="add-venue-status" class="venue-status"></p>
+        </section>
         <section id="route-panel" class="panel route-panel" aria-labelledby="route-heading" data-overall="none">
           <p class="venue-kind">Streets</p>
           <h3 id="route-heading">Getting between them</h3>
