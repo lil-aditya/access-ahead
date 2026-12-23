@@ -1,6 +1,8 @@
 // A small headless-Chrome driver for the Access Ahead checks, on top of the agentic-web
 // repository's CDP client and launcher (tools/e2e/vendor, Apache-2.0). The launcher lets
 // the browser reach loopback addresses only, so no check can reach a real site or provider.
+// Only the live check (live-check.mjs) opens a path to the hosts it names, such as the
+// visitor's model provider.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -12,6 +14,29 @@ const WINDOWS_BROWSERS = [
   "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
 ];
+
+/**
+ * The launcher, with a path opened to a few named hosts besides loopback: they skip the
+ * closed proxy and resolve normally. Every other host still fails.
+ */
+class HostsLauncher extends ChromeLauncher {
+  constructor(binary, port, profile, logFile, hosts) {
+    super(binary, port, profile, logFile);
+    this.hosts = hosts;
+  }
+
+  flags() {
+    return super.flags().flatMap(flag => {
+      if (flag.startsWith("--host-resolver-rules=")) {
+        return [`${flag}${this.hosts.map(host => `, EXCLUDE ${host}`).join("")}`];
+      }
+      if (flag.startsWith("--proxy-server=")) {
+        return [flag, `--proxy-bypass-list=${this.hosts.join(";")}`];
+      }
+      return [flag];
+    });
+  }
+}
 
 /**
  * One headless browser with pages whose console errors are collected.
@@ -30,16 +55,18 @@ export class Browser {
    * Start a browser.
    *
    * :param port: The DevTools port.
+   * :param options: allowHosts, host names the browser may reach besides loopback.
    * :return: The browser.
    */
-  static async launch(port = 9333) {
+  static async launch(port = 9333, {allowHosts = []} = {}) {
     const binary = ChromeLauncher.locate(process.env.CHROME || null)
       || WINDOWS_BROWSERS.find(candidate => ChromeLauncher.locate(candidate));
     if (!binary) {
       throw new Error("No Chrome or Edge found. Set CHROME to its path.");
     }
     const profile = await mkdtemp(path.join(os.tmpdir(), "access-ahead-chrome-"));
-    const launcher = new ChromeLauncher(binary, port, profile, path.join(profile, "chrome.log"));
+    const log = path.join(profile, "chrome.log");
+    const launcher = allowHosts.length ? new HostsLauncher(binary, port, profile, log, allowHosts) : new ChromeLauncher(binary, port, profile, log);
     await launcher.start();
     const client = await CdpClient.connect(port);
     await client.send("Target.setDiscoverTargets", {discover: true});
