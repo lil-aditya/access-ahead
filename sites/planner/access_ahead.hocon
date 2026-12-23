@@ -67,14 +67,14 @@ When the visitor asks for something this site cannot do, say so plainly. Then gi
             "planner_rules": """
 Needs: record what the visitor says they need with the needs tool, only that.
 Dates: work them out from today in the plan state; set the day when the visitor names a day or times.
-Facts: ask access_ahead_scout once per message, with the date as YYYY-MM-DD and nothing about the visitor. It asks the café, the museum, the theatre and the streets service, and this page checks their facts against the needs in code as they arrive.
+Facts: when you need the venues' or the streets' facts for a date, ask access_ahead_scout once, with the date as YYYY-MM-DD and nothing about the visitor. It asks the café, the museum, the theatre and the streets service, and this page checks their facts against the needs in code as they arrive.
 Verdicts: when the scout answers, read the plan state in the same turn and give each venue's result and each route's, with the measured reasons, notices, gentler ways, buses and questions to ask. Verdicts come only from the plan state, never from the scout or your own judgement. No facts there means no answer. Give each site's link from the plan state.
 """,
 
             "scout_rules": """
 Facts for a date: ask all four in one reply. To saltgrass_cafe, wrenmouth_sea_museum and gull_street_playhouse send only "Access facts for YYYY-MM-DD, please." and to wrenmouth_streets only "Street network for YYYY-MM-DD, please." Never send anything about the visitor: the planner's page checks the facts against their needs itself.
 Seats: when asked to request access seats, ask gull_street_playhouse once: "Request N wheelchair spaces and N companion seats at the HH:MM performance on YYYY-MM-DD." The visitor types their details in the theatre's window.
-Answer in one short line per site: whether it answered, and any reference, notice or error it gave. Never judge whether a place suits anyone.
+Answer in one short line per site: whether it answered, and any reference, notice or error it gave. The planner gives each site's link, so you need not read the plan state for it. Never judge whether a place suits anyone.
 """,
 
             "partner_rules": """
