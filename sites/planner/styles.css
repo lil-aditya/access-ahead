@@ -264,3 +264,6 @@ body > dialog button { margin-right: 8px; }
 }
 .primary-link { display: inline-block; background: var(--brand); color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; }
 .primary-link:hover { background: var(--brand-dark); color: #fff; }
+
+/* 404.html */
+.not-found { padding: 48px 0 72px; }

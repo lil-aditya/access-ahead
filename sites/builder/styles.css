@@ -166,3 +166,6 @@ button { font: inherit; cursor: pointer; }
 .secondary { background: transparent; color: var(--brand); border: 2px solid var(--brand); border-radius: 10px; padding: 8px 14px; min-height: 44px; font-weight: 700; }
 .secondary:hover { background: #ece7f7; }
 .secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* 404.html */
+.not-found { padding: 48px 0 72px; }

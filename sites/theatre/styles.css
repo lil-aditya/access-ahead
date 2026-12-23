@@ -165,3 +165,6 @@ fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14p
 [hidden] { display: none !important; }
 /* On a phone the wrapped header would take a quarter of the screen: let it scroll away. */
 @media (max-width: 760px) { .site-header { position: static; } }
+
+/* 404.html */
+.not-found { padding: 48px 0 72px; }

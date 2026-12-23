@@ -139,3 +139,6 @@ body > dialog button { margin-right: 8px; }
 [hidden] { display: none !important; }
 /* On a phone the wrapped header would take a quarter of the screen: let it scroll away. */
 @media (max-width: 760px) { .site-header { position: static; } }
+
+/* 404.html */
+.not-found { padding: 48px 0 72px; }
