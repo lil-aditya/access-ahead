@@ -4,3 +4,4 @@ screenshots/
 .DS_Store
 .wrangler/
 .netlify/
+conformance-reports/

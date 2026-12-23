@@ -21,6 +21,7 @@
     "e2e:agent": "node tools/e2e/agent-check.mjs",
     "e2e:builder": "node tools/e2e/builder-check.mjs",
     "e2e:mobile": "node tools/e2e/mobile.mjs",
+    "conformance": "node tools/conformance.mjs",
     "deploy": "node tools/deploy.mjs"
   }
 }
