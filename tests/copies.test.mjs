@@ -37,3 +37,17 @@ test("each site's runtime/ is the skill's runtime, unchanged", () => {
   }
   assert.ok(ROOT);
 });
+
+test("the kit's package.json exports every file a site copies, and each module loads", async () => {
+  const pkg = JSON.parse(readFileSync(path.join(KIT, "package.json"), "utf8"));
+  const kitFiles = readdirSync(KIT).filter(isKitFile).sort();
+  assert.deepEqual(Object.keys(pkg.exports).sort(), kitFiles.map(f => `./${f}`));
+  assert.deepEqual(pkg.files.filter(f => f !== "README.md").sort(), kitFiles);
+  for (const [key, target] of Object.entries(pkg.exports)) {
+    assert.equal(key, target);
+    if (key.endsWith(".js")) {
+      const module = await import(new URL(target, `file:///${KIT.replace(/\\/g, "/")}/`).href);
+      assert.ok(Object.keys(module).length > 0, `${key} exports something`);
+    }
+  }
+});

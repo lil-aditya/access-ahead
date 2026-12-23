@@ -38,6 +38,22 @@ needs with the visitor.
 | `access-map.js` | `AccessMap.render(container, net, {limits, routes})` draws the network as an SVG map coloured for a visitor (usable, take care, not usable), with works marked and routes on top. DOM building only. |
 | `tests/kit.test.mjs` | Node tests: `node --test "access-kit/tests/*.test.mjs"`. |
 
+## Get it
+
+The folder is a dependency-free package, `access-statement-kit`, with one export per file
+(see [`package.json`](package.json)). Copy the folder into a site, or depend on it by path
+from a checkout of this repository:
+
+```shell
+npm install ../access-ahead/access-kit
+```
+
+```js
+import { AccessFacts } from "access-statement-kit/access-facts.js";
+```
+
+Run its tests from the folder with `npm test`.
+
 ## Add it to a venue's agentic website
 
 The venue's site is made with the
