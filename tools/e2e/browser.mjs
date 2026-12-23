@@ -208,6 +208,8 @@ export class Browser {
    * :param width: The viewport width.
    */
   async screenshot(sessionId, file, width = 1280) {
+    // A tab behind another one is not painted, and its screenshot never comes.
+    await this.client.send("Page.bringToFront", {}, sessionId);
     const metrics = await this.client.send("Page.getLayoutMetrics", {}, sessionId);
     const height = Math.min(16000, Math.ceil(metrics.cssContentSize.height));
     await this.client.send("Emulation.setDeviceMetricsOverride", {width: width, height: height, deviceScaleFactor: 1, mobile: width < 700}, sessionId);
