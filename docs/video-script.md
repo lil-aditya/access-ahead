@@ -6,8 +6,9 @@ logos. Before recording: fill in needs once to check that everything works, then
 zoom the browser to about 110% so text reads on YouTube. The cable-work detour shows up on
 any date in the next eleven days, so record on a weekday and plan "this Saturday". The
 theatre is closed on 24, 25 and 26 December and on 1 January, so if this Saturday is one of
-those, say "Saturday the 2nd" (or the 9th) instead: on the 9th the town's resurfacing
-closes Gull Street, and the route suggests the bus.
+those, plan the next Saturday instead. The demo's works are dated from the day you
+record: the Harbour Road cable work runs from tomorrow for eleven days, and the Gull Street
+resurfacing, where the route suggests the bus, from 14 to 20 days ahead.
 
 | Time | On screen | Say |
 | --- | --- | --- |
