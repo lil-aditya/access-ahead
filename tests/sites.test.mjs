@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AccessFacts } from "../access-kit/access-facts.js";
 import { DayPlan } from "../sites/planner/js/day-plan.js";
+import { DayLink } from "../sites/planner/js/day-link.js";
 import { VenueDirectory } from "../sites/planner/js/venue-directory.js";
 import { VenueData as CafeData } from "../sites/cafe/js/venue-data.js";
 import { VenueData as MuseumData } from "../sites/museum/js/venue-data.js";
@@ -352,4 +353,26 @@ test("builder: the shared check reports problems and completeness, and refuses n
   assert.equal(SharedActions.check("{not json").ok, false);
   assert.equal(SharedActions.check("[1,2]").ok, false);
   assert.equal(SharedActions.tipsAction(true).callerOrigins[0], "*");
+});
+
+test("day link: holds the date and the times only, and reads back the same day", () => {
+  const hash = DayLink.encode("2026-12-19", {cafe: "12:30", museum: null, theatre: "19:30", elsewhere: "10:00"});
+  assert.equal(hash, "#day=2026-12-19&cafe=12:30&theatre=19:30");
+  assert.deepEqual(DayLink.decode(hash), {date: "2026-12-19", stops: [
+    {venue: "cafe", time: "12:30"}, {venue: "museum", time: null}, {venue: "theatre", time: "19:30"},
+  ]});
+  assert.equal(DayLink.encode("2026-12-19", {cafe: "9:30", museum: "14:00 "}), "#day=2026-12-19");
+});
+
+test("day link: reads nothing but a real date and the known venues' times", () => {
+  assert.equal(DayLink.decode(""), null);
+  assert.equal(DayLink.decode("#"), null);
+  assert.equal(DayLink.decode("#mobility=powered_wheelchair"), null);
+  assert.equal(DayLink.decode("#day=2026-02-30"), null);
+  assert.equal(DayLink.decode("#day=tomorrow"), null);
+  const day = DayLink.decode("#day=2026-12-19&cafe=25:00&museum=14%3A00&mobility=powered_wheelchair&chairWidthCm=68");
+  assert.deepEqual(day, {date: "2026-12-19", stops: [
+    {venue: "cafe", time: null}, {venue: "museum", time: "14:00"}, {venue: "theatre", time: null},
+  ]});
+  assert.ok(!/wheelchair|68/.test(JSON.stringify(day)));
 });
