@@ -61,6 +61,19 @@ agentic websites in the made-up town of Wrenmouth:
   - It offers a gentler way round a steep hill.
   - When no route works, it suggests a bus stop you can reach at each end.
   - The town never learns who is asking.
+- **Plan the times for me.** One button works out the order of the stops and when to arrive
+  at each, in code on your device, with the reason for every time. It puts the museum in its
+  quiet morning if you need quiet and chooses the relaxed matinee. It gets you to a
+  performance 15 minutes early for your space and puts the café at lunch. It avoids a journey
+  that doesn't work when another order exists, keeps any time you set, and keeps the day
+  inside the hours you can be out, saying which stop it left out and why. The assistant gets
+  the same as a tool, `website_plan_times`, and is told never to work out times itself.
+- **Any venue can join, by its address.** The planner is not a closed list. Paste any
+  venue's address and, if its site shares the kit's `get_access_facts`, it gets a card like
+  the others. It is checked against your needs, routed on the town's streets, planned into
+  your times and asked with the others from then on. Wrenmouth Library, a seventh site, is
+  the proof: the planner does not list it, and its own page has a link that fills in its
+  address for you. Nothing is contacted until you press Add.
 - **When can I go?** "Find days that work" reads each site's whole published statement once,
   sending nothing at all, not even a date, and checks the next four weeks on your device.
   It ranks the days by what gets in the way, and fills the plan for the day you pick.
@@ -86,7 +99,7 @@ guessing a number. Any agent can ask the Builder to check a statement.
 
 ## How we built it
 
-Six static sites on six origins, each a complete open agentic website built on the
+Seven static sites on seven origins, each a complete open agentic website built on the
 reference runtime from the agentify-website skill, copied unchanged:
 
 - a Neuro SAN HOCON network published as `.network.json`, and an `agent-manifest.json`;
@@ -111,17 +124,22 @@ dependency-free. It contains:
 - the facts engine and the matching engine;
 - a street routing engine: constraint-based shortest paths over kerbs, gradients, widths,
   surfaces and steps, with dated works, gentler alternatives and bus fallbacks;
+- a day scheduler: a branch-and-bound search over the order of the stops and their candidate
+  times (opening, quiet times, sessions with a needed feature, lunch, as soon as you can get
+  there), costed by what works, waiting and the length of the day, with the fewest stops
+  left out when the day is too short;
 - an SVG map coloured for the visitor;
 - a `get_access_facts` action for any venue's page and bridge;
 - an accessible access guide that renders the same facts for people.
 
-Each of the three venue sites adopts the kit in a few lines, which shows it is reusable.
+Each of the four venue sites adopts the kit in a few lines, which shows it is reusable. The
+library was built from the kit alone, and joins the planner without the planner changing.
 
-All six sites send a strict Content Security Policy with Trusted Types. The planner uses
+All seven sites send a strict Content Security Policy with Trusted Types. The planner uses
 Atkinson Hyperlegible, a typeface designed for low-vision readers, shows every verdict
 three ways (color, symbol and words), and has full keyboard focus styles. An automated
-axe-core audit (WCAG 2.2 A and AA, plus best practices) finds nothing on any of the six
-sites, including the planner with every answer, map and day filled in.
+axe-core audit (WCAG 2.2 A and AA, plus best practices) finds nothing on any of the seven
+sites, including the planner with every answer, map, worked-out day and added venue filled in.
 
 ## Challenges we ran into
 
@@ -134,16 +152,21 @@ sites, including the planner with every answer, map and day filled in.
 - **Days without dates.** Asking a venue about 28 dates would tell it when you are coming.
   Instead each venue also shares its whole statement, with live wheelchair spaces, and the
   planner works out every date itself.
+- **A closed list or an open web?** A planner that only knows its own partners is just
+  another platform. The page now reads any venue's shared facts by its address, through the
+  same bridge client the runtime uses, and keeps only what passes the kit's checks. It costs
+  one CSP change, frames from any https origin, and the assistant still never contacts a
+  site the visitor did not approve on a card.
 - **Routing without sending needs.** A town's routing service would normally take your
   needs as input. Instead the town publishes its network and the planner routes on your
   device; the town's page-only route check is deliberately not shared with other sites.
 - **Testing without spending tokens.** We wrote a scripted, OpenAI-compatible router and a
-  headless-Chrome check that drives the real runtime through two turns. It runs 29 checks:
+  headless-Chrome check that drives the real runtime through two turns. It runs 30 checks:
   consent before any contact, what each model saw, that only the internal scout agent can
   reach other sites and it saw only the date, that the key reached only the router, that
   venues saw no needs, and that details typed in the theatre's window reached no model.
-  Every push runs it on GitHub Actions, with the challenge's own conformance check, which
-  all six sites pass.
+  Every push runs it on GitHub Actions, with 35 checks of the no-key path and the
+  challenge's own conformance check, which all seven sites pass.
 
 ## Accomplishments that we're proud of
 
@@ -163,6 +186,8 @@ fits this problem well.
 ## What's next
 
 - Venue owners publish real statements with the Builder, starting with one town.
+- A shared, opt-in index of venues that publish the kit, so a visitor can find them by town
+  as well as by address.
 - More functional needs and fact types, such as ramp gradients, bed heights for hotels,
   and allergen-free kitchens.
 - Live notices fed from a venue's own systems.
@@ -180,11 +205,13 @@ fits this problem well.
 - Saltgrass Café: https://saltgrass-cafe.pages.dev/ · Wrenmouth Sea Museum:
   https://wrenmouth-sea-museum.pages.dev/ · Gull Street Playhouse:
   https://gull-street-playhouse.pages.dev/ · Wrenmouth Streets: https://wrenmouth-streets.pages.dev/ ·
-  Access Statement Builder: https://access-statement-builder.pages.dev/
+  Access Statement Builder: https://access-statement-builder.pages.dev/ · Wrenmouth Library
+  (not listed by the planner: add it by its address): https://wrenmouth-library.pages.dev/
 - Network files: https://access-ahead.pages.dev/access_ahead.network.json, and one on each site
 - Source: https://github.com/lil-aditya/access-ahead
 
-**No key?** On Access Ahead, tick a few needs and press **Ask all four sites**.
+**No key?** On Access Ahead, tick a few needs, press **Ask all four sites**, then **Plan the
+times for me**. Then add https://wrenmouth-library.pages.dev under **Add a venue by its address**.
 **With a key:** open ⚙ AI model settings, connect Otari or OpenRouter, and ask: "I use a
 powered wheelchair, 68 cm wide, and need a Changing Places toilet. Plan this Saturday: lunch
 at Saltgrass at 12:30, the museum at 14:00 and the 19:30 show at Gull Street, and check the
