@@ -1,7 +1,8 @@
 # Access Ahead: Devpost submission text
 
-Paste each section into the matching field on the Devpost "Enter a Submission" page. Replace
-the `<...>` links once the sites are hosted and the video is on YouTube.
+Paste each section into the matching field on the Devpost "Enter a Submission" page. The
+addresses below are the ones `tools/deploy.mjs` creates; when Cloudflare gives others, it
+puts those in here and in `docs/listing.md`.
 
 ---
 
@@ -175,12 +176,13 @@ fits this problem well.
 
 ## Try it
 
-- Access Ahead: `<https://...>` (start here)
-- Saltgrass Café: `<https://...>` · Wrenmouth Sea Museum: `<https://...>` ·
-  Gull Street Playhouse: `<https://...>` · Wrenmouth Streets: `<https://...>` ·
-  Access Statement Builder: `<https://...>`
-- Network files: `<planner>/access_ahead.network.json`, and one per venue
-- Source: `<repository URL>`
+- Access Ahead: https://access-ahead.pages.dev/ (start here)
+- Saltgrass Café: https://saltgrass-cafe.pages.dev/ · Wrenmouth Sea Museum:
+  https://wrenmouth-sea-museum.pages.dev/ · Gull Street Playhouse:
+  https://gull-street-playhouse.pages.dev/ · Wrenmouth Streets: https://wrenmouth-streets.pages.dev/ ·
+  Access Statement Builder: https://access-statement-builder.pages.dev/
+- Network files: https://access-ahead.pages.dev/access_ahead.network.json, and one on each site
+- Source: https://github.com/lil-aditya/access-ahead
 
 **No key?** On Access Ahead, tick a few needs and press **Ask all four sites**.
 **With a key:** open ⚙ AI model settings, connect Otari or OpenRouter, and ask: "I use a
