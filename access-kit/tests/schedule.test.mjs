@@ -108,6 +108,15 @@ test("a closed venue is left out, with the reason", () => {
   assert.equal(day.left[0].id, "x");
 });
 
+test("a day when every venue is closed has no visits, and says why for each", () => {
+  const closed = facts({venue: {id: "x", name: "Shut", kind: "shop"}, opening: [{days: ["Mon"], from: "09:00", to: "17:00"}]});
+  const day = AccessSchedule.plan({}, [{id: "x", name: "Shut", facts: closed}], tenMinutes);
+  assert.equal(day.ok, false);
+  assert.deepEqual(day.visits, []);
+  assert.equal(day.left.length, 1);
+  assert.equal(AccessSchedule.plan({}, [], tenMinutes).ok, false);
+});
+
 test("when the time out is too short, the fewest stops are left out", () => {
   const day = AccessSchedule.plan({}, stops(), tenMinutes, {maxOutHours: 4});
   assert.equal(day.ok, true);

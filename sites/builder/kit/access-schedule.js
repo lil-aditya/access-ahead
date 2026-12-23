@@ -390,7 +390,9 @@ export class AccessSchedule {
    *   two stops at the visitor's pace, or null when it is not known.
    * :param rawOptions: See options().
    * :return: {ok, visits, legs, left, notes, dayStart, dayEnd, outMinutes}. Visits are in
-   *   order, with times as "HH:MM" and the reasons for each.
+   *   order, with times as "HH:MM" and the reasons for each. Legs[i] goes from visits[i] to
+   *   visits[i + 1]; a leg with verdict "no" has no way the visitor can use, and is given
+   *   ASSUMED_TRAVEL_MINUTES for another, such as the bus.
    */
   static plan(rawNeeds, stops, travel, rawOptions = {}) {
     const needs = AccessMatch.normalize(rawNeeds);
@@ -414,6 +416,9 @@ export class AccessSchedule {
     }
     for (const stop of stops.slice(AccessSchedule.MAX_STOPS)) {
       left.push({id: stop.id, name: stop.name || stop.id, why: `Only ${AccessSchedule.MAX_STOPS} stops are worked out at once.`});
+    }
+    if (!ready.length) {
+      return {ok: false, visits: [], legs: [], left: left, notes: notes, options: options};
     }
     let best = AccessSchedule.search(ready, travel, options);
     // When they cannot all fit, leave out as few as possible: the stops that cost most.
@@ -447,7 +452,7 @@ export class AccessSchedule {
       ...v, arrive: time(v.arrive), start: time(v.start), end: time(v.end),
       session: v.session ? {title: v.session.title, time: v.session.time, end: v.session.end} : null,
     }));
-    if (best.legs.some(l => l.assumed)) {
+    if (best.legs.some(l => l.assumed && l.verdict !== "no")) {
       notes.push(`Journeys not known yet are counted as ${AccessSchedule.ASSUMED_TRAVEL_MINUTES} minutes: check the routes for the real times.`);
     }
     const dayStart = best.visits[0].arrive;
