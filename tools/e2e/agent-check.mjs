@@ -4,7 +4,7 @@
 // agent records the needs, sets the day, and hands the date to its internal scout agent,
 // which asks the three venue networks and the streets service, each after a consent card. Each venue network runs in the visitor's browser on the visitor's (fake) key and
 // calls its own bridge; the page fills the plan from the venues' own answers; the planner
-// reads the plan state and answers.
+// reads the plan state, has the page work out the day's times in code, and answers.
 // Turn 2: the visitor asks for a wheelchair space. The scout asks the theatre, whose
 // shared write opens in the theatre's own window, where the visitor types their details.
 //
@@ -125,6 +125,7 @@ try {
   expect(mobility === "powered_wheelchair/68", "the needs form shows the needs the planner recorded");
   expect(/PLANNER_FINAL: .*Saltgrass Café=.*Wrenmouth Sea Museum=.*Gull Street Playhouse=/.test(turn1.reply) && !turn1.reply.includes("undefined"), "the planner answered from the plan state's verdicts");
   expect(/routes: Saltgrass Café->Wrenmouth Sea Museum=.*; Wrenmouth Sea Museum->Gull Street Playhouse=/.test(turn1.reply), "the plan state carried both routes, worked out on the page");
+  expect(/times: Saltgrass Café@12:30, Wrenmouth Sea Museum@14:00, Gull Street Playhouse@19:30/.test(turn1.reply), "website_plan_times worked out the day in the page's code and kept the visitor's times");
   const legsShown = await browser.evaluate(page, `document.querySelectorAll("#route-legs li.leg").length`);
   expect(legsShown === 2 && await browser.evaluate(page, `!!document.querySelector("#route-map svg.access-map")`), "the route panel shows the map and both legs");
   const chats = router.records.slice(routerStart).filter(r => r.path === "/v1/chat/completions" && r.method === "POST");
@@ -137,7 +138,7 @@ try {
   expect(chats.every(r => r.keyOk && r.origin === env.planner), "every model call came from the planner's page with the visitor's key");
   const front = chats.filter(r => r.role === "planner");
   const scout = chats.filter(r => r.role === "scout");
-  expect(front.length > 0 && front.every(r => r.tools.includes("access_ahead_scout") && r.tools.includes("website_update_needs") && !r.tools.some(t => /saltgrass|museum|playhouse|streets/.test(t))), "the front agent can call its scout and its own page actions, but no other site");
+  expect(front.length > 0 && front.every(r => r.tools.includes("access_ahead_scout") && r.tools.includes("website_update_needs") && r.tools.includes("website_plan_times") && !r.tools.some(t => /saltgrass|museum|playhouse|streets/.test(t))), "the front agent can call its scout and its own page actions, but no other site");
   expect(scout.length > 0 && scout.every(r => ["saltgrass_cafe", "wrenmouth_sea_museum", "gull_street_playhouse", "wrenmouth_streets"].every(t => r.tools.includes(t)) && !r.tools.includes("website_update_needs")), "only the internal scout agent can contact other sites, and it cannot change the visitor's needs");
   expect(scout.every(r => r.watchedSeen.length === 0) && scout.filter(r => !r.toolResults.length).every(r => r.lastUser === `Facts for ${date}.`), `the scout saw only the date, never the visitor's needs (${scout.flatMap(r => r.watchedSeen).join(", ") || "none"})`);
 

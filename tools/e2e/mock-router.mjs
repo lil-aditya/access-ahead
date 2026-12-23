@@ -113,12 +113,17 @@ export class MockRouter {
     if (results.length === 3) {
       return {calls: [["website_get_plan_state", {}]]};
     }
+    if (results.length === 4) {
+      return {calls: [["website_plan_times", {restMinutes: 15}]]};
+    }
     let summary = "no plan state";
     try {
-      const state = JSON.parse(results[results.length - 1]).result;
+      const state = JSON.parse(results[3]).result;
       summary = state.venues.map(v => `${v.name}=${v.overall || v.facts}`).join("; ");
       const legs = Array.isArray(state.route?.legs) ? state.route.legs.map(l => `${l.from}->${l.to}=${l.verdict}`).join("; ") : String(state.route?.legs);
       summary += ` | routes: ${legs}`;
+      const times = JSON.parse(results[4]).result;
+      summary += ` | times: ${times.ok ? times.stops.map(x => `${x.venue}@${x.start}`).join(", ") : times.reason}`;
     } catch {
       // Keep the default.
     }
