@@ -4,6 +4,7 @@
 import { AccessFacts } from "../kit/access-facts.js";
 import { AccessMatch } from "../kit/access-match.js";
 import { AccessRoute } from "../kit/access-route.js";
+import { AccessSchedule } from "../kit/access-schedule.js";
 import { VenueDirectory } from "./venue-directory.js";
 
 export class DayPlan {
@@ -159,6 +160,66 @@ export class DayPlan {
       legs.push({...leg, fromVenue: order[i], toVenue: order[i + 1]});
     }
     return {state: "checked", legs: legs};
+  }
+
+  /**
+   * Work out the times of the day: the order of the stops and when to arrive at each, from
+   * each venue's facts for the plan's date and, once it has arrived, the journeys between
+   * them at the visitor's pace. In code, on this device; nothing is asked or sent.
+   *
+   * :param needs: The visitor's needs.
+   * :param options: The scheduler's options (kit/access-schedule.js), and keepTimes: false
+   *   to plan every time afresh instead of keeping the times already set.
+   * :return: {missing: [venue ids without facts for the date], streets: true when the
+   *   street network for the date is in, day: AccessSchedule.plan's result or null}.
+   */
+  schedule(needs, options = {}) {
+    const keep = options.keepTimes !== false;
+    const missing = [];
+    const stops = [];
+    for (const venue of VenueDirectory.all()) {
+      const stop = this.stops.get(venue.id);
+      if (!stop.facts || stop.facts.date !== this.date) {
+        missing.push(venue.id);
+      } else {
+        stops.push({id: venue.id, name: venue.name, facts: stop.facts, fixed: keep ? stop.time : null});
+      }
+    }
+    const net = this.streets.net && this.streets.net.date === this.date ? this.streets.net : null;
+    const placeOf = id => net?.places.find(p => p.venue === VenueDirectory.byId(id)?.network)?.id || null;
+    // The search asks for the same journeys many times: work each one out once.
+    const legs = new Map();
+    const travel = (from, to) => {
+      const key = `${from}>${to}`;
+      if (!legs.has(key)) {
+        const a = placeOf(from);
+        const b = placeOf(to);
+        let found = null;
+        if (net && a && b) {
+          const leg = AccessRoute.leg(needs, net, a, b);
+          found = {minutes: leg.verdict === "no" ? null : leg.minutes, verdict: leg.verdict, verdictText: leg.verdictText};
+        }
+        legs.set(key, found);
+      }
+      return legs.get(key);
+    };
+    return {
+      missing: missing,
+      streets: net !== null,
+      day: stops.length ? AccessSchedule.plan(needs, stops, travel, options) : null,
+    };
+  }
+
+  /**
+   * Set every stop's time from a worked-out day: a stop it leaves out loses its time.
+   *
+   * :param day: AccessSchedule.plan's result.
+   */
+  applySchedule(day) {
+    const times = new Map(day.visits.map(v => [v.id, v.start]));
+    for (const id of this.stops.keys()) {
+      this.setTime(id, times.get(id) || null);
+    }
   }
 
   /**
