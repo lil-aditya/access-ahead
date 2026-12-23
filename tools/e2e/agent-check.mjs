@@ -1,11 +1,11 @@
 // The agent path, end to end in headless Chrome, with a scripted model router.
 //
-// Turn 1: the visitor tells the planner their needs and their day. The planner's agent
-// records the needs, sets the day, and asks all three venue networks, each after a consent
-// card. Each venue network runs in the visitor's browser on the visitor's (fake) key and
+// Turn 1: the visitor tells the planner their needs and their day. The planner's front
+// agent records the needs, sets the day, and hands the date to its internal scout agent,
+// which asks the three venue networks and the streets service, each after a consent card. Each venue network runs in the visitor's browser on the visitor's (fake) key and
 // calls its own bridge; the page fills the plan from the venues' own answers; the planner
 // reads the plan state and answers.
-// Turn 2: the visitor asks for a wheelchair space. The planner asks the theatre, whose
+// Turn 2: the visitor asks for a wheelchair space. The scout asks the theatre, whose
 // shared write opens in the theatre's own window, where the visitor types their details.
 //
 // Checks: consent before any contact, what each model saw, that the key reached only the
@@ -135,6 +135,11 @@ try {
   expect(venueChats.filter(r => r.role !== "streets").every(r => r.tools.includes("website_get_access_facts") && !r.tools.includes("website_get_plan_state")), "venues got their own shared reads and none of the planner's tools");
   expect(venueChats.filter(r => r.role === "streets").every(r => r.tools.includes("website_get_street_network") && !r.tools.includes("website_check_route")), "the streets network got its shared read, and not its page-only route check");
   expect(chats.every(r => r.keyOk && r.origin === env.planner), "every model call came from the planner's page with the visitor's key");
+  const front = chats.filter(r => r.role === "planner");
+  const scout = chats.filter(r => r.role === "scout");
+  expect(front.length > 0 && front.every(r => r.tools.includes("access_ahead_scout") && r.tools.includes("website_update_needs") && !r.tools.some(t => /saltgrass|museum|playhouse|streets/.test(t))), "the front agent can call its scout and its own page actions, but no other site");
+  expect(scout.length > 0 && scout.every(r => ["saltgrass_cafe", "wrenmouth_sea_museum", "gull_street_playhouse", "wrenmouth_streets"].every(t => r.tools.includes(t)) && !r.tools.includes("website_update_needs")), "only the internal scout agent can contact other sites, and it cannot change the visitor's needs");
+  expect(scout.every(r => r.watchedSeen.length === 0) && scout.filter(r => !r.toolResults.length).every(r => r.lastUser === `Facts for ${date}.`), `the scout saw only the date, never the visitor's needs (${scout.flatMap(r => r.watchedSeen).join(", ") || "none"})`);
 
   // ---- Turn 2 ----
   let windowText = "";

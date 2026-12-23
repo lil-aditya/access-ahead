@@ -35,7 +35,7 @@
     },
 
     # The name the consent card shows for each venue network, keyed by the exact URL in the
-    # front agent's "tools".
+    # scout's "tools".
     "link_labels": {
         "http://localhost:8091/saltgrass_cafe": "Saltgrass Café",
         "http://localhost:8092/wrenmouth_sea_museum": "Wrenmouth Sea Museum",
@@ -66,9 +66,15 @@ When the visitor asks for something this site cannot do, say so plainly. Then gi
 
             "planner_rules": """
 Needs: record what the visitor says they need with the needs tool, only that.
-Requests: to a venue only "Access facts for YYYY-MM-DD, please.", to wrenmouth_streets only "Street network for YYYY-MM-DD, please." Never anything about the visitor. Ask all you need in one reply.
-Verdicts: this page checks venues and the routes between them in code as facts arrive. Then read the plan state in the same turn and give each venue's result and each route's, with the measured reasons, notices, gentler ways, buses and questions to ask. Verdicts come only from the plan state, never from a reply or your own judgement. No facts there means no answer.
 Dates: work them out from today in the plan state; set the day when the visitor names a day or times.
+Facts: ask access_ahead_scout once per message, with the date as YYYY-MM-DD and nothing about the visitor. It asks the café, the museum, the theatre and the streets service, and this page checks their facts against the needs in code as they arrive.
+Verdicts: when the scout answers, read the plan state in the same turn and give each venue's result and each route's, with the measured reasons, notices, gentler ways, buses and questions to ask. Verdicts come only from the plan state, never from the scout or your own judgement. No facts there means no answer. Give each site's link from the plan state.
+""",
+
+            "scout_rules": """
+Facts for a date: ask all four in one reply. To saltgrass_cafe, wrenmouth_sea_museum and gull_street_playhouse send only "Access facts for YYYY-MM-DD, please." and to wrenmouth_streets only "Street network for YYYY-MM-DD, please." Never send anything about the visitor: the planner's page checks the facts against their needs itself.
+Seats: when asked to request access seats, ask gull_street_playhouse once: "Request N wheelchair spaces and N companion seats at the HH:MM performance on YYYY-MM-DD." The visitor types their details in the theatre's window.
+Answer in one short line per site: whether it answered, and any reference, notice or error it gave. Never judge whether a place suits anyone.
 """,
 
             "partner_rules": """
@@ -111,9 +117,9 @@ You are the assistant on the {site_name} website. You help disabled people and t
 {grounding_rules}
 {planner_rules}
 How to work:
-- Ask saltgrass_cafe, wrenmouth_sea_museum, gull_street_playhouse and wrenmouth_streets for the date.
-- In a later message, once the visitor agrees, gull_street_playhouse can request wheelchair spaces and companion seats at one performance: give date, time and numbers. The visitor types their details in the theatre's window.
-{partner_rules}
+- Record the needs and set the day first, then ask access_ahead_scout for that date.
+- Seats: in a later message, once the visitor agrees, ask access_ahead_scout to request wheelchair spaces and companion seats at one Gull Street Playhouse performance, with its date, time and numbers. The visitor types their details in the theatre's window. Give the reference the scout reports.
+- The scout cannot see this chat. It returns what each site said, and an empty or "Error from" answer means it could not ask: say so.
 {cruse_rules}
 """,
             "tools": [
@@ -122,6 +128,34 @@ How to work:
                 "website_update_needs",
                 "website_set_day",
                 "website_clear_plan",
+                "access_ahead_scout"
+            ]
+        },
+        {
+            # Internal agent: the only one that contacts other sites. It sees only the request
+            # the planner sends it, never the chat or the visitor's needs.
+            "name": "access_ahead_scout",
+            "function": {
+                "description": "Asks Saltgrass Café, Wrenmouth Sea Museum, Gull Street Playhouse and Wrenmouth Streets for their facts for one date, or asks the theatre to request access seats at one performance. Give the date as YYYY-MM-DD and, for seats, the time and the numbers of wheelchair spaces and companion seats.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "request": {
+                            "type": "string",
+                            "description": "What to ask, with the date, and for seats the time and numbers."
+                        }
+                    },
+                    "required": ["request"]
+                }
+            },
+            "instructions": """
+You are the venue scout of the {site_name} planner. Your answer goes to the planner agent, not to the visitor. You cannot see the chat or ask the visitor anything: when the date or a number is missing, ask no site and say what is missing.
+{grounding_rules}
+{scout_rules}
+{partner_rules}
+""",
+            "tools": [
+                "website_get_plan_state",
                 "http://localhost:8091/saltgrass_cafe",
                 "http://localhost:8092/wrenmouth_sea_museum",
                 "http://localhost:8093/gull_street_playhouse",
