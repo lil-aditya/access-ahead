@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
-import { ROOT, SKILL, KIT, loadConfig, existingSites } from "../tools/project.mjs";
+import { ROOT, SKILL, KIT, loadConfig, existingSites, isKitFile } from "../tools/project.mjs";
 
 function files(dir, base = dir) {
   return readdirSync(dir).flatMap(name => {
@@ -16,8 +16,9 @@ function files(dir, base = dir) {
 const config = await loadConfig();
 
 test("each site's kit/ is the Access Statement kit, byte for byte", () => {
-  const kitFiles = readdirSync(KIT).filter(name => /\.(js|css|json)$/.test(name));
+  const kitFiles = readdirSync(KIT).filter(isKitFile);
   for (const [name, site] of existingSites(config)) {
+    assert.deepEqual(readdirSync(path.join(site.dir, "kit")).sort(), kitFiles.slice().sort(), `${name}/kit/ has other files: run node tools/sync.mjs`);
     for (const file of kitFiles) {
       assert.ok(readFileSync(path.join(KIT, file)).equals(readFileSync(path.join(site.dir, "kit", file))), `${name}/kit/${file} is stale: run node tools/sync.mjs`);
     }

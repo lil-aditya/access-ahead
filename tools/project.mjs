@@ -9,6 +9,17 @@ export const SKILL = path.join(ROOT, "vendor", "agentify-website");
 export const KIT = path.join(ROOT, "access-kit");
 
 /**
+ * Say whether a file of the kit is one each site serves from its kit/ folder: the modules,
+ * the stylesheet and the schema, but not the kit's own package.json.
+ *
+ * :param name: A file name in access-kit/.
+ * :return: True to copy it.
+ */
+export function isKitFile(name) {
+  return /\.(js|css|json)$/.test(name) && name !== "package.json";
+}
+
+/**
  * Read sites.config.json.
  *
  * :return: The configuration, with each site's absolute folder added as dir.

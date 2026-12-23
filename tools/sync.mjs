@@ -4,10 +4,10 @@
 //   node tools/sync.mjs
 import { cp, rm, readdir, mkdir } from "node:fs/promises";
 import path from "node:path";
-import { KIT, SKILL, existingSites, loadConfig } from "./project.mjs";
+import { KIT, SKILL, existingSites, isKitFile, loadConfig } from "./project.mjs";
 
 const config = await loadConfig();
-const kitFiles = (await readdir(KIT)).filter(name => /\.(js|css|json)$/.test(name));
+const kitFiles = (await readdir(KIT)).filter(isKitFile);
 
 for (const [name, site] of existingSites(config)) {
   const runtime = path.join(site.dir, "runtime");
