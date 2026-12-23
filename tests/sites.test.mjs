@@ -163,7 +163,8 @@ test("streets: every path joins two places, and every venue is on the network", 
     assert.ok(ids.has(path.from) && ids.has(path.to), path.id);
   }
   const venues = net.places.filter(p => p.venue).map(p => p.venue).sort();
-  assert.deepEqual(venues, [CafeData.VENUE.id, TheatreData.VENUE.id, MuseumData.VENUE.id].sort());
+  // The town's survey has the library too, though Access Ahead does not list it.
+  assert.deepEqual(venues, [CafeData.VENUE.id, TheatreData.VENUE.id, MuseumData.VENUE.id, LibraryData.VENUE.id].sort());
   assert.ok(net.places.filter(p => p.stop).length >= 3);
 });
 
