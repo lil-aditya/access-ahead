@@ -56,8 +56,8 @@ that collects everyone's disability details is the last thing anyone needs.
  ┌──────────────────────────────────────────┐         ┌───────────────────────────────┐
  │ Your needs (form or chat): stay here     │  date   │ access statement: measured,   │
  │                                          │ ──────► │ dated, with notices           │
- │ Planner agent ──consent card──► each     │ ◄────── │ get_access_facts (shared read)│
- │ partner's network, run here on YOUR      │  facts  └───────────────────────────────┘
+ │ Planner agent → scout agent ──card──►    │ ◄────── │ get_access_facts (shared read)│
+ │ each partner's network, run here on YOUR │  facts  └───────────────────────────────┘
  │ model and key                            │         The town's streets service
  │                                          │  date   ┌───────────────────────────────┐
  │ Facts arrive from the partners' own code │ ──────► │ street network: kerbs, slopes,│
@@ -94,12 +94,15 @@ that collects everyone's disability details is the last thing anyone needs.
    an event with its verdict, what does not work, the questions to ask and the route in
    from the previous stop. "Print my day" gives a clean sheet to carry. Both are made on
    your device.
-7. **You stay in charge of anything binding.** Gull Street Playhouse shares one write with
+7. **Plan it together.** "Copy a link to this day" puts the date and the stops' times in the
+   address, and never the needs. A companion or carer who opens it adds their own needs and
+   checks the same day; opening a link contacts no one.
+8. **You stay in charge of anything binding.** Gull Street Playhouse shares one write with
    the planner: an access-seat request. It opens in the theatre's own window, where you type
    your name and email. The planner only gets the reference back.
 
-It works **with no AI key too**: press "Ask all four sites" and the page calls each site's
-bridge directly, sending only the date.
+It works **with no AI key too**: set a time on each venue's card, press "Ask all four
+sites", and the page calls each site's bridge directly, sending only the date.
 
 ## What's in this repository
 
@@ -188,7 +191,7 @@ Street."* Then: *"Book a wheelchair space and a companion seat for the 19:30 sho
 ## Tests
 
 ```shell
-node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 53 unit tests
+node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 55 unit tests
 node tools/build-all.mjs --check                                 # the skill's checks, all six sites
 node tools/serve.mjs &                                           # then, in headless Chrome:
 node tools/e2e/smoke.mjs          # every page loads under its CSP with no console errors
@@ -199,6 +202,9 @@ node tools/e2e/a11y.mjs           # axe-core, WCAG 2.2 A and AA: every site and 
 # stop the server, then:
 node tools/e2e/agent-check.mjs    # agent path with a scripted model router (29 checks)
 ```
+
+Every push runs all of these, and the challenge's conformance check, on GitHub Actions
+([`.github/workflows/checks.yml`](.github/workflows/checks.yml)), with no secrets.
 
 `agent-check.mjs` drives the real runtime with a scripted, OpenAI-compatible router, so it
 needs no key and calls no model. It checks that:
@@ -253,5 +259,8 @@ site the way another agentic website would. Other hosts: see
   based on [nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy), Apache License 2.0
   ([`vendor/agentify-website/`](vendor/agentify-website/NOTICE.md)). The headless-Chrome
   helpers in `tools/e2e/vendor/` come from the same repository.
+- The accessibility audit downloads [axe-core](https://github.com/dequelabs/axe-core)
+  (Deque Systems, Mozilla Public License 2.0) when it runs; it is not part of this
+  repository.
 - Fonts: Atkinson Hyperlegible (Braille Institute), Fredoka and Nunito, all under the SIL
   Open Font License (licenses next to each font file).
