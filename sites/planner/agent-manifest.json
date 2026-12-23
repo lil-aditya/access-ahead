@@ -34,7 +34,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls only the venue sites and the streets service in allowed_peers, after the visitor agrees on a card for each, plus page-local actions."
+    "note": "The assistant calls only the venue sites and the streets service in allowed_peers, after the visitor agrees on a card for each, plus page-local actions. The page itself also reads the shared get_access_facts of any venue the visitor adds by its address, sending only the date; the assistant never contacts those."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

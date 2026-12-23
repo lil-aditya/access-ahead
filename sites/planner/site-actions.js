@@ -73,14 +73,14 @@ class SiteActions {
           date: {type: "string", format: "date", description: "The day, YYYY-MM-DD, worked out from today's date in website_get_plan_state."},
           stops: {
             type: "array",
-            maxItems: 3,
+            maxItems: 6,
             description: "Times for the venues the visitor named.",
             items: {
               type: "object",
               additionalProperties: false,
               required: ["venue"],
               properties: {
-                venue: {type: "string", enum: VenueDirectory.VENUES.map(v => v.id), description: "Venue id: cafe, museum or theatre."},
+                venue: {type: "string", maxLength: 80, description: "Venue id from website_get_plan_state: cafe, museum, theatre, or a venue the visitor added."},
                 time: {type: "string", maxLength: 5, description: "Arrival or start time as HH:MM, such as 12:30. Leave out to clear it."},
               },
             },
