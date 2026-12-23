@@ -110,6 +110,9 @@ button { font: inherit; cursor: pointer; }
 .overall-check { background: #ebe9f8; color: #352f72; }
 .overall-no, .overall-closed { background: #fbe6e4; color: #7f1a14; }
 .venue-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.time-field { display: flex; align-items: center; gap: 8px; margin: 0; }
+.time-field label { font-weight: 700; }
+.time-field input { font: inherit; color: var(--ink); background: #fff; min-height: 44px; padding: 6px 8px; border: 2px solid #8b8fa8; border-radius: 8px; }
 .venue-status { margin: 0; font-weight: 700; }
 .venue-status:empty { display: none; }
 .status-asking { color: var(--brand); }

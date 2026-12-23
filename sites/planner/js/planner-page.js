@@ -738,12 +738,31 @@ export class PlannerPage {
       button.type = "button";
       button.addEventListener("click", () => this.checkByHand(venue.id));
       const note = el("p", `Contacts ${venue.host} and sends only the date.`, "ask-note");
-      ask.append(button, note);
+      // The time of the visit, set by hand or by the assistant's set_day. Times order the
+      // day for the routes, and each is checked against the venue's hours or performances.
+      const timeField = el("p", "", "time-field");
+      const timeLabel = el("label", "Arrive at");
+      const timeInput = el("input");
+      timeInput.type = "time";
+      timeInput.step = "300";
+      timeInput.id = `time-${venue.id}`;
+      timeLabel.htmlFor = timeInput.id;
+      timeInput.addEventListener("change", () => {
+        const reason = this.plan.setTime(venue.id, timeInput.value || null);
+        if (reason) {
+          this.announce(reason);
+          return;
+        }
+        this.renderAll();
+        this.announce(timeInput.value ? `${venue.name} at ${timeInput.value}.` : `No time for ${venue.name}.`);
+      });
+      timeField.append(timeLabel, timeInput);
+      ask.append(timeField, button, note);
       const status = el("p", "", "venue-status");
       const result = el("div", "", "venue-result");
       card.append(head, ask, status, result);
       list.append(card);
-      this.cards.set(venue.id, {card, time, overall, button, status, result});
+      this.cards.set(venue.id, {card, time, timeInput, overall, button, status, result});
     }
   }
 
@@ -878,6 +897,9 @@ export class PlannerPage {
     const {state, result} = this.plan.evaluate(this.store.needs, id);
     parts.time.textContent = stop.time || "";
     parts.time.hidden = !stop.time;
+    if (this.doc.activeElement !== parts.timeInput) {
+      parts.timeInput.value = stop.time || "";
+    }
     parts.button.disabled = stop.status === "asking";
     parts.status.textContent = stop.status === "asking" || stop.status === "error" || stop.status === "declined" ? stop.note : "";
     parts.status.className = `venue-status status-${stop.status}`;

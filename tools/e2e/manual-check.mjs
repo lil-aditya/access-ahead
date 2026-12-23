@@ -80,6 +80,14 @@ try {
   expect(cafe.checks.some(c => /^v-no Changing Places/.test(c) && /Sea Museum/.test(c)), "the café has no Changing Places and names the nearest");
   const state = JSON.parse(await browser.evaluate(page, `const m = await import("./js/planner-page.js"); JSON.stringify(m.App.page.getState())`));
   expect(state.venues.every(v => v.overall), "get_plan_state carries a verdict for every venue");
+  // A time set by hand on a card: the visitor's own input, as a person types it.
+  await browser.evaluate(page, `{ const i = document.querySelector("#time-cafe"); i.focus(); i.value = "12:30"; i.dispatchEvent(new Event("change", {bubbles: true})); i.blur(); true; }`);
+  const timed = JSON.parse(await browser.evaluate(page, `JSON.stringify({
+    badge: document.querySelector("#venue-cafe .time-badge").textContent,
+    check: [...document.querySelectorAll("#venue-cafe .verdict-item .check-label")].map(l => l.textContent).find(t => t.startsWith("At ")) || "",
+    state: (await import("./js/planner-page.js")).App.page.getState().venues.find(v => v.id === "cafe")?.time || null,
+  })`));
+  expect(timed.badge === "12:30" && timed.check.startsWith("At 12:30") && timed.state === "12:30", `a time typed on the café's card is on the plan and checked against its hours (${JSON.stringify(timed)})`);
   // Find days that work: every site's whole published data once, then four weeks here.
   await browser.evaluate(page, `document.querySelector("#find-days").click(), true`);
   await browser.until(page, `document.querySelectorAll("#days-result tbody tr").length === 28`, 30000, "28 days worked out");
