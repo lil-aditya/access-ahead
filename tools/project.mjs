@@ -9,6 +9,19 @@ export const SKILL = path.join(ROOT, "vendor", "agentify-website");
 export const KIT = path.join(ROOT, "access-kit");
 
 /**
+ * Each site's Cloudflare Pages project name. Its default address is
+ * https://<name>.pages.dev, or https://<prefix>-<name>.pages.dev with deploy.mjs --prefix.
+ */
+export const PAGES_PROJECTS = {
+  planner: "access-ahead",
+  cafe: "saltgrass-cafe",
+  museum: "wrenmouth-sea-museum",
+  theatre: "gull-street-playhouse",
+  streets: "wrenmouth-streets",
+  builder: "access-statement-builder",
+};
+
+/**
  * Say whether a file of the kit is one each site serves from its kit/ folder: the modules,
  * the stylesheet and the schema, but not the kit's own package.json.
  *

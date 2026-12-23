@@ -19,20 +19,14 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { ROOT, SKILL, loadConfig, existingSites, option } from "./project.mjs";
+import { PAGES_PROJECTS, ROOT, SKILL, loadConfig, existingSites, option } from "./project.mjs";
+import { fillLinks } from "./fill-links.mjs";
 
 const dryRun = process.argv.includes("--dry-run");
 const keepProduction = process.argv.includes("--keep-production");
 const prefix = option("prefix", "");
 const checker = option("checker", process.env.AGENTIC_WEB_CHECKOUT || null);
-const PROJECTS = {
-  planner: "access-ahead",
-  cafe: "saltgrass-cafe",
-  museum: "wrenmouth-sea-museum",
-  theatre: "gull-street-playhouse",
-  streets: "wrenmouth-streets",
-  builder: "access-statement-builder",
-};
+const PROJECTS = PAGES_PROJECTS;
 
 /**
  * Run a command, showing it, and give its output. Stops the deploy on failure unless allowed.
@@ -157,7 +151,13 @@ if (!dryRun) {
     console.log(`  ${ok ? "OK  " : "FAIL"} ${url}${ok ? "" : `\n${checked.out.split("\n").filter(l => /ERROR|WARNING/.test(l)).join("\n")}`}`);
   }
 }
-// 6. Optionally, the challenge's own conformance check on the hosted sites.
+// 6. Put the hosted addresses into the submission texts.
+if (!dryRun) {
+  const filled = await fillLinks(origins);
+  console.log(filled.length ? `\nThe hosted addresses are now in ${filled.join(" and ")}.` : "\nThe submission texts already have these addresses.");
+}
+
+// 7. Optionally, the challenge's own conformance check on the hosted sites.
 if (!dryRun && checker && !failed) {
   const conformance = run(node, ["tools/conformance.mjs", "--env", "production", "--checker", checker, "--out", path.join(ROOT, "conformance-reports")], {allowFail: true});
   failed ||= conformance.status !== 0;

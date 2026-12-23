@@ -376,3 +376,21 @@ test("day link: reads nothing but a real date and the known venues' times", () =
   ]});
   assert.ok(!/wheelchair|68/.test(JSON.stringify(day)));
 });
+
+test("fill links: hosted addresses replace the default or prefixed Pages addresses, and nothing else", async () => {
+  const { fillLinks } = await import("../tools/fill-links.mjs");
+  const { mkdtemp, writeFile, readFile, rm } = await import("node:fs/promises");
+  const os = await import("node:os");
+  const path = await import("node:path");
+  const dir = await mkdtemp(path.join(os.tmpdir(), "fill-links-"));
+  const doc = path.join(dir, "doc.md");
+  try {
+    await writeFile(doc, "- https://access-ahead.pages.dev/ and https://ada-saltgrass-cafe.pages.dev/saltgrass_cafe.network.json\n- https://example.pages.dev/ stays\n");
+    const origins = {planner: "https://bo-access-ahead.pages.dev", cafe: "https://cafe.example.org/", museum: "", theatre: "http://localhost:8093"};
+    assert.deepEqual(await fillLinks(origins, [doc]), [doc]);
+    assert.equal(await readFile(doc, "utf8"), "- https://bo-access-ahead.pages.dev/ and https://cafe.example.org/saltgrass_cafe.network.json\n- https://example.pages.dev/ stays\n");
+    assert.deepEqual(await fillLinks(origins, [doc]), []);
+  } finally {
+    await rm(dir, {recursive: true, force: true});
+  }
+});
