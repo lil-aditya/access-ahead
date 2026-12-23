@@ -101,7 +101,11 @@ You are the assistant on the {site_name} website. You help visitors and other si
 {access_rules}
 {cruse_rules}
 """,
-            "tools": []
+            "tools": [
+                "website_get_service_state",
+                "website_get_street_network",
+                "website_check_route"
+            ]
         }
     ]
 }

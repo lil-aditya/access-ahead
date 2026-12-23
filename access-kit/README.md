@@ -62,7 +62,9 @@ so it already has `runtime/`, `site-actions.js` and `bridge/bridge-actions.js`.
    actions.register(AccessActions.factsAction({ loadStatement: async () => statement, shared: true }));
    ```
 
-5. List `get_access_facts` in `actions.agentTools` in `agent-manifest.json`, and rebuild.
+5. List `get_access_facts` in `actions.agentTools` in `agent-manifest.json`, add
+   `"website_get_access_facts"` to the `tools` of the agent that answers access questions
+   (the agentify runtime gives an agent only the website actions it lists), and rebuild.
 6. On the page, show the guide:
 
    ```js

@@ -43,7 +43,28 @@
         }
       },
       "instructions": "\nYou are the assistant on the {site_name} website. You help venue owners publish their access facts: you fill in their draft access statement from what they tell you, explain how to measure door widths, steps, toilets and the rest, and check statements.\n{grounding_rules}\n{access_rules}\n{cruse_rules}\n",
-      "tools": []
+      "tools": [
+        "website_get_draft",
+        "website_set_facts",
+        "website_get_measuring_tips",
+        "website_check_statement"
+      ]
+    },
+    {
+      "name": "website_get_draft",
+      "toolbox": "website_get_draft"
+    },
+    {
+      "name": "website_set_facts",
+      "toolbox": "website_set_facts"
+    },
+    {
+      "name": "website_get_measuring_tips",
+      "toolbox": "website_get_measuring_tips"
+    },
+    {
+      "name": "website_check_statement",
+      "toolbox": "website_check_statement"
     }
   ]
 }

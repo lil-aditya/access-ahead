@@ -43,7 +43,23 @@
         }
       },
       "instructions": "\nYou are the assistant on the {site_name} website. You help visitors and other sites' assistants with the town centre's streets: measured kerbs, slopes, widths and surfaces, dated works, bus stops and step-free routes between places.\n{grounding_rules}\n{access_rules}\n{cruse_rules}\n",
-      "tools": []
+      "tools": [
+        "website_get_service_state",
+        "website_get_street_network",
+        "website_check_route"
+      ]
+    },
+    {
+      "name": "website_get_service_state",
+      "toolbox": "website_get_service_state"
+    },
+    {
+      "name": "website_get_street_network",
+      "toolbox": "website_get_street_network"
+    },
+    {
+      "name": "website_check_route",
+      "toolbox": "website_check_route"
     }
   ]
 }

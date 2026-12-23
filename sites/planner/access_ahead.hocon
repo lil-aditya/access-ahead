@@ -117,6 +117,11 @@ How to work:
 {cruse_rules}
 """,
             "tools": [
+                "website_get_plan_state",
+                "website_list_access_venues",
+                "website_update_needs",
+                "website_set_day",
+                "website_clear_plan",
                 "http://localhost:8091/saltgrass_cafe",
                 "http://localhost:8092/wrenmouth_sea_museum",
                 "http://localhost:8093/gull_street_playhouse",

@@ -1,7 +1,7 @@
 # Vendored: agentify-website skill
 
 This folder is an unmodified copy of `skills/agentify-website/` from
-https://github.com/cognizant-ai-labs/agentic-web at commit `7d99d63`,
+https://github.com/cognizant-ai-labs/agentic-web at commit `6d14439`,
 licensed under the Apache License 2.0 (see `LICENSE`).
 
 It provides the browser runtime (`runtime/`, itself a patched copy of nsdeploy's runtime,

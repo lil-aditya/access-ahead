@@ -43,7 +43,18 @@
         }
       },
       "instructions": "\nYou are the assistant on the {site_name} website. You help visitors and other sites' assistants with the café's breakfast, lunch and cake menu, allergens, opening hours, contact details and measured access facts for any day.\n{grounding_rules}\n{access_rules}\n{cruse_rules}\n",
-      "tools": []
+      "tools": [
+        "website_get_venue_state",
+        "website_get_access_facts"
+      ]
+    },
+    {
+      "name": "website_get_venue_state",
+      "toolbox": "website_get_venue_state"
+    },
+    {
+      "name": "website_get_access_facts",
+      "toolbox": "website_get_access_facts"
     }
   ]
 }

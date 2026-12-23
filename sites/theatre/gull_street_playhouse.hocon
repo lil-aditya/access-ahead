@@ -106,7 +106,13 @@ You are the assistant on the {site_name} website. You help visitors and other si
 {booking_rules}
 {cruse_rules}
 """,
-            "tools": []
+            "tools": [
+                "website_get_venue_state",
+                "website_get_access_facts",
+                "website_find_performances",
+                "website_fill_access_request",
+                "website_request_access_seats"
+            ]
         }
     ]
 }

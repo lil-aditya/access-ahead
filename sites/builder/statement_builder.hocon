@@ -101,7 +101,12 @@ You are the assistant on the {site_name} website. You help venue owners publish 
 {access_rules}
 {cruse_rules}
 """,
-            "tools": []
+            "tools": [
+                "website_get_draft",
+                "website_set_facts",
+                "website_get_measuring_tips",
+                "website_check_statement"
+            ]
         }
     ]
 }

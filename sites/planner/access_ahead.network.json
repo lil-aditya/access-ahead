@@ -51,11 +51,36 @@
       },
       "instructions": "\nYou are the assistant on the {site_name} website. You help disabled people and their companions plan a day out in Wrenmouth: a café, a sea museum, a theatre and the streets between them.\n{grounding_rules}\n{planner_rules}\nHow to work:\n- Ask saltgrass_cafe, wrenmouth_sea_museum, gull_street_playhouse and wrenmouth_streets for the date.\n- In a later message, once the visitor agrees, gull_street_playhouse can request wheelchair spaces and companion seats at one performance: give date, time and numbers. The visitor types their details in the theatre's window.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
+        "website_get_plan_state",
+        "website_list_access_venues",
+        "website_update_needs",
+        "website_set_day",
+        "website_clear_plan",
         "http://localhost:8091/saltgrass_cafe",
         "http://localhost:8092/wrenmouth_sea_museum",
         "http://localhost:8093/gull_street_playhouse",
         "http://localhost:8094/wrenmouth_streets"
       ]
+    },
+    {
+      "name": "website_get_plan_state",
+      "toolbox": "website_get_plan_state"
+    },
+    {
+      "name": "website_list_access_venues",
+      "toolbox": "website_list_access_venues"
+    },
+    {
+      "name": "website_update_needs",
+      "toolbox": "website_update_needs"
+    },
+    {
+      "name": "website_set_day",
+      "toolbox": "website_set_day"
+    },
+    {
+      "name": "website_clear_plan",
+      "toolbox": "website_clear_plan"
     }
   ]
 }
