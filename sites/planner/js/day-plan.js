@@ -24,6 +24,27 @@ export class DayPlan {
   }
 
   /**
+   * Add an empty stop for a venue the visitor added.
+   *
+   * :param venueId: The venue.
+   */
+  addStop(venueId) {
+    if (!this.stops.has(venueId)) {
+      this.stops.set(venueId, {time: null, facts: null, source: null, receivedAt: null, status: "idle", note: "", requests: []});
+    }
+  }
+
+  /**
+   * Take a venue's stop out of the plan.
+   *
+   * :param venueId: The venue.
+   * :return: True when it was there.
+   */
+  removeStop(venueId) {
+    return this.stops.delete(venueId);
+  }
+
+  /**
    * Give the next Saturday, or today when today is a Saturday.
    */
   static nextSaturday(today) {
@@ -149,7 +170,10 @@ export class DayPlan {
       return {state: "other-date", legs: []};
     }
     const order = this.order();
-    const placeOf = id => net.places.find(p => p.venue === VenueDirectory.byId(id).network)?.id || null;
+    const placeOf = id => {
+      const network = VenueDirectory.byId(id)?.network;
+      return network ? net.places.find(p => p.venue === network)?.id || null : null;
+    };
     const legs = [];
     for (let i = 0; i + 1 < order.length; i++) {
       const from = placeOf(order[i]);
@@ -179,6 +203,9 @@ export class DayPlan {
     const stops = [];
     for (const venue of VenueDirectory.all()) {
       const stop = this.stops.get(venue.id);
+      if (!stop) {
+        continue;
+      }
       if (!stop.facts || stop.facts.date !== this.date) {
         missing.push(venue.id);
       } else {
@@ -186,7 +213,10 @@ export class DayPlan {
       }
     }
     const net = this.streets.net && this.streets.net.date === this.date ? this.streets.net : null;
-    const placeOf = id => net?.places.find(p => p.venue === VenueDirectory.byId(id)?.network)?.id || null;
+    const placeOf = id => {
+      const network = VenueDirectory.byId(id)?.network;
+      return network ? net?.places.find(p => p.venue === network)?.id || null : null;
+    };
     // The search asks for the same journeys many times: work each one out once.
     const legs = new Map();
     const travel = (from, to) => {

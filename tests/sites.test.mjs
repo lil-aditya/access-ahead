@@ -7,6 +7,7 @@ import { AccessFacts } from "../access-kit/access-facts.js";
 import { DayPlan } from "../sites/planner/js/day-plan.js";
 import { DayLink } from "../sites/planner/js/day-link.js";
 import { VenueDirectory } from "../sites/planner/js/venue-directory.js";
+import { VenueAdder } from "../sites/planner/js/venue-adder.js";
 import { VenueData as CafeData } from "../sites/cafe/js/venue-data.js";
 import { VenueData as MuseumData } from "../sites/museum/js/venue-data.js";
 import { VenueData as TheatreData } from "../sites/theatre/js/venue-data.js";
@@ -408,5 +409,75 @@ test("fill links: hosted addresses replace the default or prefixed Pages address
     assert.deepEqual(await fillLinks(origins, [doc]), []);
   } finally {
     await rm(dir, {recursive: true, force: true});
+  }
+});
+
+test("add a venue: addresses as people type them become https origins, and the rest are refused", () => {
+  assert.equal(VenueAdder.originOf("wrenmouth-library.pages.dev"), "https://wrenmouth-library.pages.dev");
+  assert.equal(VenueAdder.originOf(" https://example.org/visit/access?x=1 "), "https://example.org");
+  assert.equal(VenueAdder.originOf("localhost:8096"), "http://localhost:8096");
+  assert.equal(VenueAdder.originOf("http://127.0.0.1:8096/"), "http://127.0.0.1:8096");
+  for (const bad of ["", "http://example.org", "ftp://example.org", "javascript:alert(1)", "not a url", "intranet", "https://me:pw@example.org"]) {
+    assert.throws(() => VenueAdder.originOf(bad), Error, bad);
+  }
+});
+
+test("add a venue: the directory keeps added venues apart, cleans them and keeps them on the device", () => {
+  const memory = new Map();
+  const storage = {getItem: k => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v), removeItem: k => memory.delete(k)};
+  VenueDirectory.added = [];
+  try {
+    const venue = VenueDirectory.add({origin: "http://localhost:8096", name: "Wrenmouth Library", kind: "library", network: "wrenmouth_library"});
+    assert.equal(venue.id, "site-localhost-8096");
+    assert.equal(venue.added, true);
+    assert.equal(venue.kind, "Library");
+    assert.equal(venue.networkUrl, "http://localhost:8096/wrenmouth_library");
+    assert.equal(VenueDirectory.all().length, 4);
+    assert.equal(VenueDirectory.publicList().length, 3, "the public directory lists only the planner's own venues");
+    assert.throws(() => VenueDirectory.add({origin: "http://localhost:8096", name: "Again"}), /already in your plan/);
+    assert.throws(() => VenueDirectory.add({origin: VenueDirectory.byId("cafe").origin, name: "Café again"}), /already in your plan/);
+    assert.throws(() => VenueDirectory.add({origin: "http://example.org", name: "Plain http"}), /not a venue address/);
+    assert.equal(VenueDirectory.clean({origin: "https://x.example", name: "<b>X</b>", network: "../evil"}).network, null);
+    VenueDirectory.save(storage);
+    VenueDirectory.added = [];
+    VenueDirectory.load(storage);
+    assert.equal(VenueDirectory.byId("site-localhost-8096").name, "Wrenmouth Library");
+    VenueDirectory.add({origin: "https://a.example", name: "A"});
+    VenueDirectory.add({origin: "https://b.example", name: "B"});
+    assert.throws(() => VenueDirectory.add({origin: "https://c.example", name: "C"}), /up to 3/);
+    assert.equal(VenueDirectory.remove("site-a-example"), true);
+    VenueDirectory.save(storage, false);
+    assert.equal(memory.has(VenueDirectory.KEY), false, "turning Remember off removes the kept copy");
+    memory.set(VenueDirectory.KEY, JSON.stringify([{origin: "javascript:alert(1)"}, {origin: "https://ok.example", name: "OK"}]));
+    VenueDirectory.load(storage);
+    assert.deepEqual(VenueDirectory.added.map(v => v.origin), ["https://ok.example"]);
+  } finally {
+    VenueDirectory.added = [];
+  }
+});
+
+test("add a venue: an added venue's stop is planned, routed and scheduled like the others", () => {
+  VenueDirectory.added = [];
+  try {
+    const venue = VenueDirectory.add({origin: "http://localhost:8096", name: "Wrenmouth Library", kind: "library", network: "wrenmouth_library"});
+    const plan = new DayPlan(TODAY);
+    plan.setDate("2026-12-19");
+    plan.addStop(venue.id);
+    for (const [id, data] of [["cafe", CafeData], ["museum", MuseumData], ["theatre", TheatreData], [venue.id, LibraryData]]) {
+      plan.recordFacts(id, AccessFacts.forDate(data.statement(), "2026-12-19", {today: TODAY}), "asked by you");
+    }
+    plan.recordStreets(AccessRoute.forDate(StreetsData.network(TODAY), "2026-12-19", {today: TODAY}), "asked by you");
+    assert.equal(plan.evaluate({mobility: "powered_wheelchair", changingPlaces: true}, venue.id).result.overall, "works");
+    plan.setTime(venue.id, "10:30");
+    plan.setTime("cafe", "12:30");
+    const legs = plan.legs({}).legs;
+    assert.ok(legs.some(l => l.fromVenue === venue.id && l.toVenue === "cafe" && l.verdict !== "unknown"), "the library is on the town's streets");
+    const day = plan.schedule({}, {keepTimes: false}).day;
+    assert.equal(day.ok, true);
+    assert.ok(day.visits.some(v => v.id === venue.id));
+    assert.equal(plan.removeStop(venue.id), true);
+    assert.equal(plan.stops.has(venue.id), false);
+  } finally {
+    VenueDirectory.added = [];
   }
 });
