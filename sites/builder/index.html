@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Access Statement Builder · Publish your venue's access facts</title>
+  <meta name="description" content="Measure, fill in and download your venue's access statement: the facts disabled visitors ask most, readable by people and by every agent on the open agentic web.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="kit/access-guide.css">
+  <script type="module" src="js/builder-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./"><img src="favicon.svg" alt="" width="36" height="36"> Access Statement Builder</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#build">Build</a></li>
+          <li><a href="#publish">Publish</a></li>
+          <li><a href="#assistant">Ask for help</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">For venues · Part of the open Access Statement kit</p>
+        <h1>Publish your venue's access facts in an afternoon.</h1>
+        <p class="lead">"Wheelchair accessible: yes" tells a visitor almost nothing. Measure your door widths, steps, toilets and quiet times once, and every visitor, and every agent planning a visit for them, can read exactly what they need.</p>
+        <ol class="steps" aria-label="How it works">
+          <li><strong>Measure.</strong> A tape measure and an hour. Each field says what to measure and how.</li>
+          <li><strong>Fill in.</strong> Here, or tell the assistant in your own words. Leave anything unmeasured blank: visitors see "not known", never a guess.</li>
+          <li><strong>Publish.</strong> Download one file and add a few lines to your agentic website.</li>
+        </ol>
+        <p class="hero-actions">
+          <button type="button" id="load-example" class="secondary">Start from an example</button>
+          <button type="button" id="start-empty" class="link-button">Start empty</button>
+        </p>
+        <p class="privacy">Your draft stays in this browser until you download it.</p>
+      </div>
+    </section>
+
+    <p id="builder-live" class="sr-only" role="status" aria-live="polite"></p>
+
+    <div id="build" class="wrap builder-grid">
+      <form id="builder-form" novalidate aria-label="Your access statement"></form>
+      <aside class="builder-side" aria-label="Your statement so far">
+        <section class="panel">
+          <h2>How complete is it?</h2>
+          <progress id="completeness-bar" value="0" max="20" aria-labelledby="completeness-text"></progress>
+          <p id="completeness-text"></p>
+          <div id="missing-box">
+            <h3>Answer next</h3>
+            <ul id="missing-list" class="missing"></ul>
+          </div>
+          <div id="problem-box" hidden>
+            <h3>To fix</h3>
+            <ul id="problem-list" class="problems"></ul>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Download</h2>
+          <p class="export-row">
+            <button type="button" id="download-json" class="primary">Download access-statement.json</button>
+            <button type="button" id="copy-json" class="secondary">Copy the JSON</button>
+          </p>
+          <label for="import-file" class="import-label">Or load a statement you already have</label>
+          <input id="import-file" type="file" accept="application/json,.json">
+          <p id="import-message" class="tip" role="status"></p>
+        </section>
+        <section class="panel preview-panel">
+          <h2>What visitors will see</h2>
+          <label for="preview-date">On</label>
+          <input id="preview-date" type="date">
+          <div id="preview"></div>
+        </section>
+      </aside>
+    </div>
+
+    <section id="publish" class="band" aria-labelledby="publish-heading">
+      <div class="wrap">
+        <h2 id="publish-heading">Publish it on your agentic website</h2>
+        <p>Your site is an open agentic website built with the <a href="https://github.com/cognizant-ai-labs/agentic-web/tree/main/skills/agentify-website">agentify-website skill</a>. Copy the kit's folder into it as <code>kit/</code>, put <code>access-statement.json</code> next to your page, and add:</p>
+        <div class="snippets">
+          <figure>
+            <figcaption>In <code>bridge/bridge-actions.js</code>, so every agentic website can read your facts</figcaption>
+            <pre id="snippet-bridge" class="code"></pre>
+            <button type="button" class="secondary" data-copy="#snippet-bridge">Copy</button>
+          </figure>
+          <figure>
+            <figcaption>In <code>site-actions.js</code> and on your page</figcaption>
+            <pre id="snippet-page" class="code"></pre>
+            <button type="button" class="secondary" data-copy="#snippet-page">Copy</button>
+          </figure>
+        </div>
+        <p>Then list <code>get_access_facts</code> in <code>actions.agentTools</code> in your <code>agent-manifest.json</code> and rebuild. Planners such as Access Ahead can now check your venue for their visitors, on their visitors' own devices.</p>
+      </div>
+    </section>
+
+    <section id="assistant" class="band band-alt assistant" aria-labelledby="assistant-heading">
+      <div class="wrap">
+        <h2 id="assistant-heading">Describe your venue in your own words</h2>
+        <p>Tell the assistant what you have, such as "our side door is 90 cm wide with no step, and the toilet is accessible", and it fills in the form. It asks you to measure anything you are not sure of; it never guesses a number.</p>
+        <p class="assistant-note">Your messages and your draft go to the AI provider you choose in the settings below.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the form directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>The Access Statement Builder is part of the open Access Statement kit, built for the Open Agentic Web Challenge with Access Ahead.</p>
+    </div>
+  </footer>
+</body>
+</html>

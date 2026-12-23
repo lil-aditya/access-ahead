@@ -1,0 +1,166 @@
+/* Access Statement Builder: a calm workshop for venue owners. Shares Access Ahead's type. Atkinson Hyperlegible (SIL OFL) was
+   designed by the Braille Institute for readers with low vision. */
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/AtkinsonHyperlegible-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/AtkinsonHyperlegible-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+:root {
+  --bg: #f4f5fa;
+  --surface: #ffffff;
+  --ink: #14172b;
+  --muted: #474b63;
+  --brand: #5b3fa0;
+  --brand-dark: #432d7a;
+  --line: #d4d7e6;
+  --fits: #136f3a;
+  --partial: #8a5300;
+  --no: #b3261e;
+  --unknown: #4f4a8c;
+  --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.55 var(--font); }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); max-width: 22ch; }
+h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); }
+h3 { font-size: 1.2rem; }
+p { margin: 0 0 12px; }
+a { color: var(--brand); text-underline-offset: 3px; }
+a:hover { color: var(--brand-dark); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 7px #ffdd00; border-radius: 4px; }
+code { font-size: 0.9em; background: #e8eaf6; padding: 1px 5px; border-radius: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+.wrap { width: min(1240px, 100% - 40px); margin-inline: auto; }
+.skip-link { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 10px 14px; z-index: 10; border-radius: 6px; }
+.skip-link:focus { left: 12px; }
+
+.site-header { background: var(--brand-dark); color: #fff; position: sticky; top: 0; z-index: 5; }
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; flex-wrap: wrap; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.35rem; }
+.brand:hover { color: #fff; }
+.site-header nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; }
+.site-header nav a { color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 6px; display: inline-block; }
+.site-header nav a:hover { background: rgba(255, 255, 255, 0.14); }
+
+
+.hero { padding: 44px 0 28px; background: linear-gradient(180deg, #ece7f7, var(--bg)); }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--brand); font-size: 0.85rem; }
+.lead { font-size: 1.2rem; color: var(--muted); max-width: 66ch; }
+.steps { list-style: none; padding: 0; margin: 20px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; counter-reset: step; }
+.steps li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; counter-increment: step; }
+.steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; margin-right: 8px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.privacy { background: #eef6f0; border-left: 5px solid var(--fits); padding: 8px 12px; border-radius: 6px; font-size: 0.95rem; display: inline-block; }
+.link-button { background: none; border: 0; padding: 4px 0; color: var(--brand); text-decoration: underline; font: inherit; cursor: pointer; text-align: left; min-height: 32px; }
+
+.builder-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 24px; align-items: start; padding: 12px 0 40px; }
+.builder-grid > * { min-width: 0; }
+#builder-form { display: grid; gap: 16px; }
+.builder-section { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px 18px; margin: 0; display: grid; gap: 12px; }
+.builder-section > legend { font-size: 1.2rem; font-weight: 700; padding: 0 6px; }
+.tip { color: var(--muted); font-size: 0.92rem; margin: 0; }
+.field-error { color: var(--no); font-weight: 700; margin: 0; }
+.field input[type="time"], .field input[type="date"] { width: auto; }
+.rows { display: grid; gap: 10px; justify-items: start; }
+.row { border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px 12px; display: grid; gap: 8px; width: 100%; margin: 0; }
+.row > legend { font-weight: 700; padding: 0 4px; }
+.checks-row { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.checks-row > legend { font-weight: 700; padding: 0; margin-bottom: 4px; width: 100%; }
+.builder-side { display: grid; gap: 16px; position: sticky; top: 76px; max-height: calc(100vh - 90px); overflow: auto; }
+.builder-side h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.builder-side h3 { font-size: 1rem; margin: 12px 0 6px; }
+progress { width: 100%; height: 16px; accent-color: var(--brand); }
+.missing, .problems { margin: 0; padding-left: 20px; display: grid; gap: 2px; }
+.problems li { color: var(--no); }
+.export-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.import-label { display: block; font-weight: 700; margin-top: 8px; }
+.preview-panel input[type="date"] { font: inherit; min-height: 40px; padding: 6px 8px; border: 2px solid #8b8fa8; border-radius: 8px; margin: 0 0 10px 8px; }
+#preview .ag-grid { grid-template-columns: minmax(0, 1fr); }
+.band { padding: 44px 0; }
+.band-alt { background: #ece7f7; }
+.snippets { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.snippets figure { margin: 0; display: grid; gap: 8px; justify-items: start; }
+.snippets figcaption { font-weight: 700; }
+.code { background: var(--ink); color: #f1f2fa; padding: 14px 16px; border-radius: 12px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 0; width: 100%; }
+.site-footer { padding: 24px 0 40px; color: var(--muted); font-size: 0.95rem; }
+@media (max-width: 1000px) {
+  .builder-grid, .snippets { grid-template-columns: minmax(0, 1fr); }
+  .builder-side { position: static; max-height: none; }
+}
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+/* Assistant (from the agentify-website skill's assistant.css), in the Builder's colors. */
+#agent-app {
+  --ns-font: var(--font);
+  --ns-bg: #ffffff;
+  --ns-fg: #14172b;
+  --ns-primary: #5b3fa0;
+  --ns-accent: #432d7a;
+  --ns-border: #cfd3e6;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #eef0f9;
+  --ns-muted: #474b63;
+}
+.assistant-note { color: var(--muted); }
+.assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; margin-top: 16px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 680px; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-w-label { font-family: inherit; }
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label, #agent-app .ns-w-multi label, #agent-app .ns-w-toggle { font-weight: 400; }
+#agent-app .ns-w-toggle { font-size: 13px; }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-devtoggle:not(.on):hover, #agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em var(--font); }
+body > dialog button { margin-right: 8px; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px var(--font); }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}
+
+/* What works, folded under the issues. */
+.works { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.works > summary { font-weight: 700; cursor: pointer; color: var(--fits); padding: 4px 0; }
+.works[open] > summary { margin-bottom: 8px; }
+
+
+/* The hidden attribute always hides, whatever display a class sets. */
+[hidden] { display: none !important; }
+@media (max-width: 760px) { .site-header { position: static; } }
+
+/* Forms, panels and buttons (as on Access Ahead). */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+.field { display: grid; gap: 6px; }
+.field label { font-weight: 700; }
+.field input, .field select {
+  font: inherit; color: var(--ink); background: #fff; min-height: 44px; padding: 8px 10px;
+  border: 2px solid #8b8fa8; border-radius: 8px; width: 100%; max-width: 100%; min-width: 0;
+}
+.check { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; }
+button { font: inherit; cursor: pointer; }
+.primary { background: var(--brand); color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; min-height: 44px; font-weight: 700; }
+.primary:hover { background: var(--brand-dark); }
+.secondary { background: transparent; color: var(--brand); border: 2px solid var(--brand); border-radius: 10px; padding: 8px 14px; min-height: 44px; font-weight: 700; }
+.secondary:hover { background: #ece7f7; }
+.secondary:disabled { opacity: 0.5; cursor: not-allowed; }

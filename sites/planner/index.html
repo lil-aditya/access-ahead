@@ -124,6 +124,11 @@
           </div>
           <div id="needs-summary" class="needs-summary" aria-label="Your needs"></div>
           <p id="plan-tally" class="tally"></p>
+          <div class="export-row">
+            <button type="button" id="export-ics" class="secondary">Add to calendar (.ics)</button>
+            <button type="button" id="print-day" class="secondary">Print my day</button>
+            <p id="export-note" class="ask-note" role="status"></p>
+          </div>
           <div class="ask-all-row">
             <button type="button" id="ask-all" class="primary">Ask all four sites</button>
             <p id="ask-all-note" class="ask-note"></p>
@@ -209,6 +214,7 @@
             <li>An access guide that renders the same facts for people.</li>
             <li>The matching engine, for any site that plans visits.</li>
           </ul>
+          <p><a id="builder-link" class="primary-link" href="#">Build your venue's statement with the Access Statement Builder</a></p>
         </div>
         <pre class="code" aria-label="Example: two lines in a venue's bridge actions"><code>import { AccessActions } from "../kit/access-actions.js";
 

@@ -15,11 +15,11 @@ any date in the next eleven days, so record on a weekday and plan "this Saturday
 | 1:00–1:20 | Scroll to "Getting between them": the map, the blue route, the red dashed Harbour Road works, then the first leg's detour line. | "The journeys too. The town publishes every kerb, slope and roadworks; my page finds the route my chair can use. Harbour Road is narrowed to 70 cm this week, so it sends me 210 metres round, and says why." |
 | 1:20–1:30 | Point at the café's "Companion seat · Not known" and its "Questions to ask" box. | "If something isn't measured, it says 'not known' and gives me the question to ask. Never a guess." |
 | 1:30–1:48 | Type: "Book a wheelchair space and a companion seat for the 19:30 show." (No new card: you chose Always allow.) Press **Open Gull Street Playhouse** in the chat; in the theatre's window type a name and email and press **Send my access request**. Show the reference on the theatre's card. | "Booking stays mine. The theatre's own window opens, I type my details there, and the planner only gets the reference." |
-| 1:48–1:58 | The "For venues" section with the code snippet. | "Access Ahead and the kit are open source. Any venue or town can publish its facts, and any agent can check them, without anyone's needs leaving their device." |
+| 1:48–1:58 | Click "Build your venue's statement" on the planner: the Builder's completeness meter and live preview; type "our side door is 90 cm with no step" into its chat and watch the form fill in. | "And for venues: the Builder turns an afternoon with a tape measure into published facts. It's all open source, and nobody's needs ever leave their device." |
 
 Upload to YouTube and make it publicly visible, as the rules require, then paste the link on
 the submission form. Keep it under two minutes: judges need not watch past 2:00.
 
-**Screenshots for Devpost:** the planner with all cards checked, the route map with its legs,
+**Screenshots for Devpost:** the planner with all cards checked, the route map with its legs, the Builder,
 Wrenmouth Streets' map, a venue's access guide, the consent card, and the theatre's request
 window. `docs/screenshots/` has starting points taken from the local build.

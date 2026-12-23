@@ -253,3 +253,103 @@ test("find days: a missing site is a gap, not a guess", async () => {
   assert.ok(rows.every(r => r.venues.museum.overallText === "No facts" && r.overall !== "works"));
   assert.ok(rows.every(r => r.routes === null));
 });
+
+// ---- Take the day away: the calendar file ----
+import { DayExport } from "../sites/planner/js/day-export.js";
+
+test("calendar: escaping and folding follow RFC 5545", () => {
+  assert.equal(DayExport.escape("a, b; c\\d\ne"), "a\\, b\\; c\\\\d\\ne");
+  const long = `DESCRIPTION:${"Café ".repeat(40)}`;
+  const folded = DayExport.fold(long);
+  for (const line of folded.split("\r\n")) {
+    assert.ok(new TextEncoder().encode(line).length <= 75, line);
+  }
+  assert.equal(folded.split("\r\n").map((l, i) => (i ? l.slice(1) : l)).join(""), long);
+  assert.equal(DayExport.addMinutes("23:00", 120), "23:59");
+});
+
+test("calendar: one event per checked stop, with times, verdicts, questions and the route in", () => {
+  const state = {
+    date: "2026-12-19", dateText: "Sat, Dec 19, 2026",
+    venues: [
+      {id: "cafe", name: "Saltgrass Café", page: "https://cafe.example/", time: "12:30", address: "14 Harbour Road, Wrenmouth",
+        overall: "Works, with care", checks: [{label: "Quiet", verdict: "With care", detail: "Quiet hour 14:00–16:00."}, {label: "Door width", verdict: "Works", detail: "85 cm"}],
+        questions: ["Does a companion go free?"], notices: [], requests: []},
+      {id: "museum", name: "Wrenmouth Sea Museum", page: "https://museum.example/", time: null, overall: "Doesn't work for you",
+        checks: [], questions: [], notices: ["The lift is out of service"], requests: []},
+      {id: "theatre", name: "Gull Street Playhouse", page: "https://theatre.example/", time: "19:30", overall: "Works for you",
+        checks: [], questions: [], notices: [], sessions: [{time: "19:30", end: "21:40"}], requests: [{reference: "GSP-ABC01", summary: "1 wheelchair space"}]},
+      {id: "x", name: "Unchecked", page: "https://x.example/", facts: "No facts yet"},
+    ],
+    route: {legs: [{from: "Saltgrass Café", to: "Gull Street Playhouse", verdict: "With care", detail: "870 m", warnings: ["A detour of 210 m"], gentler: null, bus: null}]},
+  };
+  const ics = DayExport.ics(state, new Date("2026-12-14T10:00:00Z"));
+  assert.ok(ics.startsWith("BEGIN:VCALENDAR\r\n") && ics.endsWith("END:VCALENDAR\r\n"));
+  const unfolded = ics.replace(/\r\n /g, "");
+  assert.equal((unfolded.match(/BEGIN:VEVENT/g) || []).length, 3);
+  assert.match(unfolded, /DTSTART:20261219T123000\r\nDTEND:20261219T140000/);
+  assert.match(unfolded, /DTSTART;VALUE=DATE:20261219\r\nDTEND;VALUE=DATE:20261220/);
+  assert.match(unfolded, /DTSTART:20261219T193000\r\nDTEND:20261219T214000/);
+  assert.match(unfolded, /SUMMARY:Saltgrass Café: Works\\, with care/);
+  assert.match(unfolded, /LOCATION:14 Harbour Road\\, Wrenmouth/);
+  assert.match(unfolded, /With care: Quiet\. Quiet hour 14:00–16:00\./);
+  assert.ok(!/Works: Door width/.test(unfolded), "checks that work are left out");
+  assert.match(unfolded, /Ask them: Does a companion go free\?/);
+  assert.match(unfolded, /Getting here from Saltgrass Café: With care\. 870 m A detour of 210 m\./);
+  assert.match(unfolded, /Access request GSP-ABC01/);
+  assert.equal(DayExport.ics({...state, venues: [state.venues[3]]}), null);
+});
+
+// ---- The Access Statement Builder ----
+import { BuilderModel } from "../sites/builder/js/builder-model.js";
+import { EXAMPLE } from "../sites/builder/js/example.js";
+import { SharedActions } from "../sites/builder/js/shared-actions.js";
+
+test("builder: values are checked against their fields", () => {
+  const draft = BuilderModel.empty();
+  assert.equal(BuilderModel.set(draft, "entrance.doorWidthCm", "90"), "");
+  assert.equal(draft.entrance.doorWidthCm, 90);
+  assert.match(BuilderModel.set(draft, "entrance.doorWidthCm", 9999), /0 to 400 cm/);
+  assert.equal(BuilderModel.set(draft, "entrance.stepFree", "yes"), "");
+  assert.equal(draft.entrance.stepFree, true);
+  assert.equal(BuilderModel.set(draft, "entrance.stepFree", false), "");
+  assert.equal(draft.entrance.stepFree, false);
+  assert.match(BuilderModel.set(draft, "verified.date", "last week"), /date like/);
+  assert.match(BuilderModel.set(draft, "venue.kind", "spaceship"), /one of/);
+  assert.match(BuilderModel.set(draft, "nonsense.field", 1), /no field/);
+  assert.equal(BuilderModel.set(draft, "travel.blueBadgeBays", 2.6), "");
+  assert.equal(draft.travel.blueBadgeBays, 3);
+  assert.equal(BuilderModel.set(draft, "entrance.doorWidthCm", null), "");
+  assert.equal(draft.entrance.doorWidthCm, undefined);
+});
+
+test("builder: the example survives export and import unchanged, and checks clean", () => {
+  const statement = BuilderModel.toStatement(BuilderModel.fromStatement(EXAMPLE));
+  assert.deepEqual(BuilderModel.toStatement(BuilderModel.fromStatement(statement)), statement);
+  assert.deepEqual(AccessFacts.problems(statement), []);
+  assert.equal(statement.floors[1].steps, 14);
+  assert.equal(statement.sensory.quietTimes[0].on.days[0], "Tue");
+  // The statement it makes works with the kit for any date.
+  const facts = AccessFacts.forDate(statement, "2026-12-19", {today: TODAY});
+  assert.equal(facts.venue.name, "Lantern Books");
+  assert.equal(facts.sessions[0].features[0], "relaxed");
+});
+
+test("builder: the demo venues' statements keep every answered question through the builder", () => {
+  for (const data of [CafeData, MuseumData, TheatreData]) {
+    const original = data.statement(TODAY);
+    const through = BuilderModel.toStatement(BuilderModel.fromStatement(original));
+    assert.equal(AccessFacts.completeness(through).answered, AccessFacts.completeness(original).answered, data.VENUE.name);
+  }
+});
+
+test("builder: the shared check reports problems and completeness, and refuses non-JSON", () => {
+  const ok = SharedActions.check(JSON.stringify(EXAMPLE));
+  assert.equal(ok.ok, true);
+  assert.match(ok.completeness, /^\d+ of 19/);
+  const bad = SharedActions.check(JSON.stringify({kit: "access-statement/1", notices: [{from: "2026-12-20", to: "2026-12-01", affects: "roof", text: "x"}]}));
+  assert.ok(bad.problems.length >= 3);
+  assert.equal(SharedActions.check("{not json").ok, false);
+  assert.equal(SharedActions.check("[1,2]").ok, false);
+  assert.equal(SharedActions.tipsAction(true).callerOrigins[0], "*");
+});

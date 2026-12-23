@@ -523,6 +523,67 @@ export class AccessFacts {
   }
 
   /**
+   * The questions disabled visitors ask most, each with the statement field that answers it.
+   * A statement's completeness counts how many of them it answers.
+   */
+  static QUESTIONS = [
+    {path: "opening", question: "When are you open?"},
+    {path: "verified.date", question: "When were these facts last measured?"},
+    {path: "entrance.stepFree", question: "Is there a step-free way in?"},
+    {path: "entrance.maxStepCm", question: "How high is the highest step on the way in?"},
+    {path: "entrance.doorWidthCm", question: "How wide is the narrowest door on the way in?"},
+    {path: "entrance.automaticDoor", question: "Is the door automatic?"},
+    {path: "floors", question: "Which floors can be reached without steps?"},
+    {path: "lift.doorWidthCm", question: "How wide is the lift door?"},
+    {path: "toilets.accessible", question: "Is there an accessible toilet?"},
+    {path: "toilets.doorWidthCm", question: "How wide is the accessible toilet's door?"},
+    {path: "toilets.changingPlaces", question: "Is there a Changing Places toilet?"},
+    {path: "hearing.hearingLoop", question: "Is there a hearing loop?"},
+    {path: "sensory.quietSpace", question: "Is there a quiet space?"},
+    {path: "sensory.noise", question: "When is it busy or loud?"},
+    {path: "visual.largePrint", question: "Is there large print?"},
+    {path: "assistance.assistanceDogs", question: "Are assistance dogs welcome?"},
+    {path: "assistance.staff", question: "What help do staff give?"},
+    {path: "seating.restSeating", question: "Where can people sit and rest?"},
+    {path: "travel.blueBadgeBays", question: "Is there Blue Badge parking?"},
+    {path: "travel.stop.distanceM", question: "How far is the nearest bus stop?"},
+  ];
+
+  /**
+   * Count how many of the questions visitors ask most a statement answers. A fact recorded
+   * as false ("no hearing loop") answers the question; only a missing fact does not.
+   *
+   * :param s: The statement.
+   * :return: {answered, total, percent, missing: [{path, question}]}.
+   */
+  static completeness(s) {
+    const st = s && typeof s === "object" ? s : {};
+    const known = v => v !== undefined && v !== null && v !== "";
+    const usesLift = Array.isArray(st.floors) && st.floors.some(f => f && f.viaLift);
+    const questions = AccessFacts.QUESTIONS.filter(q => q.path !== "lift.doorWidthCm" || usesLift);
+    const missing = [];
+    for (const q of questions) {
+      let answered;
+      if (q.path === "floors") {
+        answered = Array.isArray(st.floors) && st.floors.length > 0;
+      } else if (q.path === "opening") {
+        answered = Array.isArray(st.opening) && st.opening.length > 0;
+      } else {
+        answered = known(q.path.split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), st));
+      }
+      if (!answered) {
+        missing.push({path: q.path, question: q.question});
+      }
+    }
+    return {
+      answered: questions.length - missing.length,
+      total: questions.length,
+      percent: Math.round(((questions.length - missing.length) / questions.length) * 100),
+      missing: missing,
+    };
+  }
+
+  /**
    * Check a statement for mistakes a venue might make when writing one.
    *
    * :param s: The statement.

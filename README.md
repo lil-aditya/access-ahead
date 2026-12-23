@@ -12,7 +12,10 @@ needs **in code, on your device**. Nobody learns anything about you: each site i
 
 It ships with the **Access Statement kit**, an open, reusable format and set of modules
 that lets any venue publish measured, dated access facts that people and every agent on
-the open agentic web can read ([`access-kit/`](access-kit/README.md)).
+the open agentic web can read ([`access-kit/`](access-kit/README.md)). The kit comes with
+the **Access Statement Builder**, an agentic website where a venue owner measures, fills
+in (or just describes their venue to its assistant) and downloads their statement in an
+afternoon.
 
 Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) on the
 [open agentic web specification](https://github.com/cognizant-ai-labs/agentic-web)
@@ -74,7 +77,11 @@ that collects everyone's disability details is the last thing anyone needs.
    weeks on your device: every venue and every journey for each day. It ranks the days by
    what gets in the way, shows problems that every listed day shares once, and fills the
    plan for the day you pick.
-6. **You stay in charge of anything binding.** Gull Street Playhouse shares one write with
+6. **Take it with you.** "Add to calendar" saves the day as an `.ics` file. Each stop is
+   an event with its verdict, what does not work, the questions to ask and the route in
+   from the previous stop. "Print my day" gives a clean sheet to carry. Both are made on
+   your device.
+7. **You stay in charge of anything binding.** Gull Street Playhouse shares one write with
    the planner: an access-seat request. It opens in the theatre's own window, where you type
    your name and email. The planner only gets the reference back.
 
@@ -90,6 +97,7 @@ bridge directly, sending only the date.
 | [`sites/museum/`](sites/museum/) | **Wrenmouth Sea Museum**, a venue site (network `wrenmouth_sea_museum`), with a lift repair notice. |
 | [`sites/theatre/`](sites/theatre/) | **Gull Street Playhouse**, a venue site (network `gull_street_playhouse`) with performances, wheelchair spaces and a shared access-request write. |
 | [`sites/streets/`](sites/streets/) | **Wrenmouth Streets**, the town's step-free streets service (network `wrenmouth_streets`): map, dated works, a route checker and the measured street network. |
+| [`sites/builder/`](sites/builder/) | **The Access Statement Builder** (network `statement_builder`), for venue owners: measuring tips, a completeness score against the questions visitors ask most, a live preview, import and download; its assistant fills the form from the owner's own words. Shares `check_statement` and `get_measuring_tips` with every site. |
 | [`access-kit/`](access-kit/) | **The Access Statement kit**: schema, facts engine, matching engine, street routing engine, SVG map, actions, access guide. Reusable by any venue, town or planner. |
 | [`tools/`](tools/) | Sync, origin switching, build, a local server that applies `_headers` like a static host, and the headless-Chrome checks. |
 | [`tests/`](tests/) | Node tests for the planner's day logic and the theatre's booking rules. |
@@ -100,7 +108,7 @@ The venues, the council and the town of Wrenmouth are fictional, and each site s
 
 ## Conformance to the open agentic web specification
 
-Each of the five sites is a complete open agentic website:
+Each of the six sites is a complete open agentic website:
 
 | Requirement | Where |
 | --- | --- |
@@ -138,6 +146,7 @@ Then open:
 | Wrenmouth Sea Museum | http://localhost:8092/ |
 | Gull Street Playhouse | http://localhost:8093/ |
 | Wrenmouth Streets | http://localhost:8094/ |
+| Access Statement Builder | http://localhost:8095/ |
 
 Try the no-key path first: fill in a few needs, then press **Ask all four sites**. For the
 assistant, open **⚙ AI model settings**, then **Connect with Otari** or **Connect with
@@ -152,11 +161,12 @@ Street."* Then: *"Book a wheelchair space and a companion seat for the 19:30 sho
 ## Tests
 
 ```shell
-node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 46 unit tests
-node tools/build-all.mjs --check                                 # the skill's checks, all five sites
+node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 53 unit tests
+node tools/build-all.mjs --check                                 # the skill's checks, all six sites
 node tools/serve.mjs &                                           # then, in headless Chrome:
 node tools/e2e/smoke.mjs          # every page loads under its CSP with no console errors
-node tools/e2e/manual-check.mjs   # no-key path: bridge reads, verdicts, routes, days that work (18 checks)
+node tools/e2e/manual-check.mjs   # no-key path: bridge reads, verdicts, routes, days that work, calendar, print (21 checks)
+node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, refusals, rows, export and import, its bridge (8 checks)
 node tools/e2e/mobile.mjs         # every site at a phone's width, with nothing wider than the screen
 # stop the server, then:
 node tools/e2e/agent-check.mjs    # agent path with a scripted model router (26 checks)
@@ -184,7 +194,7 @@ npx --yes wrangler login
 node tools/deploy.mjs            # or --dry-run to see every step first
 ```
 
-`tools/deploy.mjs` creates the five projects, reads back their addresses, rebuilds every
+`tools/deploy.mjs` creates the six projects, reads back their addresses, rebuilds every
 site for them, runs the build checks and tests, uploads each folder, and checks each live
 site the way another agentic website would. Other hosts: see
 [`docs/hosting.md`](docs/hosting.md). To get listed: [`docs/listing.md`](docs/listing.md).

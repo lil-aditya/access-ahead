@@ -97,6 +97,22 @@ Find days: ${days.tally}
   await browser.until(page, `[...document.querySelectorAll(".venue-card .facts-meta")].every(m => m.textContent.includes("published statement")) && document.querySelector("#route-meta").textContent.includes("published survey")`, 10000, "plan filled from the published data");
   const planned = await browser.evaluate(page, `document.querySelector("#plan-date-text").textContent`);
   expect(chosen.endsWith(planned), `planning a found day fills every card and the route for it (${planned})`);
+
+  // Take the day away: the calendar file and the printout.
+  const ics = await browser.evaluate(page, `const p = await import("./js/planner-page.js"); const e = await import("./js/day-export.js");
+    e.DayExport.ics(p.App.page.getState())`);
+  const lines = ics.split("\r\n");
+  expect((ics.match(/BEGIN:VEVENT/g) || []).length === 3 && lines.every(l => new TextEncoder().encode(l).length <= 75), "the calendar has one event per stop, folded to 75 octets");
+  expect(/SUMMARY:Saltgrass Caf/.test(ics) && /Getting here from/.test(ics.replace(/\r\n /g, "")), "each event carries its verdict and the route in");
+  await browser.client.send("Emulation.setEmulatedMedia", {media: "print"}, page);
+  const printView = JSON.parse(await browser.evaluate(page, `JSON.stringify({
+    needs: getComputedStyle(document.querySelector("#needs")).display,
+    chat: getComputedStyle(document.querySelector("#assistant")).display,
+    cards: [...document.querySelectorAll(".venue-card")].filter(c => getComputedStyle(c).display !== "none").length,
+  })`));
+  await browser.screenshot(page, path.join(out, "planner-print.png"));
+  await browser.client.send("Emulation.setEmulatedMedia", {media: ""}, page);
+  expect(printView.needs === "none" && printView.chat === "none" && printView.cards === 3, "the printout shows the plan and hides the form and the chat");
   await browser.screenshot(page, path.join(out, "planner-checked.png"));
 
   // The streets service's own route checker, on a date in the resurfacing works.

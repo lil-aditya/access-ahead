@@ -1,8 +1,8 @@
 # Hosting Access Ahead
 
-The five sites must be on **five different origins** (scheme, host and port). That is what
+The six sites must be on **six different origins** (scheme, host and port). That is what
 makes them separate agentic websites: the planner gets a consent card for each venue and the streets service, and
-the browser keeps each site's storage, keys and bridge frames apart. Five paths on one
+the browser keeps each site's storage, keys and bridge frames apart. Six paths on one
 domain would be one origin and would not demonstrate cross-site linking.
 
 Each `sites/<name>/` folder is a self-contained static site with a `_headers` file in the
@@ -27,12 +27,13 @@ the address is known from the project name:
 | Wrenmouth Sea Museum | `sites/museum` | `wrenmouth-sea-museum` | `https://wrenmouth-sea-museum.pages.dev` |
 | Gull Street Playhouse | `sites/theatre` | `gull-street-playhouse` | `https://gull-street-playhouse.pages.dev` |
 | Wrenmouth Streets | `sites/streets` | `wrenmouth-streets` | `https://wrenmouth-streets.pages.dev` |
+| Access Statement Builder | `sites/builder` | `access-statement-builder` | `https://access-statement-builder.pages.dev` |
 
 If a name is taken, pick another and use that origin.
 
 ## 2. Build for production
 
-Put the five origins in `sites.config.json` under `environments.production`, then:
+Put the six origins in `sites.config.json` under `environments.production`, then:
 
 ```shell
 node tools/origins.mjs --env production   # swaps every local origin for the https one
@@ -56,7 +57,11 @@ npx wrangler pages deploy sites/cafe --project-name saltgrass-cafe
 npx wrangler pages deploy sites/museum --project-name wrenmouth-sea-museum
 npx wrangler pages deploy sites/theatre --project-name gull-street-playhouse
 npx wrangler pages deploy sites/streets --project-name wrenmouth-streets
+npx wrangler pages deploy sites/builder --project-name access-statement-builder
 ```
+
+Or let `node tools/deploy.mjs` do all of it: create the projects, rebuild for their real
+addresses, test, upload and check.
 
 **Netlify** works the same way, with `npx netlify deploy --dir sites/cafe --prod` per site
 (rename each site in the Netlify dashboard first, so its `*.netlify.app` origin matches
@@ -71,6 +76,7 @@ node vendor/agentify-website/scripts/check_partner.mjs https://saltgrass-cafe.pa
 node vendor/agentify-website/scripts/check_partner.mjs https://wrenmouth-sea-museum.pages.dev/wrenmouth_sea_museum --origin https://access-ahead.pages.dev
 node vendor/agentify-website/scripts/check_partner.mjs https://gull-street-playhouse.pages.dev/gull_street_playhouse --origin https://access-ahead.pages.dev
 node vendor/agentify-website/scripts/check_partner.mjs https://wrenmouth-streets.pages.dev/wrenmouth_streets --origin https://access-ahead.pages.dev
+node vendor/agentify-website/scripts/check_partner.mjs https://access-statement-builder.pages.dev/statement_builder
 node vendor/agentify-website/scripts/check_partner.mjs https://access-ahead.pages.dev/access_ahead
 ```
 

@@ -24,6 +24,11 @@
       "folder": "sites/streets",
       "network": "wrenmouth_streets",
       "port": 8094
+    },
+    "builder": {
+      "folder": "sites/builder",
+      "network": "statement_builder",
+      "port": 8095
     }
   },
   "environments": {
@@ -32,14 +37,16 @@
       "cafe": "http://localhost:8091",
       "museum": "http://localhost:8092",
       "theatre": "http://localhost:8093",
-      "streets": "http://localhost:8094"
+      "streets": "http://localhost:8094",
+      "builder": "http://localhost:8095"
     },
     "production": {
       "planner": "",
       "cafe": "",
       "museum": "",
       "theatre": "",
-      "streets": ""
+      "streets": "",
+      "builder": ""
     }
   }
 }

@@ -10,7 +10,7 @@ public, so do this only when you are happy for the sites to be found. Replace ea
 The list is `docs/agentic_websites.md` in
 [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web). Fork it,
 add these rows at the end of the table, and open a pull request titled
-"Add Access Ahead and the Wrenmouth sites".
+"Add Access Ahead, the Wrenmouth sites and the Access Statement Builder".
 
 ```markdown
 |https://access-ahead.pages.dev/|Access Ahead| Plan a day out that works for your body. Your access needs stay on your device; the planner asks each venue's own agentic website for its measured access facts (door widths, lift status that day, toilets, captioned or relaxed sessions) and the town's streets service for kerbs, slopes and roadworks, then checks every venue and every journey between them in code. Finds the days that work in the next four weeks without sending even a date. Ships the open Access Statement kit. Callable by peers: its bridge shares list_access_venues.| <your Devpost name> | [Link](https://access-ahead.pages.dev/access_ahead.network.json) |
@@ -18,6 +18,7 @@ add these rows at the end of the table, and open a pull request titled
 |https://wrenmouth-sea-museum.pages.dev/|Wrenmouth Sea Museum (Access Ahead)| A museum with a Changing Places toilet, quiet mornings, touch and sign language tours, and a dated lift repair notice, all as measured access facts. Callable by peers: its bridge shares get_access_facts, get_access_statement and get_venue_state with every site. Fictional demo venue.| <your Devpost name> | [Link](https://wrenmouth-sea-museum.pages.dev/wrenmouth_sea_museum.network.json) |
 |https://gull-street-playhouse.pages.dev/|Gull Street Playhouse (Access Ahead)| A theatre with captioned, audio-described, relaxed and signed performances and live wheelchair spaces. Callable by peers: its bridge shares get_access_facts, get_access_statement, find_performances and get_venue_state with every site, and an access-seat request with Access Ahead that the visitor completes in the theatre's own window. Fictional demo venue.| <your Devpost name> | [Link](https://gull-street-playhouse.pages.dev/gull_street_playhouse.network.json) |
 |https://wrenmouth-streets.pages.dev/|Wrenmouth Streets (Access Ahead)| A town's step-free streets service: every path's measured length, gradient, width, surface, kerbs and steps, with dated works, a map and a route checker that runs in the page. Callable by peers: its bridge shares get_street_network (one date), get_street_survey (everything) and get_service_state with every site, so callers route on their own visitor's device. Fictional demo town.| <your Devpost name> | [Link](https://wrenmouth-streets.pages.dev/wrenmouth_streets.network.json) |
+|https://access-statement-builder.pages.dev/|Access Statement Builder| For venue owners: measure and publish your venue's access facts in an afternoon. A tip for each measurement, a completeness score against the 20 questions disabled visitors ask most, a live preview of your access guide, and a download ready for any agentic website. Its assistant fills the form from your own words and never guesses a number. Callable by peers: its bridge shares check_statement and get_measuring_tips with every site.| <your Devpost name> | [Link](https://access-statement-builder.pages.dev/statement_builder.network.json) |
 ```
 
 With the GitHub CLI, after editing your fork's copy of the file:
@@ -27,9 +28,9 @@ gh repo fork cognizant-ai-labs/agentic-web --clone
 # add the rows to agentic-web/docs/agentic_websites.md, then:
 cd agentic-web
 git checkout -b add-access-ahead
-git commit -am "Add Access Ahead and the Wrenmouth sites"
+git commit -am "Add Access Ahead, the Wrenmouth sites and the Access Statement Builder"
 git push -u origin add-access-ahead
-gh pr create --title "Add Access Ahead and the Wrenmouth sites" --body "Five linked open agentic websites: a planner and four partners, built with the agentify-website runtime and the open Access Statement kit."
+gh pr create --title "Add Access Ahead, the Wrenmouth sites and the Access Statement Builder" --body "Six linked open agentic websites: a planner, four partners and a builder for venues, built with the agentify-website runtime and the open Access Statement kit."
 ```
 
 ## 2. The NANDA Index (optional)

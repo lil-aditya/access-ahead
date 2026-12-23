@@ -63,14 +63,26 @@ agentic websites in the made-up town of Wrenmouth:
 - **When can I go?** "Find days that work" reads each site's whole published statement once,
   sending nothing at all, not even a date, and checks the next four weeks on your device.
   It ranks the days by what gets in the way, and fills the plan for the day you pick.
+- **Take it with you.** "Add to calendar" saves the day as an `.ics` file, one event per
+  stop with its verdict, the questions to ask and the route in. "Print my day" gives a
+  sheet to carry.
 - **Booking stays in your hands.** Ask for a wheelchair space and the theatre's own window
   opens. You type your name and email there; the planner only gets the reference back.
 - **Works without an AI key.** Press "Ask all four sites" and the page calls each site's
   bridge directly, still sending only the date.
 
+**For venue owners: the Access Statement Builder.** Agents can only check what venues
+publish, so we built the supply side too. The Builder is an agentic website where an owner
+measures and fills in their statement, guided by a tip for each field ("measure the clear
+width with the door fully open"). A completeness score counts the 20 questions disabled
+visitors ask most, and a live preview shows the access guide visitors will see. The owner
+downloads one file and pastes a few lines. They can also just describe the venue to its
+assistant ("our side door is 90 cm with no step"), which fills the form without ever
+guessing a number. Any agent can ask the Builder to check a statement.
+
 ## How we built it
 
-Five static sites on five origins, each a complete open agentic website built on the
+Six static sites on six origins, each a complete open agentic website built on the
 reference runtime from the agentify-website skill, copied unchanged:
 
 - a Neuro SAN HOCON network published as `.network.json`, and an `agent-manifest.json`;
@@ -127,7 +139,8 @@ three ways (color, symbol and words), and has full keyboard focus styles.
 - A privacy model that is correct by construction: the needs never enter any message to a
   venue, and the venue servers' logs show only GET requests for their own public files.
 - "Not known" as a first-class answer, with the question to ask.
-- A reusable kit that any venue or town can adopt in a few lines, and any planner can use.
+- A reusable kit that any venue or town can adopt in a few lines, and any planner can use,
+  plus a Builder that makes adoption an afternoon's work.
 
 ## What we learned
 
@@ -155,7 +168,8 @@ fits this problem well.
 
 - Access Ahead: `<https://...>` (start here)
 - Saltgrass Café: `<https://...>` · Wrenmouth Sea Museum: `<https://...>` ·
-  Gull Street Playhouse: `<https://...>` · Wrenmouth Streets: `<https://...>`
+  Gull Street Playhouse: `<https://...>` · Wrenmouth Streets: `<https://...>` ·
+  Access Statement Builder: `<https://...>`
 - Network files: `<planner>/access_ahead.network.json`, and one per venue
 - Source: `<repository URL>`
 

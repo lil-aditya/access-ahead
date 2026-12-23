@@ -6,5 +6,6 @@ export const SITES = {
   "cafe": "http://localhost:8091",
   "museum": "http://localhost:8092",
   "theatre": "http://localhost:8093",
-  "streets": "http://localhost:8094"
+  "streets": "http://localhost:8094",
+  "builder": "http://localhost:8095"
 };

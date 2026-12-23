@@ -20,7 +20,7 @@ try {
     const url = `${config.environments.local[name]}/`;
     const page = await browser.open(url);
     const status = await browser.until(page, `(() => { const s = document.querySelector("#assistant-status")?.textContent || ""; return s && !s.startsWith("Connecting") ? s : ""; })()`, 20000, "assistant status");
-    await browser.until(page, `document.querySelector(".ag-section, .venue-card, .ag-error, svg.access-map") !== null`, 10000, "page content");
+    await browser.until(page, `document.querySelector(".ag-section, .venue-card, .ag-error, svg.access-map, .builder-section") !== null`, 10000, "page content");
     const file = path.join(out, `${name}.png`);
     await browser.screenshot(page, file);
     const problems = browser.problems(page).filter(p => !/Password field is not contained in a form/.test(p));

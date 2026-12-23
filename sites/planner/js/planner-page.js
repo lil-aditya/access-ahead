@@ -13,6 +13,8 @@ import { NeedsStore } from "./needs-store.js";
 import { DayPlan } from "./day-plan.js";
 import { BridgeCheck } from "./bridge-check.js";
 import { DayFinder } from "./day-finder.js";
+import { DayExport } from "./day-export.js";
+import { SITES } from "../config.js";
 
 export class App {
   /**
@@ -104,6 +106,21 @@ export class PlannerPage {
     this.doc.querySelector("#ask-all-note").textContent = `Contacts ${[...VenueDirectory.all().map(v => v.host), streets.host].join(", ")}, and sends each only the date.`;
     this.doc.querySelector("#ask-streets").addEventListener("click", () => this.checkStreetsByHand());
     this.doc.querySelector("#find-days").addEventListener("click", () => this.findDays());
+    this.doc.querySelector("#export-ics").addEventListener("click", () => this.downloadCalendar());
+    this.doc.querySelector("#builder-link").href = `${SITES.builder}/`;
+    this.doc.querySelector("#print-day").addEventListener("click", () => window.print());
+    // A printout shows everything: open the folded parts while printing, then put them back.
+    window.addEventListener("beforeprint", () => {
+      this.printOpened = [...this.doc.querySelectorAll("#day details:not([open])")];
+      for (const d of this.printOpened) {
+        d.open = true;
+      }
+    });
+    window.addEventListener("afterprint", () => {
+      for (const d of this.printOpened || []) {
+        d.open = false;
+      }
+    });
     this.doc.querySelector("#find-weekends").addEventListener("change", () => this.renderAll());
     this.doc.querySelector("#find-days-note").textContent = `Reads each site's whole published facts once (${[...VenueDirectory.all().map(v => v.host), streets.host].join(", ")}) and works out the next four weeks here. It sends nothing at all, not even a date.`;
     this.doc.querySelector("#ask-streets-note").textContent = `Contacts ${streets.host} and sends only the date. The route is worked out here.`;
@@ -256,6 +273,7 @@ export class PlannerPage {
           return entry;
         }
         entry.factsFor = stop.facts.dateText;
+        entry.address = stop.facts.venue.address;
         entry.factsFrom = `${venue.host}, ${stop.source}`;
         entry.overall = result.overallText;
         entry.checks = result.checks.map(c => ({label: c.label, verdict: c.verdictText, detail: c.detail}));
@@ -263,7 +281,7 @@ export class PlannerPage {
         entry.notices = result.notices;
         if (stop.facts.sessions.length) {
           entry.sessions = stop.facts.sessions.map(s => ({
-            id: s.id, time: s.time, title: s.title, features: s.featureText,
+            id: s.id, time: s.time, end: s.end, title: s.title, features: s.featureText,
             wheelchairSpacesLeft: s.extra?.wheelchairSpacesLeft ?? null,
           }));
         }
@@ -284,6 +302,28 @@ export class PlannerPage {
         })()
         : "Not worked out yet: the visitor can press Find days that work on this page.",
     };
+  }
+
+  // ----- Take the day away -----
+
+  /**
+   * Download the day as a calendar file, made on this device from the plan state.
+   */
+  downloadCalendar() {
+    const ics = DayExport.ics(this.getState());
+    if (!ics) {
+      this.announce("Check at least one venue first: the calendar holds checked stops.");
+      this.doc.querySelector("#export-note").textContent = "Check at least one venue first.";
+      return;
+    }
+    const link = el("a");
+    link.href = URL.createObjectURL(new Blob([ics], {type: "text/calendar"}));
+    link.download = `access-ahead-${this.plan.date}.ics`;
+    this.doc.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    this.doc.querySelector("#export-note").textContent = `Saved access-ahead-${this.plan.date}.ics: one event per checked stop, with what to ask.`;
   }
 
   // ----- Find days that work -----

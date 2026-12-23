@@ -20,6 +20,7 @@ import os from "node:os";
 import path from "node:path";
 import { ROOT, loadConfig, option } from "../project.mjs";
 import { AccessFacts } from "../../access-kit/access-facts.js";
+import { VenueData as TheatreData } from "../../sites/theatre/js/venue-data.js";
 import { Browser } from "./browser.mjs";
 import { MockRouter } from "./mock-router.mjs";
 
@@ -32,8 +33,11 @@ const env = config.environments.local;
 const out = option("out", path.join(process.cwd(), "screenshots"));
 await mkdir(out, {recursive: true});
 const today = AccessFacts.todayIso();
-const day = new Date(`${today}T00:00:00Z`).getUTCDay();
-const date = AccessFacts.addDays(today, ((6 - day + 7) % 7) || 7);
+// The next Saturday with a performance: a Saturday can be a holiday the theatre is closed.
+let date = AccessFacts.addDays(today, 1);
+while (AccessFacts.dayName(date) !== "Sat" || !AccessFacts.sessionsOn(TheatreData.statement(), date).length) {
+  date = AccessFacts.addDays(date, 1);
+}
 const failures = [];
 const expect = (ok, text) => {
   console.log(`${ok ? "PASS" : "FAIL"} ${text}`);
@@ -50,7 +54,7 @@ await new Promise(resolve => {
   let seen = 0;
   server.stdout.on("data", chunk => {
     seen += (String(chunk).match(/header rules/g) || []).length;
-    if (seen >= 5) {
+    if (seen >= Object.keys(config.sites).length) {
       resolve();
     }
   });

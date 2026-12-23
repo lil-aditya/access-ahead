@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "statement_builder"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

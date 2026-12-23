@@ -290,3 +290,16 @@ test("whole statement: facts for any date match the per-date read, live details 
   assert.equal(facts.entrance.stepFree, null);
   assert.deepEqual(facts.sessions, []);
 });
+
+test("completeness counts the questions a statement answers; false is an answer", () => {
+  const full = AccessFacts.completeness(museum());
+  assert.equal(full.total, 20);
+  assert.ok(full.answered >= 18, JSON.stringify(full.missing));
+  const empty = AccessFacts.completeness({kit: "access-statement/1", venue: {name: "Empty"}});
+  assert.equal(empty.answered, 0);
+  // No lift on any floor: the lift door is not asked about.
+  assert.equal(empty.total, 19);
+  const noLoop = AccessFacts.completeness({hearing: {hearingLoop: false}});
+  assert.ok(!noLoop.missing.some(m => m.path === "hearing.hearingLoop"));
+  assert.equal(AccessFacts.completeness(null).answered, 0);
+});

@@ -1,4 +1,4 @@
-// Deploy all five sites to Cloudflare Pages in one go, each on its own origin.
+// Deploy all six sites to Cloudflare Pages in one go, each on its own origin.
 //
 //   npx --yes wrangler login        (once: opens a browser to sign in to Cloudflare)
 //   node tools/deploy.mjs           (create the projects, build for them, test, deploy, check)
@@ -26,6 +26,7 @@ const PROJECTS = {
   museum: "wrenmouth-sea-museum",
   theatre: "gull-street-playhouse",
   streets: "wrenmouth-streets",
+  builder: "access-statement-builder",
 };
 
 /**

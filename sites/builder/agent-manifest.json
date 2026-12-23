@@ -1,0 +1,81 @@
+{
+  "brand": "Access Statement Builder",
+  "networks": [
+    {
+      "name": "statement_builder",
+      "front_man": "builder_desk",
+      "hocon": "./statement_builder.network.json",
+      "description": "Describe your venue in your own words and get its access statement filled in, with how to measure anything you are not sure of.",
+      "tags": [
+        "agentified-website",
+        "access-statement",
+        "tool"
+      ],
+      "sample_queries": [
+        "We are a café. The side door has no step and is 90 cm wide; the front door has a 5 cm step. We have an accessible toilet but no hearing loop.",
+        "How do I measure the width of a door?",
+        "What should I fill in next?",
+        "Is this statement complete enough? {\"kit\": \"access-statement/1\", \"venue\": {\"name\": \"Test\"}}",
+        "Can you publish the statement on my website for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "statement_builder",
+    "front_man": "builder_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#5b3fa0"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "statement_builder",
+        "front_man": "builder_desk",
+        "aliases": [
+          "statement_builder",
+          "builder_desk"
+        ],
+        "url": "statement_builder"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_draft",
+      "set_facts",
+      "get_measuring_tips",
+      "check_statement"
+    ]
+  }
+}

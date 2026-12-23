@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "statement_builder",
+      "front_man": "builder_desk",
+      "aliases": [
+        "statement_builder",
+        "builder_desk"
+      ],
+      "url": "statement_builder"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
