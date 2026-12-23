@@ -134,6 +134,49 @@
             <button type="button" id="ask-all" class="primary">Ask all four sites</button>
             <p id="ask-all-note" class="ask-note"></p>
           </div>
+          <div class="scheduler" id="scheduler">
+            <h3 id="scheduler-heading">Plan the times for me</h3>
+            <p id="plan-times-note" class="hint"></p>
+            <div class="schedule-options" role="group" aria-labelledby="scheduler-heading">
+              <div class="field">
+                <label for="sched-start">Start after</label>
+                <input id="sched-start" type="time" step="300" value="10:00">
+              </div>
+              <div class="field">
+                <label for="sched-end">Done by</label>
+                <input id="sched-end" type="time" step="300" value="22:00">
+              </div>
+              <div class="field">
+                <label for="sched-rest">Rest between stops</label>
+                <select id="sched-rest">
+                  <option value="0">None</option>
+                  <option value="10">10 minutes</option>
+                  <option value="15" selected>15 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                  <option value="60">An hour</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sched-hours">Out for at most</label>
+                <select id="sched-hours">
+                  <option value="" selected>No limit</option>
+                  <option value="3">3 hours</option>
+                  <option value="4">4 hours</option>
+                  <option value="5">5 hours</option>
+                  <option value="6">6 hours</option>
+                  <option value="8">8 hours</option>
+                  <option value="10">10 hours</option>
+                </select>
+              </div>
+            </div>
+            <div class="finder-row">
+              <button type="button" id="plan-times" class="secondary">Plan the times for me</button>
+              <label class="check"><input type="checkbox" id="sched-keep" checked> Keep the times I set</label>
+            </div>
+            <p id="schedule-status" class="venue-status"></p>
+            <div id="schedule-result" aria-live="polite"></div>
+          </div>
           <div class="finder">
             <h3>Not sure which day?</h3>
             <p id="find-days-note" class="hint"></p>

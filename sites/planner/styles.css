@@ -245,6 +245,24 @@ body > dialog button { margin-right: 8px; }
 .cell-no, .cell-closed { color: var(--no); font-weight: 700; }
 .common-issues { margin: 0; padding: 8px 12px; border-left: 5px solid var(--no); background: #fdf0ef; border-radius: 6px; }
 
+/* Plan the times for me. */
+.scheduler { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.scheduler h3 { margin: 0; font-size: 1.15rem; }
+.schedule-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.schedule-head { margin: 0; font-weight: 700; }
+.timeline { list-style: none; margin: 4px 0 0; padding: 0 0 0 22px; border-left: 4px solid var(--brand); display: grid; gap: 4px; }
+.tl-stop { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.tl-stop::before { content: ""; position: absolute; left: -33px; top: 14px; width: 18px; height: 18px; border-radius: 50%; background: var(--brand); border: 3px solid var(--surface); }
+.tl-time { margin: 0; font-weight: 700; color: var(--brand-dark); }
+.tl-name { margin: 0; font-weight: 700; }
+.tl-why { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.92rem; }
+.tl-leg { margin: 0; padding: 2px 0; font-size: 0.92rem; color: var(--muted); }
+.tl-leg.v-no { color: var(--no); font-weight: 700; }
+.tl-leg.v-partial { color: var(--partial); font-weight: 700; }
+.tl-left { margin: 0; padding: 8px 12px 8px 30px; border-left: 5px solid var(--no); background: #fdf0ef; border-radius: 6px; }
+.tl-notes { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.92rem; }
+.schedule-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
 /* Take the day away. */
 .export-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
 .share-url { font-weight: 700; overflow-wrap: anywhere; user-select: all; }
@@ -252,7 +270,7 @@ body > dialog button { margin-right: 8px; }
 /* Print my day: the plan only, as a sheet to carry. */
 @media print {
   body { background: #fff; font-size: 12pt; }
-  .site-header, .hero, .needs-panel, .finder, .ask-all-row, .export-row, .venue-ask, .date-row,
+  .site-header, .hero, .needs-panel, .finder, .scheduler, .ask-all-row, .export-row, .venue-ask, .date-row,
   #assistant, #how, #venues, .site-footer, .guide-link, .copy-button, .skip-link, #plan-live { display: none !important; }
   .planner-grid { display: block; padding: 0; }
   .panel, .venue-card, .route-panel { break-inside: avoid; border-color: #999; box-shadow: none; }
