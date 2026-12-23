@@ -99,7 +99,7 @@ bridge directly, sending only the date.
 | [`sites/streets/`](sites/streets/) | **Wrenmouth Streets**, the town's step-free streets service (network `wrenmouth_streets`): map, dated works, a route checker and the measured street network. |
 | [`sites/builder/`](sites/builder/) | **The Access Statement Builder** (network `statement_builder`), for venue owners: measuring tips, a completeness score against the questions visitors ask most, a live preview, import and download; its assistant fills the form from the owner's own words. Shares `check_statement` and `get_measuring_tips` with every site. |
 | [`access-kit/`](access-kit/) | **The Access Statement kit**: schema, facts engine, matching engine, street routing engine, SVG map, actions, access guide. Reusable by any venue, town or planner. |
-| [`tools/`](tools/) | Sync, origin switching, build, a local server that applies `_headers` like a static host, and the headless-Chrome checks. |
+| [`tools/`](tools/) | Sync, origin switching, build, a local server that applies `_headers` like a static host, the headless-Chrome checks, and a runner for the challenge's own conformance check. |
 | [`tests/`](tests/) | Node tests for the planner's day logic and the theatre's booking rules. |
 | [`vendor/agentify-website/`](vendor/agentify-website/) | The agentify-website skill from cognizant-ai-labs/agentic-web (Apache-2.0), unmodified: browser runtime and build scripts. |
 | [`docs/`](docs/) | Submission text, video script, hosting guide, screenshots. |
@@ -117,14 +117,28 @@ Each of the six sites is a complete open agentic website:
 | Interface for users and agents | Each site's chat section; venue networks are called by the planner; every site has an action bridge other sites load. |
 | Interface to configure LLM and keys (BYOK) | ⚙ AI model settings on every site: Otari, OpenRouter, any OpenAI-compatible provider. The key stays in the visitor's browser and goes only to their router. |
 | The network interacts with the website | `website_*` tools from each site's `site-actions.js`: the planner's needs form and day plan, the theatre's access-request form, every venue's facts, the streets service's network and route check. |
-| Calls, and is called by, other agentic websites | The planner calls four networks on four other origins, after a consent card each. Each venue's and the streets service's bridge shares reads with every site; the theatre shares a write with the planner. The planner shares `list_access_venues`. |
+| Calls, and is called by, other agentic websites | The planner's internal scout agent calls four networks on four other origins, after a consent card each. Each venue's and the streets service's bridge shares reads with every site; the theatre shares a write with the planner. The planner shares `list_access_venues`. |
 
 The [spec's MVP interoperability checks (§6)](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md#6-mvp-interoperability-checks)
-that `tools/e2e/agent-check.mjs` demonstrates in a real browser: a network calling a
-grounded local site action; after approval, an exact named network loaded from a second
+that `tools/e2e/agent-check.mjs` demonstrates in a real browser: a two-agent network whose
+front agent calls an internal agent and grounded local site actions; after approval, an exact named network loaded from a second
 origin and run in the caller's browser; the user's key never reaching the second site;
 and the second site never seeing anything about the visitor. Privacy here goes beyond
 `sly_data` filtering: the needs never enter any message to a venue at all.
+
+The planner's network has two agents. `access_ahead_planner` talks to the visitor, records
+the needs, sets the day and reads the page's verdicts. `access_ahead_scout`, an internal
+agent, is the only one that may contact other sites: it gets only the date from the front
+agent, never the chat or the needs, and cannot change the plan.
+
+All six sites pass the challenge's own conformance check (Stage 1), which opens each page
+in headless Chrome and drives it with a scripted model:
+
+```shell
+git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web ../agentic-web
+node tools/serve.mjs &
+node tools/conformance.mjs --checker ../agentic-web            # or --env production once hosted
+```
 
 ## Run it locally
 
@@ -134,7 +148,7 @@ Needs Node.js 22 or newer. No packages to install.
 node tools/origins.mjs --env local   # point every site at its local origin
 node tools/sync.mjs                  # copy runtime/ and kit/ into every site
 node tools/build-all.mjs             # build every network with the skill's build script
-node tools/serve.mjs                 # serve all four sites with their hosted headers
+node tools/serve.mjs                 # serve all six sites with their hosted headers
 ```
 
 Then open:
@@ -169,13 +183,14 @@ node tools/e2e/manual-check.mjs   # no-key path: bridge reads, verdicts, routes,
 node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, refusals, rows, export and import, its bridge (8 checks)
 node tools/e2e/mobile.mjs         # every site at a phone's width, with nothing wider than the screen
 # stop the server, then:
-node tools/e2e/agent-check.mjs    # agent path with a scripted model router (26 checks)
+node tools/e2e/agent-check.mjs    # agent path with a scripted model router (29 checks)
 ```
 
 `agent-check.mjs` drives the real runtime with a scripted, OpenAI-compatible router, so it
 needs no key and calls no model. It checks that:
 
 - every site gets a consent card naming it, its host and the exact request before any contact;
+- only the internal scout agent can contact other sites, and it sees only the date;
 - each partner network runs in the planner's browser on the visitor's router and key;
 - the venues' facts and the street network reach the plan from their own code, and the
   routes between the stops are worked out on the page;

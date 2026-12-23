@@ -90,7 +90,9 @@ reference runtime from the agentify-website skill, copied unchanged:
 - site actions exposed as `website_*` tools;
 - an action bridge that other sites load.
 
-The planner's front agent lists the three venues and the streets service by network URL. Each venue network runs in
+The planner's network has two agents. The front agent talks to the visitor, records the needs and sets the day; it
+hands only the date to an internal scout agent, the one agent that lists the three venues and the streets service by
+network URL. Each venue network runs in
 the visitor's browser on the visitor's own model and key, and calls its venue's shared
 `get_access_facts` read in a frame on the venue's origin. The planner's page watches the
 runtime's action receipts, takes the venue's facts as the venue's code returned them, keeps
