@@ -5,3 +5,4 @@ screenshots/
 .wrangler/
 .netlify/
 conformance-reports/
+.cache/
