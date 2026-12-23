@@ -247,6 +247,7 @@ body > dialog button { margin-right: 8px; }
 
 /* Take the day away. */
 .export-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.share-url { font-weight: 700; overflow-wrap: anywhere; user-select: all; }
 
 /* Print my day: the plan only, as a sheet to carry. */
 @media print {

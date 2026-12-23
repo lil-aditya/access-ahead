@@ -14,6 +14,7 @@ import { DayPlan } from "./day-plan.js";
 import { BridgeCheck } from "./bridge-check.js";
 import { DayFinder } from "./day-finder.js";
 import { DayExport } from "./day-export.js";
+import { DayLink } from "./day-link.js";
 import { SITES } from "../config.js";
 
 export class App {
@@ -109,6 +110,8 @@ export class PlannerPage {
     this.doc.querySelector("#export-ics").addEventListener("click", () => this.downloadCalendar());
     this.doc.querySelector("#builder-link").href = `${SITES.builder}/`;
     this.doc.querySelector("#print-day").addEventListener("click", () => window.print());
+    this.doc.querySelector("#share-day").addEventListener("click", () => this.shareDay());
+    window.addEventListener("hashchange", () => this.openSharedDay(window.location.hash));
     // A printout shows everything: open the folded parts while printing, then put them back.
     window.addEventListener("beforeprint", () => {
       this.printOpened = [...this.doc.querySelectorAll("#day details:not([open])")];
@@ -126,6 +129,7 @@ export class PlannerPage {
     this.doc.querySelector("#ask-streets-note").textContent = `Contacts ${streets.host} and sends only the date. The route is worked out here.`;
     this.buildCards();
     this.renderAll();
+    this.openSharedDay(window.location.hash);
   }
 
   // ----- Needs -----
@@ -324,6 +328,54 @@ export class PlannerPage {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     this.doc.querySelector("#export-note").textContent = `Saved access-ahead-${this.plan.date}.ics: one event per checked stop, with what to ask.`;
+  }
+
+  /**
+   * Put a link to this day in the address bar and on the clipboard: the date and the
+   * stops' times only, never the needs (DayLink).
+   */
+  async shareDay() {
+    const times = Object.fromEntries([...this.plan.stops].map(([id, stop]) => [id, stop.time]));
+    const hash = DayLink.encode(this.plan.date, times);
+    const url = `${window.location.origin}${window.location.pathname}${hash}`;
+    window.history.replaceState(null, "", hash);
+    const note = this.doc.querySelector("#export-note");
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch {
+      // No clipboard here, such as on a page that is not focused: show the link instead.
+    }
+    note.replaceChildren(
+      copied ? "Link copied: " : "Copy this link: ",
+      el("span", url, "share-url"),
+      ". It holds the date and the times only, never your needs: whoever opens it adds their own.",
+    );
+    this.announce(copied ? "Link to this day copied. It holds the date and the times only." : "The link to this day is shown under the buttons.");
+  }
+
+  /**
+   * Open a day from a link: set its date and times, as the set_day action does. The needs
+   * on this device are kept, and nothing is asked until the visitor asks.
+   *
+   * :param hash: The address's fragment.
+   */
+  openSharedDay(hash) {
+    const day = DayLink.decode(hash);
+    if (!day) {
+      return;
+    }
+    const note = this.doc.querySelector("#export-note");
+    const result = this.setDay({date: day.date, stops: day.stops});
+    if (result.ok === false) {
+      note.textContent = `This link's day can't be planned: ${result.reason}`;
+      this.announce(note.textContent);
+      return;
+    }
+    const times = day.stops.filter(s => s.time).map(s => `${VenueDirectory.byId(s.venue).name} at ${s.time}`);
+    note.textContent = `Opened a shared day: ${AccessFacts.dateText(day.date)}${times.length ? `, ${times.join(", ")}` : ""}. The link holds no needs: add yours, then ask the sites.`;
+    this.announce(note.textContent);
   }
 
   // ----- Find days that work -----
