@@ -61,7 +61,8 @@ npx wrangler pages deploy sites/builder --project-name access-statement-builder
 ```
 
 Or let `node tools/deploy.mjs` do all of it: create the projects, rebuild for their real
-addresses, test, upload and check.
+addresses, test, upload and check. Add `--checker <agentic-web checkout>` to finish with
+the challenge's own conformance check on the hosted sites (step 4).
 
 **Netlify** works the same way, with `npx netlify deploy --dir sites/cafe --prod` per site
 (rename each site in the Netlify dashboard first, so its `*.netlify.app` origin matches
@@ -78,6 +79,15 @@ node vendor/agentify-website/scripts/check_partner.mjs https://gull-street-playh
 node vendor/agentify-website/scripts/check_partner.mjs https://wrenmouth-streets.pages.dev/wrenmouth_streets --origin https://access-ahead.pages.dev
 node vendor/agentify-website/scripts/check_partner.mjs https://access-statement-builder.pages.dev/statement_builder
 node vendor/agentify-website/scripts/check_partner.mjs https://access-ahead.pages.dev/access_ahead
+```
+
+Then run the challenge's own conformance check on the hosted sites, as judges will. It
+opens each page in headless Chrome and needs no key; with `CONFORMANCE_OTARI_API_KEY` set
+(a key with a low spending limit) it also makes one real model request per site:
+
+```shell
+git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web ../agentic-web
+node tools/conformance.mjs --checker ../agentic-web --env production
 ```
 
 Then open the planner, press **Ask all four sites** (no key needed), and try the

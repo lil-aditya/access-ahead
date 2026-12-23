@@ -8,6 +8,10 @@
 //   --prefix <text>      Put text before every project name, such as your name, if the
 //                        default names are taken: --prefix ada gives ada-access-ahead, ...
 //   --keep-production    Leave the working copy pointing at the hosted origins afterwards.
+//   --checker <folder>   A checkout of cognizant-ai-labs/agentic-web: after the upload, run
+//                        the challenge's conformance check on every hosted site, as judges
+//                        will (tools/conformance.mjs --env production). AGENTIC_WEB_CHECKOUT
+//                        works too.
 //
 // Each project's address is https://<project>.pages.dev, unless Cloudflare gives another,
 // which the script reads back and uses. The sites' networks, manifests and security headers
@@ -20,6 +24,7 @@ import { ROOT, SKILL, loadConfig, existingSites, option } from "./project.mjs";
 const dryRun = process.argv.includes("--dry-run");
 const keepProduction = process.argv.includes("--keep-production");
 const prefix = option("prefix", "");
+const checker = option("checker", process.env.AGENTIC_WEB_CHECKOUT || null);
 const PROJECTS = {
   planner: "access-ahead",
   cafe: "saltgrass-cafe",
@@ -151,6 +156,13 @@ if (!dryRun) {
     failed ||= !ok;
     console.log(`  ${ok ? "OK  " : "FAIL"} ${url}${ok ? "" : `\n${checked.out.split("\n").filter(l => /ERROR|WARNING/.test(l)).join("\n")}`}`);
   }
+}
+// 6. Optionally, the challenge's own conformance check on the hosted sites.
+if (!dryRun && checker && !failed) {
+  const conformance = run(node, ["tools/conformance.mjs", "--env", "production", "--checker", checker, "--out", path.join(ROOT, "conformance-reports")], {allowFail: true});
+  failed ||= conformance.status !== 0;
+} else if (!checker) {
+  console.log("\nTip: give --checker <agentic-web checkout> to run the challenge's conformance check on the hosted sites.");
 }
 restoreLocal();
 console.log(failed
