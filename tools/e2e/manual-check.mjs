@@ -137,6 +137,44 @@ Find days: ${days.tally}
   })`));
   expect(openedDay.date === shared.date && openedDay.times === ",14:00,19:30" && !openedDay.asked && openedDay.needs === "powered_wheelchair/68", `opening a link sets its date and times, keeps this device's needs, ignores needs put in the link, and asks no site (${JSON.stringify(openedDay)})`);
 
+  // Plan the times for me: worked out on the page from the facts and streets already in.
+  await browser.evaluate(page, `document.querySelector("#plan-times").click(), true`);
+  await browser.until(page, `document.querySelectorAll("#schedule-result .tl-stop").length > 0 || document.querySelector("#schedule-status").textContent !== "" && !document.querySelector("#plan-times").disabled`, 15000, "a worked-out day");
+  const sched = JSON.parse(await browser.evaluate(page, `JSON.stringify({
+    head: document.querySelector("#schedule-result .schedule-head")?.textContent || "",
+    stops: [...document.querySelectorAll("#schedule-result .tl-stop")].map(li => ({time: li.querySelector(".tl-time").textContent, name: li.querySelector(".tl-name").textContent, why: [...li.querySelectorAll(".tl-why li")].map(x => x.textContent)})),
+    legs: [...document.querySelectorAll("#schedule-result .tl-leg")].map(li => li.textContent),
+    status: document.querySelector("#schedule-status").textContent,
+    sources: [...document.querySelectorAll(".venue-card .facts-meta")].map(m => m.textContent.includes("published statement")),
+    sessions: (await import("./js/planner-page.js")).App.page.getState().venues.find(v => v.id === "theatre").sessions?.map(x => x.time) || [],
+  })`));
+  console.log(`\nPlan the times: ${sched.head} ${sched.status}`);
+  for (const stop of sched.stops) {
+    console.log(`  ${stop.time} ${stop.name}: ${stop.why.join(" ")}`);
+  }
+  for (const leg of sched.legs) {
+    console.log(`  - ${leg}`);
+  }
+  const cafeStop = sched.stops.find(x => x.name === "Saltgrass Café");
+  const theatreStop = sched.stops.find(x => x.name === "Gull Street Playhouse");
+  expect(sched.stops.length === 3 && cafeStop?.time.startsWith("12:30") && cafeStop.why.includes("The time you set."), "the scheduler plans all three stops and keeps the time the visitor set");
+  expect(!theatreStop || sched.sessions.some(t => theatreStop.time.includes(`· ${t}`)), `the theatre's time is one of its performances (${theatreStop?.time} of ${sched.sessions.join(", ")})`);
+  expect(sched.legs.length === sched.stops.length - 1 && sched.legs.every(l => / min /.test(l) && !l.includes("not checked yet")), "each journey in the plan has its minutes from the street network");
+  expect(sched.sources.every(Boolean), "the scheduler used the facts already on the page and asked no site");
+  await browser.evaluate(page, `document.querySelector("#use-times").click(), true`);
+  const used = JSON.parse(await browser.evaluate(page, `JSON.stringify({
+    badges: Object.fromEntries(["cafe", "museum", "theatre"].map(id => [id, document.querySelector("#venue-" + id + " .time-badge").textContent])),
+    timeChecks: [...document.querySelectorAll(".venue-card .verdict-item")].filter(li => li.querySelector(".check-label").textContent.startsWith("At ")).map(li => li.className),
+    note: document.querySelector("#schedule-result .schedule-actions")?.textContent || "",
+    state: (await import("./js/planner-page.js")).App.page.getState().plannedTimes,
+  })`));
+  expect(used.timeChecks.length === 3 && used.timeChecks.every(c => !c.includes("v-no")) && used.state.timesOnCards === true && used.note.includes("on your cards"),
+    `using the times puts them on the cards, and no card's time check fails (${JSON.stringify(used.badges)})`);
+  // The assistant's action: every time planned afresh, from an earlier start.
+  const fresh = JSON.parse(await browser.evaluate(page, `JSON.stringify((await import("./js/planner-page.js")).App.page.planTimes({keepTimes: false, startAfter: "09:00", restMinutes: 30}))`));
+  expect(fresh.ok === true && fresh.stops.length === 3 && fresh.stops.every(x => x.why.length) && fresh.timesOnCards === true, `plan_times sets the times and gives a reason for each (${fresh.outFor})`);
+  await browser.screenshot(page, path.join(out, "planner-schedule.png"));
+
   // The streets service's own route checker, on a date in the resurfacing works.
   const streetsPage = await browser.open(`${config.environments.local.streets}/`);
   await browser.until(streetsPage, `!!document.querySelector("#streets-map svg.access-map")`, 15000, "streets map");

@@ -163,6 +163,10 @@ try {
       })()`);
       await browser.until(page, `[...document.querySelectorAll(".venue-card")].every(c => c.dataset.overall && c.dataset.overall !== "none") && document.querySelectorAll("#route-legs li.leg").length === 2`, 40000, "planner: every site answered");
       await audit(page, "planner: verdicts, route map and legs");
+      await browser.evaluate(page, `document.querySelector("#plan-times").click(), true`);
+      // On a day every venue is closed, such as Boxing Day, the result is the list of stops left out.
+      await browser.until(page, `document.querySelectorAll("#schedule-result .tl-stop, #schedule-result .tl-left li").length > 0`, 15000, "planner: times worked out");
+      await audit(page, "planner: the times worked out");
       await browser.evaluate(page, `document.querySelector("#find-days").click(), true`);
       await browser.until(page, `document.querySelectorAll("#days-result tbody tr").length > 0`, 30000, "planner: days worked out");
       await audit(page, "planner: days that work");
