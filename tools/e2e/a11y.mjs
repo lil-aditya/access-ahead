@@ -1,6 +1,6 @@
-// Audit every site with axe-core in headless Chrome: each page as it loads, and the busier
-// states a visitor reaches (the planner with every site's answer, the route map and the
-// days that work; the streets page's route check; the Builder with its example).
+// Audit every site with axe-core in headless Chrome: each page as it loads, its 404 page,
+// and the busier states a visitor reaches (the planner with every site's answer, the route
+// map and the days that work; the streets page's route check; the Builder with its example).
 //
 // Rules: WCAG 2.0, 2.1 and 2.2 at levels A and AA, plus axe's best practices. A WCAG
 // failure in this project's own markup fails the audit. A best-practice finding is a
@@ -142,6 +142,8 @@ try {
     const page = await open(`${env[name]}/`);
     await browser.until(page, `(() => { const s = document.querySelector("#assistant-status")?.textContent || ""; return s && !s.startsWith("Connecting"); })()`, 20000, `${name}: assistant status`);
     await audit(page, `${name}: the page as it loads`);
+    const missing = await open(`${env[name]}/no/such/page`);
+    await audit(missing, `${name}: the 404 page`);
 
     if (name === "planner") {
       await browser.evaluate(page, `(() => {
