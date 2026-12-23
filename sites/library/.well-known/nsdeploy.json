@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wrenmouth_library",
+      "front_man": "wrenmouth_library_desk",
+      "aliases": [
+        "wrenmouth_library",
+        "wrenmouth_library_desk"
+      ],
+      "url": "wrenmouth_library"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

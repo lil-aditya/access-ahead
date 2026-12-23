@@ -19,6 +19,7 @@ export const PAGES_PROJECTS = {
   theatre: "gull-street-playhouse",
   streets: "wrenmouth-streets",
   builder: "access-statement-builder",
+  library: "wrenmouth-library",
 };
 
 /**

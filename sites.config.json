@@ -29,6 +29,11 @@
       "folder": "sites/builder",
       "network": "statement_builder",
       "port": 8095
+    },
+    "library": {
+      "folder": "sites/library",
+      "network": "wrenmouth_library",
+      "port": 8096
     }
   },
   "environments": {
@@ -38,7 +43,8 @@
       "museum": "http://localhost:8092",
       "theatre": "http://localhost:8093",
       "streets": "http://localhost:8094",
-      "builder": "http://localhost:8095"
+      "builder": "http://localhost:8095",
+      "library": "http://localhost:8096"
     },
     "production": {
       "planner": "",
@@ -46,7 +52,8 @@
       "museum": "",
       "theatre": "",
       "streets": "",
-      "builder": ""
+      "builder": "",
+      "library": ""
     }
   }
 }

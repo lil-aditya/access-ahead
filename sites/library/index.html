@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrenmouth Library · Library Walk</title>
+  <meta name="description" content="Books, computers with screen readers, a quiet study room and a Changing Places toilet in Wrenmouth, with measured access facts that people and AI agents can read.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="kit/access-guide.css">
+  <script type="module" src="js/library-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside class="demo-banner" aria-label="About this site">A made-up library in a made-up town, built to demonstrate the open agentic web. Nothing here can be borrowed.</aside>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./"><img class="brand-mark" src="favicon.svg" alt="" width="36" height="36"> Wrenmouth Library</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#access">Access</a></li>
+          <li><a href="#visit">Visit</a></li>
+          <li><a href="#assistant">Ask us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Free · Monday to Saturday, 09:30–17:00, Thursday until 19:00</p>
+          <h1>Wrenmouth Library</h1>
+          <p class="lead">Books, computers with screen readers, a quiet study room and a Changing Places toilet that anyone may use, up the hill from the market.</p>
+          <p><a class="button" href="#access">Plan your visit: access facts</a></p>
+        </div>
+        <ul class="hero-stats" aria-label="Access at a glance">
+          <li><span class="stat">120 cm</span> automatic doors, level with the pavement</li>
+          <li><span class="stat">Changing Places</span> toilet, open to everyone</li>
+          <li><span class="stat">09:30</span> quiet hour, Monday, Wednesday and Friday</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="services" class="band">
+      <div class="wrap">
+        <h2>What's here</h2>
+        <ul id="service-list" class="service-grid"></ul>
+      </div>
+    </section>
+
+    <section id="access" class="band band-alt">
+      <div class="wrap">
+        <h2>Access</h2>
+        <p>Pick the day of your visit: storytime, talks, quiet hours and closures change with the day.</p>
+        <div id="access-guide"></div>
+        <aside class="join-card" aria-labelledby="join-heading">
+          <h3 id="join-heading">Planning a day out? Add us to Access Ahead</h3>
+          <p>Access Ahead checks a whole day against your needs on your own device, but it does not list us. It does not need to: we publish our facts with the open Access Statement kit, so you can add us by our address.</p>
+          <ol>
+            <li>Open Access Ahead and find <strong>Add a venue by its address</strong>.</li>
+            <li>Type <code class="site-address"></code> and press <strong>Add</strong>.</li>
+          </ol>
+          <p><a id="planner-add-link" class="button" href="#">Open Access Ahead with our address filled in</a></p>
+          <p>The link only fills in the box: Access Ahead contacts us when you press Add, and then sends only the date.</p>
+        </aside>
+        <aside class="agent-note" aria-label="For AI agents">
+          <p><strong>For AI agents:</strong> these same facts are published with the open Access Statement kit. Any agentic website can ask our agent network at <code id="agent-url"></code>, or call <code>get_access_facts</code> in our action bridge with only a date.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="visit" class="band">
+      <div class="wrap visit-grid">
+        <div>
+          <h2>Visit</h2>
+          <p class="address">2 Library Walk, Wrenmouth</p>
+          <p>Phone <a href="tel:+441632960655">01632 960655</a></p>
+          <p>Open Monday to Saturday, 09:30–17:00, and Thursday until 19:00. Closed on Sundays, 24 to 26 December and 1 January.</p>
+        </div>
+        <div>
+          <h3>Getting here</h3>
+          <ul>
+            <li>Library Walk runs up from Market Square: 170 m, smooth and gently sloping, with benches.</li>
+            <li>Two Blue Badge bays on Library Walk, 30 m from the doors.</li>
+            <li>We cannot reserve or renew books online, book computers or hire out rooms.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="assistant" class="band band-alt assistant" aria-labelledby="assistant-heading">
+      <div class="wrap">
+        <h2 id="assistant-heading">Ask Wrenmouth Library</h2>
+        <p>Ask about our services, computers, storytime and talks, opening hours or our access facts for the day you plan to come.</p>
+        <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below. Nothing is borrowed or booked here.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Wrenmouth Library is fictional. Built for the Open Agentic Web Challenge with the open Access Statement kit, which is all it took to join Access Ahead.</p>
+    </div>
+  </footer>
+</body>
+</html>

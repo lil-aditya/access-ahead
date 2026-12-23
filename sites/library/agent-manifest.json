@@ -1,0 +1,78 @@
+{
+  "brand": "Wrenmouth Library Assistant",
+  "networks": [
+    {
+      "name": "wrenmouth_library",
+      "front_man": "wrenmouth_library_desk",
+      "hocon": "./wrenmouth_library.network.json",
+      "description": "Ask Wrenmouth Library about its services, computers, storytime and talks, its opening hours and its measured access facts for any day.",
+      "tags": [
+        "agentified-website",
+        "access-statement"
+      ],
+      "sample_queries": [
+        "Do your computers have a screen reader?",
+        "Can I get to the local history room in a wheelchair on Thursday?",
+        "Is the Changing Places toilet open to people who are not using the library?",
+        "When is it quiet? I find noise hard.",
+        "Can I renew my books with you here?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wrenmouth_library",
+    "front_man": "wrenmouth_library_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f5c47"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wrenmouth_library",
+        "front_man": "wrenmouth_library_desk",
+        "aliases": [
+          "wrenmouth_library",
+          "wrenmouth_library_desk"
+        ],
+        "url": "wrenmouth_library"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_venue_state",
+      "get_access_facts"
+    ]
+  }
+}

@@ -10,13 +10,14 @@ import { VenueDirectory } from "../sites/planner/js/venue-directory.js";
 import { VenueData as CafeData } from "../sites/cafe/js/venue-data.js";
 import { VenueData as MuseumData } from "../sites/museum/js/venue-data.js";
 import { VenueData as TheatreData } from "../sites/theatre/js/venue-data.js";
+import { VenueData as LibraryData } from "../sites/library/js/venue-data.js";
 import { PlayhouseStore } from "../sites/theatre/js/playhouse-store.js";
 
 // 2026-12-14 is a Monday; the 15th a Tuesday, the 19th a Saturday.
 const TODAY = "2026-12-14";
 
 test("venue statements have no problems the kit can find", () => {
-  for (const data of [CafeData, MuseumData, TheatreData]) {
+  for (const data of [CafeData, MuseumData, TheatreData, LibraryData]) {
     assert.deepEqual(AccessFacts.problems(data.statement()), [], data.VENUE.name);
   }
 });
@@ -351,7 +352,7 @@ test("builder: the example survives export and import unchanged, and checks clea
 });
 
 test("builder: the demo venues' statements keep every answered question through the builder", () => {
-  for (const data of [CafeData, MuseumData, TheatreData]) {
+  for (const data of [CafeData, MuseumData, TheatreData, LibraryData]) {
     const original = data.statement(TODAY);
     const through = BuilderModel.toStatement(BuilderModel.fromStatement(original));
     assert.equal(AccessFacts.completeness(through).answered, AccessFacts.completeness(original).answered, data.VENUE.name);
