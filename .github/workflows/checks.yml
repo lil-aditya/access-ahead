@@ -1,0 +1,85 @@
+# Every check this project has, on every push and pull request: the unit tests and the
+# skill's build checks, then all six sites served with their hosted headers and driven in
+# headless Chrome, including the challenge's own conformance check and an axe-core audit.
+# No secrets are used: the agent check plays the model with a scripted router, and the
+# conformance check skips its one real model request when no key is set.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests and build checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests (the kit, the day logic, copies of the runtime and kit)
+        run: npm test
+      - name: The skill's build checks, all six networks
+        run: node tools/build-all.mjs --check
+
+  browser:
+    name: Sites in headless Chrome
+    runs-on: ubuntu-latest
+    needs: unit
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Let Chrome start its sandbox (Ubuntu 24.04 restricts user namespaces)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Serve the six sites with their hosted headers
+        run: |
+          node tools/serve.mjs > "$RUNNER_TEMP/serve.txt" 2>&1 &
+          echo $! > "$RUNNER_TEMP/serve.pid"
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8090/agent-manifest.json > /dev/null && curl -sf http://localhost:8095/agent-manifest.json > /dev/null && break
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/serve.txt"
+      - name: Every page loads under its CSP with no console errors
+        run: node tools/e2e/smoke.mjs --out "$RUNNER_TEMP/shots"
+      - name: The no-key path (bridge reads, verdicts, routes, days, exports, links)
+        run: node tools/e2e/manual-check.mjs --out "$RUNNER_TEMP/shots"
+      - name: The Access Statement Builder
+        run: node tools/e2e/builder-check.mjs --out "$RUNNER_TEMP/shots"
+      - name: Every site at a phone's width
+        run: node tools/e2e/mobile.mjs --out "$RUNNER_TEMP/shots"
+      - name: Accessibility audit (axe-core, WCAG 2.2 A and AA)
+        run: node tools/e2e/a11y.mjs
+      - name: The challenge's conformance check (Stage 1), from agentic-web's main branch
+        run: |
+          git clone --quiet --depth 1 https://github.com/cognizant-ai-labs/agentic-web "$RUNNER_TEMP/agentic-web"
+          git -C "$RUNNER_TEMP/agentic-web" log --oneline -1
+          node tools/conformance.mjs --checker "$RUNNER_TEMP/agentic-web" --out "$RUNNER_TEMP/conformance"
+      - name: Stop the sites
+        if: always()
+        run: kill "$(cat "$RUNNER_TEMP/serve.pid")" || true
+      - name: The agent path, with a scripted model router
+        run: node tools/e2e/agent-check.mjs --out "$RUNNER_TEMP/shots"
+      - name: Keep the screenshots and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-and-reports
+          path: |
+            ${{ runner.temp }}/shots
+            ${{ runner.temp }}/conformance
+          if-no-files-found: ignore
