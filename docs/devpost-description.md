@@ -66,10 +66,13 @@ agentic websites in the made-up town of Wrenmouth:
 - **Take it with you.** "Add to calendar" saves the day as an `.ics` file, one event per
   stop with its verdict, the questions to ask and the route in. "Print my day" gives a
   sheet to carry.
+- **Plan it together.** "Copy a link to this day" shares the date and the times, and never
+  the needs. A companion or carer who opens it adds their own needs and checks the same
+  day for themselves.
 - **Booking stays in your hands.** Ask for a wheelchair space and the theatre's own window
   opens. You type your name and email there; the planner only gets the reference back.
-- **Works without an AI key.** Press "Ask all four sites" and the page calls each site's
-  bridge directly, still sending only the date.
+- **Works without an AI key.** Set a time on each venue, press "Ask all four sites", and
+  the page calls each site's bridge directly, still sending only the date.
 
 **For venue owners: the Access Statement Builder.** Agents can only check what venues
 publish, so we built the supply side too. The Builder is an agentic website where an owner
@@ -134,9 +137,12 @@ sites, including the planner with every answer, map and day filled in.
   needs as input. Instead the town publishes its network and the planner routes on your
   device; the town's page-only route check is deliberately not shared with other sites.
 - **Testing without spending tokens.** We wrote a scripted, OpenAI-compatible router and a
-  headless-Chrome check that drives the real runtime through two turns. It runs 26 checks:
-  consent before any contact, what each model saw, that the key reached only the router,
-  that venues saw no needs, and that details typed in the theatre's window reached no model.
+  headless-Chrome check that drives the real runtime through two turns. It runs 29 checks:
+  consent before any contact, what each model saw, that only the internal scout agent can
+  reach other sites and it saw only the date, that the key reached only the router, that
+  venues saw no needs, and that details typed in the theatre's window reached no model.
+  Every push runs it on GitHub Actions, with the challenge's own conformance check, which
+  all six sites pass.
 
 ## Accomplishments that we're proud of
 
@@ -155,8 +161,7 @@ fits this problem well.
 
 ## What's next
 
-- Venue owners publish real statements, starting with a measuring guide and a statement
-  editor.
+- Venue owners publish real statements with the Builder, starting with one town.
 - More functional needs and fact types, such as ramp gradients, bed heights for hotels,
   and allergen-free kitchens.
 - Live notices fed from a venue's own systems.
@@ -166,7 +171,7 @@ fits this problem well.
 
 `javascript` · `html` · `css` · `json-schema` · `neuro-san-hocon` · `open-agentic-web` ·
 `agentify-website-runtime` · `byok` · `otari` · `openrouter` · `chrome-devtools-protocol` ·
-`cloudflare-pages`
+`axe-core` · `github-actions` · `cloudflare-pages`
 
 ## Try it
 

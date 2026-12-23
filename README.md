@@ -21,6 +21,19 @@ Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.
 [open agentic web specification](https://github.com/cognizant-ai-labs/agentic-web)
 (MVP Profile 0.3).
 
+[![Checks](https://github.com/lil-aditya/access-ahead/actions/workflows/checks.yml/badge.svg)](https://github.com/lil-aditya/access-ahead/actions/workflows/checks.yml)
+
+## What it looks like
+
+| | |
+| --- | --- |
+| ![The planner's opening: needs stay on your device, venues and streets publish facts, code checks the match](docs/screenshots/gallery-hero.png) | ![Saltgrass Café's card for a 68 cm powered wheelchair user: no Changing Places toilet, with the nearest one named, and the questions to ask](docs/screenshots/gallery-cafe-verdict.png) |
+| **Access Ahead**, the planner. Your needs never leave the page. | Each venue's own facts, checked against your needs, with the reason for every verdict. |
+| ![The route panel: a map of Wrenmouth with the day's route, a street closed for resurfacing, and the suggestion to take the bus](docs/screenshots/gallery-route.png) | ![Find days that work: the next four weeks worked out on the device, with the best days first](docs/screenshots/gallery-days.png) |
+| The journeys between stops, from the town's measured streets and that day's works. | **Find days that work**: four weeks worked out on your device, sending nothing. |
+| ![Wrenmouth Streets' map of measured streets, steps and bus stops](docs/screenshots/gallery-streets.png) | ![The Access Statement Builder with its example venue and completeness score](docs/screenshots/gallery-builder.png) |
+| **Wrenmouth Streets**, the town's streets service. | **The Access Statement Builder**, for venue owners. |
+
 ## The problem
 
 "Wheelchair accessible: yes" tells a wheelchair user almost nothing. What they need is the
