@@ -37,6 +37,7 @@
         "address": { "type": "string" },
         "page": { "type": "string", "description": "The venue's public page." },
         "phone": { "type": "string" },
+        "visitMinutes": { "type": "integer", "minimum": 5, "maximum": 600, "description": "How long a visit usually takes, in minutes, such as 60 for a café. Planners use it to work out a day's times. A session's own start and end come first." },
         "fictional": { "type": "boolean" }
       }
     },

@@ -50,6 +50,7 @@ export class VenueData {
         address: VenueData.VENUE.address,
         page: new URL("../", import.meta.url).href,
         phone: VenueData.VENUE.phone,
+        visitMinutes: 90,
         fictional: true,
       },
       verified: {date: "2026-12-01", by: "Measured by the visitor hosts team and checked by Wrenmouth Access Group"},

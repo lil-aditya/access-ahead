@@ -55,6 +55,7 @@ export class VenueData {
         address: VenueData.VENUE.address,
         page: new URL("../", import.meta.url).href,
         phone: VenueData.VENUE.phone,
+        visitMinutes: 60,
         fictional: true,
       },
       verified: {date: "2026-11-28", by: "Measured by Mia and Tom, café staff, with a tape measure"},

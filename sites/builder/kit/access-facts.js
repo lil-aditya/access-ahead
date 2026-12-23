@@ -302,6 +302,7 @@ export class AccessFacts {
       address: AccessFacts.known(v.address),
       page: AccessFacts.known(v.page),
       phone: AccessFacts.known(v.phone),
+      visitMinutes: Number.isInteger(v.visitMinutes) && v.visitMinutes >= 5 && v.visitMinutes <= 600 ? v.visitMinutes : null,
       fictional: v.fictional === true,
     };
   }
@@ -696,6 +697,7 @@ export class AccessFacts {
       venue: {
         id: text(venue.id, 80), name: text(venue.name, 120), kind: text(venue.kind, 40),
         address: text(venue.address, 200), page: text(venue.page, 300), phone: text(venue.phone, 40),
+        visitMinutes: Number.isInteger(venue.visitMinutes) && venue.visitMinutes >= 5 && venue.visitMinutes <= 600 ? venue.visitMinutes : null,
         fictional: venue.fictional === true,
       },
       date: raw.date,
