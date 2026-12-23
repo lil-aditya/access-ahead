@@ -4,7 +4,10 @@ Record the hosted sites in a browser, with your own voice. Use no third-party mu
 logos. Before recording: fill in needs once to check that everything works, then press
 **Forget my needs** and reload. Set up an AI key in ⚙ AI model settings on the planner, and
 zoom the browser to about 110% so text reads on YouTube. The cable-work detour shows up on
-any date in the next eleven days, so record on a weekday and plan "this Saturday".
+any date in the next eleven days, so record on a weekday and plan "this Saturday". The
+theatre is closed on 24, 25 and 26 December and on 1 January, so if this Saturday is one of
+those, say "Saturday the 2nd" (or the 9th) instead: on the 9th the town's resurfacing
+closes Gull Street, and the route suggests the bus.
 
 | Time | On screen | Say |
 | --- | --- | --- |
@@ -22,4 +25,5 @@ the submission form. Keep it under two minutes: judges need not watch past 2:00.
 
 **Screenshots for Devpost:** the planner with all cards checked, the route map with its legs, the Builder,
 Wrenmouth Streets' map, a venue's access guide, the consent card, and the theatre's request
-window. `docs/screenshots/` has starting points taken from the local build.
+window. The README's gallery images in `docs/screenshots/gallery-*.png` can be used as they
+are; the other files in that folder are full-page shots kept only on this computer.
