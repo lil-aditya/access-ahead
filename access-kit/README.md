@@ -54,7 +54,9 @@ npm install ../access-ahead/access-kit
 import { AccessFacts } from "access-statement-kit/access-facts.js";
 ```
 
-Run its tests from the folder with `npm test`.
+Run its tests from the folder with `npm test`. This is version 1.2.0; what each version added is
+in [`CHANGELOG.md`](CHANGELOG.md). Statements and street networks stay valid across every 1.x
+release.
 
 ## Add it to a venue's agentic website
 
