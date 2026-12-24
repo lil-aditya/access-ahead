@@ -42,6 +42,16 @@ try {
   })`));
   expect(shown.mobility === "powered_wheelchair" && shown.checked && shown.legs === 2 && shown.times === 3 && shown.days === 28,
     `Show me an example day fills in needs, the best day's verdicts, routes and planned times in one press (${JSON.stringify(shown)})`);
+  // Step-by-step directions under each journey, and the day in plain words, read aloud only
+  // with a voice on this device.
+  const steps = JSON.parse(await browser.evaluate(example, `JSON.stringify([...document.querySelectorAll("#route-legs .leg-steps li")].map(li => li.textContent))`));
+  expect(steps.length >= 2 && /^Go along /.test(steps[0]) && steps.some(t => /where you arrive/.test(t)), `each journey has step-by-step directions (${steps[0]})`);
+  await browser.evaluate(example, `document.querySelector("#read-day").click(), true`);
+  const spoken = await browser.until(example, `(() => { const n = document.querySelector("#export-note").textContent; return /no voice of its own|Reading your day aloud/.test(n) ? n : ""; })()`, 5000, "the read-aloud answer");
+  const plain = JSON.parse(await browser.evaluate(example, `JSON.stringify({open: document.querySelector("#plain-words").open, words: [...document.querySelectorAll("#plain-words-list li")].map(li => li.textContent)})`));
+  expect(plain.open && /^Your day out on /.test(plain.words[0]) && plain.words.some(w => /^At [0-9][0-9]:[0-9][0-9], /.test(w)) && plain.words.some(w => /^Getting to /.test(w)),
+    `Read my day aloud shows the day in plain words and reads it only with a voice on this device (${spoken.slice(0, 60)}…)`);
+  await browser.evaluate(example, `window.speechSynthesis?.cancel(), true`);
   // A companion changes the needs: the planned times say they need planning again.
   await browser.evaluate(example, `{ document.querySelector("#person-label").value = "Sam"; document.querySelector("#add-person-form").requestSubmit(); true; }`);
   const stale = await browser.evaluate(example, `document.querySelector("#schedule-status").textContent + "|" + document.querySelectorAll("#schedule-result .tl-stop").length`);

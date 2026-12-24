@@ -166,7 +166,9 @@ try {
       await browser.evaluate(page, `document.querySelector("#plan-times").click(), true`);
       // On a day every venue is closed, such as Boxing Day, the result is the list of stops left out.
       await browser.until(page, `document.querySelectorAll("#schedule-result .tl-stop, #schedule-result .tl-left li").length > 0`, 15000, "planner: times worked out");
-      await audit(page, "planner: the times worked out");
+      // Open the folded parts, the day in plain words and each journey's steps, so they are audited too.
+      await browser.evaluate(page, `document.querySelectorAll("#day details").forEach(d => d.open = true), true`);
+      await audit(page, "planner: the times worked out, with plain words and steps open");
       await browser.evaluate(page, `{ document.querySelector("#venue-address").value = ${JSON.stringify(config.environments.local.library)}; document.querySelector("#add-venue-button").click(); true; }`);
       await browser.until(page, `!!document.querySelector(".venue-card .added-tag")`, 20000, "planner: a venue added");
       await audit(page, "planner: a venue added by its address");
