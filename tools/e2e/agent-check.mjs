@@ -179,6 +179,10 @@ try {
   expect(/GSP-/.test(sent), `the plan shows the theatre's reference (${sent})`);
   expect(/GSP-/.test(turn2.reply), "the planner's answer carries the reference");
   const stuck = await browser.evaluate(page, `[...document.querySelectorAll(".status-asking")].map(s => s.textContent).join(" | ")`);
+  const sentLog = JSON.parse(await browser.evaluate(page, `JSON.stringify({summary: document.querySelector("#outbox-summary").textContent, items: [...document.querySelectorAll("#outbox-list li")].map(li => li.textContent)})`));
+  expect(sentLog.items.filter(t => /(get_access_facts|get_street_network), sent \{"date":"[0-9-]+"\}\. The assistant asked, after you agreed on its card\./.test(t)).length === 4
+    && /All but 1 carried a date or dates and nothing else.*request access seats to Gull Street Playhouse, with performance id, wheelchair spaces, companion seats\./.test(sentLog.summary),
+    `the page's record of what left the device shows the four date-only reads and the one seat request (${sentLog.summary})`);
   expect(!stuck, `no venue card is left "asking" after the turns${stuck ? `: ${stuck}` : ""}`);
   const allChats = router.records.slice(routerStart).filter(r => r.method === "POST");
   expect(allChats.every(r => !r.watchedSeen.includes(NAME) && !r.watchedSeen.includes(EMAIL)), "the name and email typed in the theatre's window reached no model");

@@ -137,6 +137,16 @@ Find days: ${days.tally}
   await browser.until(page, `[...document.querySelectorAll(".venue-card .facts-meta")].every(m => m.textContent.includes("published statement")) && document.querySelector("#route-meta").textContent.includes("published survey")`, 10000, "plan filled from the published data");
   const planned = await browser.evaluate(page, `document.querySelector("#plan-date-text").textContent`);
   expect(chosen.endsWith(planned), `planning a found day fills every card and the route for it (${planned})`);
+  // What left this device: four asks with a date each, then four whole statements with nothing.
+  const outbox = JSON.parse(await browser.evaluate(page, `JSON.stringify({
+    count: document.querySelector("#outbox-count").textContent,
+    summary: document.querySelector("#outbox-summary").textContent,
+    items: [...document.querySelectorAll("#outbox-list li")].map(li => li.textContent),
+  })`));
+  expect(outbox.count === "8" && outbox.summary === "8 requests to 4 sites. Each carried a date or dates and nothing else, or nothing at all."
+    && outbox.items.filter(t => /get_access_facts, sent \{"date":"\d{4}-\d{2}-\d{2}"\}\. You pressed Ask all sites\./.test(t)).length === 3
+    && outbox.items.filter(t => /get_access_statement, sent \{\}\. Find days that work\./.test(t)).length === 3,
+    `the page lists what left the device, and its own check says each request carried a date or nothing (${outbox.summary})`);
 
   // Take the day away: the calendar file and the printout.
   const ics = await browser.evaluate(page, `const p = await import("./js/planner-page.js"); const e = await import("./js/day-export.js");
