@@ -28,96 +28,93 @@ browser does the matching.
 
 ## What it does
 
-Access Ahead is an open agentic website that plans an accessible day out, for you and
-everyone coming with you, across other agentic websites in the made-up town of Wrenmouth:
+Access Ahead plans an accessible day out, for you and everyone coming with you, across other
+agentic websites in the made-up town of Wrenmouth: three venues it knows (Saltgrass Café,
+Wrenmouth Sea Museum, Gull Street Playhouse), the town's own streets service, and any venue
+you add by its address, such as Wrenmouth Library, which it has never heard of.
 
-- three venues it knows: Saltgrass Café, Wrenmouth Sea Museum and Gull Street Playhouse;
-- the town's own streets service, Wrenmouth Streets;
-- and any venue you add by its address, such as Wrenmouth Library, which it has never heard of.
+**Try it in one press, with no key:** "Show me an example day" fills in example needs, reads
+every site's published facts, finds the best day of the next four weeks, and fills in every
+verdict, journey and time.
 
-In one minute, with no key: press **Show me an example day**. Every venue's verdict, every
-journey, the best days of the next four weeks and the day's times fill in at once.
+### Your needs stay with you
 
-- **Tell it your needs once**, on a form or in your own words in the chat: a powered
-  wheelchair 68 cm wide, no steps, a Changing Places toilet, captions, somewhere quiet.
-  The needs stay on your device.
+- **Tell it once**, on a form or in your own words in the chat: a powered wheelchair 68 cm
+  wide, no steps, a Changing Places toilet, captions, somewhere quiet.
 - **Plan for everyone coming.** Disabled people rarely go out alone, and a group's needs
-  differ: a wheelchair user, a Deaf friend, an autistic child. Add each person under a name
-  ("my son Sam needs somewhere quiet" works in the chat too). Every verdict, route, day and
-  time is then for the whole group. Each card says how it works for each of you, and each
-  check says who it is for. A route must suit everyone, at the slowest member's pace.
-- **The planner asks each venue's own agent** for its access facts for the day, after a
-  consent card that shows the exact request: "Access facts for 2026-12-19, please." That is
-  all a venue ever receives.
+  differ: a wheelchair user, a Deaf friend, an autistic child. Add each person by name ("my
+  son Sam needs somewhere quiet" works in the chat too). Every verdict, route, day and time
+  is then for the whole group; each card says how it works for each of you, and each check
+  who it is for. A route must suit everyone, at the slowest member's pace.
+- **Every other site gets a date, nothing more.** Before contacting anyone, a consent card
+  shows the exact request: "Access facts for 2026-12-19, please."
+
+### Facts from the venues themselves, checked in code
+
 - **Each venue answers from its own code**: measured door widths, floors and whether the
-  lift works that day, toilets, hearing loop, quiet times, performances with captioned,
-  relaxed, audio-described or signed sessions and wheelchair spaces left, and temporary
-  notices. Its own access page, from the same kit, says who it works for that day.
-- **Code, not the model, checks the match.** The page reads each venue's facts straight
-  from the venue's answer, so no AI retypes a measurement and none can invent one. Every need
-  gets works, with care, doesn't work, or not known, with the measured reason. Every "not
-  known" comes with the exact question to ask the venue.
-- **Real insight, not a yes/no.** The demo finds that the museum's lift is out of service
-  this week, so the Upper Gallery is off the plan. It finds that the theatre has no
-  Changing Places toilet and the nearest one closes at 17:00, before the evening show. And
-  it finds that the café is step-free only through its side door.
-- **The journeys between venues, checked too.** Wrenmouth Streets publishes its measured
-  street network for the day: every path's length, gradient, width, surface, kerbs and
-  steps, and that day's works. The planner finds, in code, the best route you can use
-  between each pair of stops, and draws it on a map coloured for you.
-  - It names any detour: "210 m longer, because Harbour Road east is narrowed to 70 cm this
-    week."
-  - It offers a gentler way round a steep hill.
-  - When no route works, it suggests a bus stop you can reach at each end.
-  - Every journey comes as steps to follow: each street's length, surface, slope in words,
-    narrow widths, kerbs, seats and that day's works.
-  - The town never learns who is asking.
+  lift works that day, toilets, hearing loop, quiet times, captioned, relaxed,
+  audio-described or signed performances with wheelchair spaces left, and dated notices.
+- **Code, not the model, checks the match.** The page reads the facts straight from the
+  venue's answer, so no AI retypes a measurement and none can invent one. Every need gets
+  works, with care, doesn't work, or not known, with the measured reason, and every "not
+  known" comes with the exact question to ask.
+- **Real insight, not a yes/no.** The museum's lift is out this week, so the Upper Gallery is
+  off the plan. The theatre has no Changing Places toilet and the nearest one closes at
+  17:00, before the evening show. The café is step-free only through its side door.
+
+### The whole day, planned
+
+- **The journeys between venues.** Wrenmouth Streets publishes every path's length,
+  gradient, width, surface, kerbs, steps and that day's works. The planner finds the best
+  route you can use, draws it on a map coloured for you, names any detour ("210 m longer,
+  because Harbour Road east is narrowed to 70 cm this week"), offers a gentler way round a
+  hill, suggests a reachable bus stop when nothing works, and gives every journey as steps
+  to follow. The town never learns who is asking.
 - **Plan the times for me.** One button works out the order of the stops and when to arrive
-  at each, in code on your device, with the reason for every time. It puts the museum in its
-  quiet morning if you need quiet and chooses the relaxed matinee. It gets you to a
-  performance 15 minutes early for your space and puts the café at lunch. It avoids a journey
-  that doesn't work when another order exists, keeps any time you set, and keeps the day
-  inside the hours you can be out, saying which stop it left out and why. If you need a
-  Changing Places toilet, it spreads the stops that have one through the day and tells you
-  the longest you'd be without one ("10:30–16:40, 6 h 10 min, at Saltgrass Café and Gull Street Playhouse") and
-  the nearest to each stop. The assistant gets the same as a tool, `website_plan_times`, and
-  is told never to work out times itself.
-- **Any venue can join, by its address.** The planner is not a closed list. Paste any
-  venue's address and, if its site shares the kit's `get_access_facts`, it gets a card like
-  the others. It is checked against your needs, routed on the town's streets, planned into
+  at each, with the reason for every time: the museum's quiet morning if you need quiet, the
+  relaxed matinee, 15 minutes early for your wheelchair space, the café at lunch, a rest
+  between stops, journeys that work, the times you set, and the hours you can be out. If you
+  need a Changing Places toilet, it spreads the stops that have one through the day and
+  tells you the longest you'd be without one ("10:30–16:40, 6 h 10 min, at Saltgrass Café
+  and Gull Street Playhouse"). The assistant gets the same as a tool and is told never to
+  work out times itself.
+- **When can I go?** "Find days that work" reads each site's whole published statement once,
+  sending nothing at all, not even a date, checks the next four weeks on your device, and
+  ranks the days by what gets in the way.
+
+### Open, not a platform
+
+- **Any venue can join by its address.** Paste a venue's address and, if its site shares the
+  kit's `get_access_facts`, it gets a card like the others: checked, routed, planned into
   your times and asked with the others from then on. Wrenmouth Library, a seventh site, is
   the proof: the planner does not list it, and its own page has a link that fills in its
   address for you. Nothing is contacted until you press Add.
-- **When can I go?** "Find days that work" reads each site's whole published statement once,
-  sending nothing at all, not even a date, and checks the next four weeks on your device.
-  It ranks the days by what gets in the way, and fills the plan for the day you pick.
+- **Every venue page built with the kit** says who it works for that day: eight common kinds
+  of visitor, each described by need.
+
+### Take it with you
+
+- **Calendar, print, link.** An `.ics` file with one event per stop, its verdict, the
+  questions to ask and the route in, step by step; a sheet to carry; and a link that shares
+  the date and the times, never the needs, so a companion can check the day for themselves.
 - **Hear it.** "Your day in plain words" puts the plan in short sentences, and "Read my day
   aloud" speaks them with a voice installed on your device only, never a speech service.
-- **Take it with you.** "Add to calendar" saves the day as an `.ics` file, one event per
-  stop with its verdict, the questions to ask and the route in. "Print my day" gives a
-  sheet to carry.
-- **Plan it together.** "Copy a link to this day" shares the date and the times, and never
-  the needs. A companion or carer who opens it adds their own needs and checks the same
-  day for themselves.
 - **Booking stays in your hands.** Ask for a wheelchair space and the theatre's own window
   opens. You type your name and email there; the planner only gets the reference back.
-- **One press to see it all.** "Show me an example day" fills in example needs, reads every
-  site's published facts, finds the best day of the next four weeks and plans its times, with
-  no AI key.
-- **Works without an AI key.** Set a time on each venue, press "Ask all four sites", and
-  the page calls each site's bridge directly, still sending only the date.
+- **No AI key needed for any of the checking.** The page calls each site's bridge directly,
+  still sending only the date. The chat is there for people who prefer to talk.
 
-**For venue owners: the Access Statement Builder.** Agents can only check what venues
-publish, so we built the supply side too. The Builder is an agentic website where an owner
-measures and fills in their statement, guided by a tip for each field ("measure the clear
-width with the door fully open"). A completeness score counts the 20 questions disabled
-visitors ask most, and a live preview shows the access guide visitors will see. The owner
-downloads one file and pastes a few lines. **Through your visitors' eyes** shows the owner
-how their statement works today for eight kinds of visitor, described by need (uses a
-powered wheelchair, hard of hearing, finds noise and crowds hard...), and which unanswered
-question leaves the most of them guessing. Measure that next. They can also just describe the venue to its
-assistant ("our side door is 90 cm with no step"), which fills the form without ever
-guessing a number. Any agent can ask the Builder to check a statement.
+### For venue owners: the Access Statement Builder
+
+Agents can only check what venues publish, so we built the supply side too. The Builder is
+an agentic website where an owner measures and fills in their statement, guided by a tip for
+each field ("measure the clear width with the door fully open"), or just describes the venue
+to its assistant ("our side door is 90 cm with no step"), which fills the form without ever
+guessing a number. A completeness score counts the 19 questions disabled visitors ask most.
+**Through your visitors' eyes** shows how the statement works today for eight kinds of
+visitor, described by need, and which unanswered question leaves the most of them guessing:
+measure that next. The owner downloads one file and pastes a few lines. Any agent can ask the
+Builder to check a statement.
 
 ## How we built it
 
@@ -129,10 +126,10 @@ reference runtime from the agentify-website skill, copied unchanged:
 - site actions exposed as `website_*` tools;
 - an action bridge that other sites load.
 
-The planner's network has two agents. The front agent talks to the visitor, records the needs and sets the day; it
-hands only the date to an internal scout agent, the one agent that lists the three venues and the streets service by
-network URL. Each venue network runs in
-the visitor's browser on the visitor's own model and key, and calls its venue's shared
+The planner's network has two agents. The front agent talks to the visitor, records the
+needs and sets the day. It hands only the date to an internal scout agent, the one agent
+that lists the three venues and the streets service by network URL. Each venue network runs
+in the visitor's browser on the visitor's own model and key, and calls its venue's shared
 `get_access_facts` read in a frame on the venue's origin. The planner's page watches the
 runtime's action receipts, takes the venue's facts as the venue's code returned them, keeps
 only known fields, and runs the matching engine. The agent then reads the verdicts back
@@ -145,13 +142,16 @@ dependency-free. It contains:
   date-dependent features and temporary notices;
 - the facts engine and the matching engine;
 - a street routing engine: constraint-based shortest paths over kerbs, gradients, widths,
-  surfaces and steps, with dated works, gentler alternatives and bus fallbacks;
+  surfaces and steps, with dated works, gentler alternatives, bus fallbacks and
+  step-by-step directions;
 - a day scheduler: a branch-and-bound search over the order of the stops and their candidate
   times (opening, quiet times, sessions with a needed feature, lunch, as soon as you can get
   there), costed by what works, waiting, the length of the day and time away from the toilet
   the visitor needs, with the fewest stops left out when the day is too short;
 - group needs: `AccessMatch.combine` for venues, and route limits that take the strictest of
   every member's and the slowest pace;
+- a statement through its visitors' eyes: eight common kinds of visitor, by need, and the
+  unanswered questions ranked by how many of them each leaves guessing;
 - an SVG map coloured for the visitor;
 - a `get_access_facts` action for any venue's page and bridge;
 - an accessible access guide that renders the same facts for people.
@@ -159,11 +159,19 @@ dependency-free. It contains:
 Each of the four venue sites adopts the kit in a few lines, which shows it is reusable. The
 library was built from the kit alone, and joins the planner without the planner changing.
 
-All seven sites send a strict Content Security Policy with Trusted Types. The planner uses
-Atkinson Hyperlegible, a typeface designed for low-vision readers, shows every verdict
-three ways (color, symbol and words), and has full keyboard focus styles. An automated
-axe-core audit (WCAG 2.2 A and AA, plus best practices) finds nothing on any of the seven
-sites, including the planner with every answer, map, worked-out day and added venue filled in.
+All seven sites send a strict Content Security Policy with Trusted Types. An accessibility
+product has to be accessible itself, so:
+
+- the planner uses Atkinson Hyperlegible, a typeface designed for low-vision readers, and
+  shows every verdict three ways: colour, symbol and words;
+- an axe-core audit (WCAG 2.2 A and AA, plus best practices) finds nothing on any of the
+  seven sites, in every busy state: every answer, the map, the planned day, an added venue,
+  a group, the steps and the plain words open;
+- every site reflows at 320 px, WCAG's reflow width, with the planner at its busiest;
+- buttons stay visible in Windows High Contrast mode;
+- keyboard focus is never dropped: a busy button stays focusable, and a button that goes
+  away hands focus to what it made;
+- the day can be read in plain words or aloud, with a voice on the device.
 
 ## Challenges we ran into
 
@@ -191,8 +199,9 @@ sites, including the planner with every answer, map, worked-out day and added ve
 - **Testing without spending tokens.** We wrote a scripted, OpenAI-compatible router and a
   headless-Chrome check that drives the real runtime through two turns. It runs 32 checks:
   consent before any contact, what each model saw, that only the internal scout agent can
-  reach other sites and it saw only the date, that a companion's name reached no other site, that the key reached only the router, that
-  venues saw no needs, and that details typed in the theatre's window reached no model.
+  reach other sites and it saw only the date, that a companion's name reached no other
+  site, that the key reached only the router, that venues saw no needs, and that details
+  typed in the theatre's window reached no model.
   Every push runs it on GitHub Actions, with 45 checks of the no-key path and the
   challenge's own conformance check, which all seven sites pass.
 
@@ -201,6 +210,10 @@ sites, including the planner with every answer, map, worked-out day and added ve
 - A privacy model that is correct by construction: the needs never enter any message to a
   venue, and the venue servers' logs show only GET requests for their own public files.
 - "Not known" as a first-class answer, with the question to ask.
+- Planning for real groups, and for the toilet a person needs, which is how disabled people
+  actually plan a day out.
+- An accessibility tool that passes its own bar: no axe findings, 320 px reflow, High
+  Contrast and keyboard checks on every push.
 - A reusable kit that any venue or town can adopt in a few lines, and any planner can use,
   plus a Builder that makes adoption an afternoon's work.
 
