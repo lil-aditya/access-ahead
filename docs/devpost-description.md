@@ -37,6 +37,11 @@ agentic websites in the made-up town of Wrenmouth:
 - **Tell it your needs once**, on a form or in your own words in the chat: a powered
   wheelchair 68 cm wide, no steps, a Changing Places toilet, captions, somewhere quiet.
   The needs stay on your device.
+- **Plan for everyone coming.** Disabled people rarely go out alone, and a group's needs
+  differ: a wheelchair user, a Deaf friend, an autistic child. Add each person under a name
+  ("my son Sam needs somewhere quiet" works in the chat too). Every verdict, route, day and
+  time is then for the whole group. Each card says how it works for each of you, and each
+  check says who it is for. A route must suit everyone, at the slowest member's pace.
 - **The planner asks each venue's own agent** for its access facts for the day, after a
   consent card that shows the exact request: "Access facts for 2026-12-19, please." That is
   all a venue ever receives.
@@ -66,8 +71,11 @@ agentic websites in the made-up town of Wrenmouth:
   quiet morning if you need quiet and chooses the relaxed matinee. It gets you to a
   performance 15 minutes early for your space and puts the café at lunch. It avoids a journey
   that doesn't work when another order exists, keeps any time you set, and keeps the day
-  inside the hours you can be out, saying which stop it left out and why. The assistant gets
-  the same as a tool, `website_plan_times`, and is told never to work out times itself.
+  inside the hours you can be out, saying which stop it left out and why. If you need a
+  Changing Places toilet, it spreads the stops that have one through the day and tells you
+  the longest you'd be without one ("10:30–16:40, 6 h 10 min, at Saltgrass Café and Gull Street Playhouse") and
+  the nearest to each stop. The assistant gets the same as a tool, `website_plan_times`, and
+  is told never to work out times itself.
 - **Any venue can join, by its address.** The planner is not a closed list. Paste any
   venue's address and, if its site shares the kit's `get_access_facts`, it gets a card like
   the others. It is checked against your needs, routed on the town's streets, planned into
@@ -85,6 +93,9 @@ agentic websites in the made-up town of Wrenmouth:
   day for themselves.
 - **Booking stays in your hands.** Ask for a wheelchair space and the theatre's own window
   opens. You type your name and email there; the planner only gets the reference back.
+- **One press to see it all.** "Show me an example day" fills in example needs, reads every
+  site's published facts, finds the best day of the next four weeks and plans its times, with
+  no AI key.
 - **Works without an AI key.** Set a time on each venue, press "Ask all four sites", and
   the page calls each site's bridge directly, still sending only the date.
 
@@ -126,8 +137,10 @@ dependency-free. It contains:
   surfaces and steps, with dated works, gentler alternatives and bus fallbacks;
 - a day scheduler: a branch-and-bound search over the order of the stops and their candidate
   times (opening, quiet times, sessions with a needed feature, lunch, as soon as you can get
-  there), costed by what works, waiting and the length of the day, with the fewest stops
-  left out when the day is too short;
+  there), costed by what works, waiting, the length of the day and time away from the toilet
+  the visitor needs, with the fewest stops left out when the day is too short;
+- group needs: `AccessMatch.combine` for venues, and route limits that take the strictest of
+  every member's and the slowest pace;
 - an SVG map coloured for the visitor;
 - a `get_access_facts` action for any venue's page and bridge;
 - an accessible access guide that renders the same facts for people.
@@ -152,6 +165,10 @@ sites, including the planner with every answer, map, worked-out day and added ve
 - **Days without dates.** Asking a venue about 28 dates would tell it when you are coming.
   Instead each venue also shares its whole statement, with live wheelchair spaces, and the
   planner works out every date itself.
+- **Planning for a group without flattening it.** Merging everyone's needs into one
+  "most restrictive" person works for venues, but not for streets: a powered chair and a
+  walking frame have different gradient limits and different speeds. The kit keeps the
+  members and builds the route limits from each of them.
 - **A closed list or an open web?** A planner that only knows its own partners is just
   another platform. The page now reads any venue's shared facts by its address, through the
   same bridge client the runtime uses, and keeps only what passes the kit's checks. It costs
@@ -161,11 +178,11 @@ sites, including the planner with every answer, map, worked-out day and added ve
   needs as input. Instead the town publishes its network and the planner routes on your
   device; the town's page-only route check is deliberately not shared with other sites.
 - **Testing without spending tokens.** We wrote a scripted, OpenAI-compatible router and a
-  headless-Chrome check that drives the real runtime through two turns. It runs 30 checks:
+  headless-Chrome check that drives the real runtime through two turns. It runs 32 checks:
   consent before any contact, what each model saw, that only the internal scout agent can
-  reach other sites and it saw only the date, that the key reached only the router, that
+  reach other sites and it saw only the date, that a companion's name reached no other site, that the key reached only the router, that
   venues saw no needs, and that details typed in the theatre's window reached no model.
-  Every push runs it on GitHub Actions, with 35 checks of the no-key path and the
+  Every push runs it on GitHub Actions, with 39 checks of the no-key path and the
   challenge's own conformance check, which all seven sites pass.
 
 ## Accomplishments that we're proud of
@@ -210,8 +227,8 @@ fits this problem well.
 - Network files: https://access-ahead.pages.dev/access_ahead.network.json, and one on each site
 - Source: https://github.com/lil-aditya/access-ahead
 
-**No key?** On Access Ahead, tick a few needs, press **Ask all four sites**, then **Plan the
-times for me**. Then add https://wrenmouth-library.pages.dev under **Add a venue by its address**.
+**No key?** On Access Ahead, press **Show me an example day**. Or tick a few needs, add
+someone under **Who's coming**, press **Ask all four sites**, then **Plan the times for me**. Then add https://wrenmouth-library.pages.dev under **Add a venue by its address**.
 **With a key:** open ⚙ AI model settings, connect Otari or OpenRouter, and ask: "I use a
 powered wheelchair, 68 cm wide, and need a Changing Places toilet. Plan this Saturday: lunch
 at Saltgrass at 12:30, the museum at 14:00 and the 19:30 show at Gull Street, and check the
