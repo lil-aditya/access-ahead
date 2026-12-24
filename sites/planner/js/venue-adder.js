@@ -71,21 +71,28 @@ export class VenueAdder {
       throw new Error(`You can add up to ${VenueDirectory.MAX_ADDED} venues. Remove one first.`);
     }
     let manifest;
+    let response;
     try {
       // A public file: no cookies or credentials go with it.
-      const response = await fetch(new URL("agent-manifest.json", `${origin}/`), {credentials: "omit"});
+      response = await fetch(new URL("agent-manifest.json", `${origin}/`), {credentials: "omit"});
+    } catch (error) {
+      throw new Error(BridgeCheck.reason(error, site.host));
+    }
+    try {
       if (!response.ok) {
-        throw new Error(`answered ${response.status}`);
+        throw new Error(`it answered ${response.status}`);
       }
       manifest = await response.json();
     } catch (error) {
-      throw new Error(`${site.host} is not an agentic website this page can read (${error.message}). It needs a public agent-manifest.json.`);
+      throw new Error(`${site.host} is not an agentic website this page can read: ${error.message.replace(/^Unexpected token.*/, "its agent-manifest.json is not JSON")}. A site needs a public agent-manifest.json to join.`);
     }
     let raw;
     try {
       raw = await BridgeCheck.fetchFacts(site, date);
     } catch (error) {
-      throw new Error(`${site.host} does not share access facts with this site: ${error.message}`);
+      throw new Error(/does not share|publishes no action bridge/.test(error.message)
+        ? `${site.host} does not share access facts with other sites, so it cannot join a plan.`
+        : BridgeCheck.reason(error, site.host));
     }
     if (raw?.ok === false) {
       throw new Error(`${site.host} would not give facts for ${AccessFacts.dateText(date)}: ${String(raw.reason || "").slice(0, 200)}`);

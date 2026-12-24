@@ -1353,7 +1353,7 @@ export class PlannerPage {
         this.acceptFacts(venue, raw, "asked by you");
       }
     } catch (error) {
-      this.plan.setStatus(venue.id, "error", `Could not reach ${venue.host}: ${error.message}`);
+      this.plan.setStatus(venue.id, "error", BridgeCheck.reason(error, venue.host));
     }
     this.renderAll();
   }
@@ -1419,7 +1419,7 @@ export class PlannerPage {
         this.acceptStreets(raw, "asked by you");
       }
     } catch (error) {
-      this.plan.setStreetsStatus("error", `Could not reach ${streets.host}: ${error.message}`);
+      this.plan.setStreetsStatus("error", BridgeCheck.reason(error, streets.host));
     }
     this.renderAll();
   }

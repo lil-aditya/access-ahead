@@ -40,6 +40,27 @@ export class BridgeCheck {
   }
 
   /**
+   * Say in plain words why a site could not be asked, for the visitor.
+   *
+   * :param error: What the call threw.
+   * :param host: The site's host, such as "localhost:8091".
+   * :return: The sentence.
+   */
+  static reason(error, host) {
+    const text = String(error?.message || error || "");
+    if (error instanceof TypeError || /Failed to fetch|NetworkError|Load failed/i.test(text)) {
+      return `${host} could not be reached. Check the address and your connection, then try again.`;
+    }
+    if (/bridge unavailable/i.test(text)) {
+      return `${host} did not open its action bridge for this site. It may be down, or not share its facts with other sites.`;
+    }
+    if (/timed out/i.test(text)) {
+      return `${host} did not answer in time. Try again in a moment.`;
+    }
+    return text;
+  }
+
+  /**
    * Fetch a venue's access facts for a date.
    */
   static fetchFacts(venue, date) {

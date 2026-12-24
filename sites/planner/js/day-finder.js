@@ -43,14 +43,14 @@ export class DayFinder {
       if (settled[i].status === "fulfilled") {
         data.venues[v.id] = settled[i].value;
       } else {
-        data.errors.push(`${v.name}: ${settled[i].reason?.message || settled[i].reason}`);
+        data.errors.push(BridgeCheck.reason(settled[i].reason, v.host));
       }
     });
     const last = settled[settled.length - 1];
     if (last.status === "fulfilled") {
       data.survey = last.value;
     } else {
-      data.errors.push(`${streets.name}: ${last.reason?.message || last.reason}`);
+      data.errors.push(BridgeCheck.reason(last.reason, streets.host));
     }
     return data;
   }
