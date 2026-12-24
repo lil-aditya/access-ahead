@@ -25,6 +25,24 @@ const expect = (ok, text) => {
   }
 };
 try {
+  // Show me an example day: one press, no key, on a page with no needs yet.
+  const example = await browser.open(planner);
+  await browser.until(example, `document.querySelectorAll(".venue-card").length === 3`, 15000, "the example page");
+  await browser.evaluate(example, `localStorage.clear(), true`);
+  await browser.goto(example, planner);
+  await browser.until(example, `document.querySelectorAll(".venue-card").length === 3`, 15000, "the example page, fresh");
+  await browser.evaluate(example, `document.querySelector("#try-example").click(), true`);
+  await browser.until(example, `document.querySelector("#try-example-note").textContent.startsWith("The example is filled in")`, 30000, "the example filled in");
+  const shown = JSON.parse(await browser.evaluate(example, `JSON.stringify({
+    mobility: document.querySelector("#mobility").value,
+    checked: [...document.querySelectorAll(".venue-card")].every(c => c.dataset.overall && c.dataset.overall !== "none"),
+    legs: document.querySelectorAll("#route-legs li.leg").length,
+    times: [...document.querySelectorAll(".venue-card .time-badge")].filter(b => /[0-9][0-9]:[0-9][0-9]/.test(b.textContent)).length,
+    days: document.querySelectorAll("#days-result tbody tr").length,
+  })`));
+  expect(shown.mobility === "powered_wheelchair" && shown.checked && shown.legs === 2 && shown.times === 3 && shown.days === 28,
+    `Show me an example day fills in needs, the best day's verdicts, routes and planned times in one press (${JSON.stringify(shown)})`);
+  await browser.evaluate(example, `document.querySelector("#forget").click(), true`);
   const page = await browser.open(planner);
   await browser.until(page, `document.querySelectorAll(".venue-card").length === 3`, 15000, "three venue cards");
   // Needs, set through the page's own form as a visitor would.
