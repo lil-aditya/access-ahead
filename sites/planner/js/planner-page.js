@@ -875,6 +875,30 @@ export class PlannerPage {
   }
 
   /**
+   * Say where the toilet the visitor needs is on their day, and the longest time without it.
+   *
+   * :param t: The scheduler's toilets.
+   * :return: The text.
+   */
+  static toiletText(t) {
+    const need = t.need.charAt(0).toUpperCase() + t.need.slice(1);
+    const parts = [t.at.length
+      ? `${need} on your day: ${t.at.map(a => `${a.name}, ${a.from}–${a.to}`).join("; ")}.`
+      : `No stop on your day has a ${t.need}.`];
+    if (t.longestGap) {
+      const g = t.longestGap;
+      parts.push(`Longest time without one: ${g.from}–${g.to}, ${duration(g.minutes)}${g.during.length ? `, at ${g.during.join(" and ")}` : ", between stops"}.`);
+    }
+    for (const n of t.nearest) {
+      parts.push(`Nearest to ${n.name}: ${n.nearest.replace(/[.\s]+$/, "")}.`);
+    }
+    if (t.notKnown.length) {
+      parts.push(`${t.notKnown.join(" and ")} ${t.notKnown.length === 1 ? "does" : "do"} not say whether ${t.notKnown.length === 1 ? "it has" : "they have"} one.`);
+    }
+    return parts.join(" ");
+  }
+
+  /**
    * The worked-out day as the assistant reads it.
    */
   scheduleSummary() {
@@ -892,6 +916,7 @@ export class PlannerPage {
         journeyNext: day.legs[i] ? `${day.legs[i].minutes} min${day.legs[i].assumed ? " (assumed)" : ""}, ${day.legs[i].verdictText}` : null,
       })),
       leftOut: day.left.map(l => `${l.name}: ${l.why}`),
+      toilets: day.toilets ? PlannerPage.toiletText(day.toilets) : undefined,
       notes: day.notes,
       streetsChecked: s.streets,
     };
@@ -930,6 +955,9 @@ export class PlannerPage {
         for (const w of v.why) {
           why.append(el("li", w));
         }
+        if (day.toilets && v.toilet === true) {
+          why.append(el("li", `Has a ${day.toilets.need}.`, "tl-has-toilet"));
+        }
         li.append(why);
         list.append(li);
         const leg = day.legs[i];
@@ -943,6 +971,9 @@ export class PlannerPage {
         }
       });
       box.append(list);
+      if (day.toilets) {
+        box.append(el("p", PlannerPage.toiletText(day.toilets), "tl-toilets"));
+      }
     }
     if (day.left.length) {
       const left = el("ul", "", "tl-left");

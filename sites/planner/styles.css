@@ -287,6 +287,8 @@ body > dialog button { margin-right: 8px; }
 .tl-leg { margin: 0; padding: 2px 0; font-size: 0.92rem; color: var(--muted); }
 .tl-leg.v-no { color: var(--no); font-weight: 700; }
 .tl-leg.v-partial { color: var(--partial); font-weight: 700; }
+.tl-toilets { margin: 4px 0 0; padding: 8px 12px; border-left: 5px solid var(--brand); background: #eef0f9; border-radius: 6px; }
+.tl-why .tl-has-toilet { color: var(--fits); font-weight: 700; }
 .tl-left { margin: 0; padding: 8px 12px 8px 30px; border-left: 5px solid var(--no); background: #fdf0ef; border-radius: 6px; }
 .tl-notes { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.92rem; }
 .schedule-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
