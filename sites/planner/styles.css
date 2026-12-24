@@ -315,6 +315,7 @@ body > dialog button { margin-right: 8px; }
   .site-header, .hero, .needs-panel, .finder, .scheduler, .add-venue, .remove-venue, .ask-all-row, .export-row, .venue-ask, .date-row,
   #assistant, #how, #venues, .site-footer, .guide-link, .copy-button, .skip-link, #plan-live { display: none !important; }
   .planner-grid { display: block; padding: 0; }
+  :focus, :focus-visible { outline: none !important; box-shadow: none !important; }
   .panel, .venue-card, .route-panel { break-inside: avoid; border-color: #999; box-shadow: none; }
   .venue-card, .route-panel { margin-bottom: 12px; }
   .verdict-item, .leg { background: none; border: 1px solid #ccc; }
