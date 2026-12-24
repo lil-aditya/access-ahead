@@ -49,6 +49,19 @@
       <section id="needs" class="panel needs-panel" aria-labelledby="needs-heading">
         <h2 id="needs-heading">Your access needs</h2>
         <p class="privacy">Kept on this device. Never sent to a venue. If you use the chat, it goes to the AI provider you choose.</p>
+        <div class="people" id="people">
+          <h3 id="people-heading">Who's coming</h3>
+          <ul id="people-list" class="people-list" aria-labelledby="people-heading"></ul>
+          <form id="add-person-form" class="add-person-row" novalidate>
+            <div class="field">
+              <label for="person-label">Add someone coming with you</label>
+              <input id="person-label" type="text" maxlength="24" autocomplete="off" aria-describedby="people-hint">
+            </div>
+            <button type="submit" class="secondary">Add</button>
+          </form>
+          <p id="people-hint" class="hint">A name or label such as Sam or Dad. Each person's needs are checked together, so the day works for everyone. Names stay on this device too.</p>
+          <p id="people-status" class="venue-status"></p>
+        </div>
         <form id="needs-form" novalidate>
           <fieldset>
             <legend>Getting around</legend>

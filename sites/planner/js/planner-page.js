@@ -108,6 +108,7 @@ export class PlannerPage {
     this.doc.querySelector("#forget").addEventListener("click", () => {
       this.store.forget();
       this.writeNeedsForm();
+      this.renderPeople();
       this.renderAll();
       this.announce("Your needs are forgotten on this device.");
     });
@@ -138,6 +139,10 @@ export class PlannerPage {
     this.doc.querySelector("#ask-streets").addEventListener("click", () => this.checkStreetsByHand());
     this.doc.querySelector("#find-days").addEventListener("click", () => this.findDays());
     this.doc.querySelector("#try-example").addEventListener("click", () => this.showExample());
+    this.doc.querySelector("#add-person-form").addEventListener("submit", event => {
+      event.preventDefault();
+      this.addPersonByHand();
+    });
     this.doc.querySelector("#plan-times").addEventListener("click", () => this.planTimesByHand());
 
     this.doc.querySelector("#export-ics").addEventListener("click", () => this.downloadCalendar());
@@ -305,8 +310,9 @@ export class PlannerPage {
    * Put the stored needs into the form.
    */
   writeNeedsForm() {
-    const needs = this.store.needs;
+    const needs = this.store.person.needs;
     const f = this.form.elements;
+    this.doc.querySelector("#needs-heading").textContent = this.store.current === 0 ? "Your access needs" : `${this.store.person.label}'s access needs`;
     f.mobility.value = needs.mobility;
     f.chairWidthCm.value = needs.chairWidthCm ?? "";
     f.maxStepCm.value = needs.maxStepCm === null ? "" : String(needs.maxStepCm);
@@ -318,6 +324,105 @@ export class PlannerPage {
       f[flag].checked = needs[flag];
     }
     this.toggleChairField();
+    this.renderPeople();
+  }
+
+  // ----- Who's coming -----
+
+  /**
+   * Render the group: a button per person, the one the form shows pressed, and a way to
+   * take the selected companion out.
+   *
+   * :param focusIndex: The person whose button should keep keyboard focus, if any.
+   */
+  renderPeople(focusIndex = null) {
+    const list = this.doc.querySelector("#people-list");
+    list.replaceChildren();
+    this.store.people.forEach((person, index) => {
+      const li = el("li");
+      const button = el("button", person.label, "person");
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(index === this.store.current));
+      const count = AccessMatch.describe(person.needs).length;
+      button.append(el("span", ` · ${count ? `${count} ${count === 1 ? "need" : "needs"}` : "no needs yet"}`, "person-count"));
+      button.addEventListener("click", () => {
+        this.store.select(index);
+        this.writeNeedsForm();
+        this.renderPeople(index);
+        this.announce(`Showing ${index === 0 ? "your" : `${person.label}'s`} needs.`);
+      });
+      li.append(button);
+      list.append(li);
+      if (index === focusIndex) {
+        button.focus();
+      }
+    });
+    if (this.store.current > 0) {
+      const li = el("li");
+      const label = this.store.person.label;
+      const remove = el("button", `Remove ${label}`, "secondary remove-person");
+      remove.type = "button";
+      remove.addEventListener("click", () => {
+        this.store.removePerson(this.store.current);
+        this.writeNeedsForm();
+        this.renderAll();
+        this.renderPeople(0);
+        this.announce(`${label} is no longer in your group.`);
+      });
+      li.append(remove);
+      list.append(li);
+    }
+  }
+
+  /**
+   * Add the person the visitor named, and show their needs on the form.
+   */
+  addPersonByHand() {
+    const input = this.doc.querySelector("#person-label");
+    const status = this.doc.querySelector("#people-status");
+    try {
+      const index = this.store.addPerson(input.value);
+      this.store.select(index);
+      input.value = "";
+      status.textContent = "";
+      status.className = "venue-status";
+      this.writeNeedsForm();
+      this.renderAll();
+      this.announce(`${this.store.person.label} added. Their needs are on the form now.`);
+      this.doc.querySelector("#mobility").focus();
+    } catch (error) {
+      status.textContent = error.message;
+      status.className = "venue-status status-error";
+      this.announce(error.message);
+    }
+  }
+
+  /**
+   * Each person's own result at a venue, when more than one is coming.
+   *
+   * :param venueId: The venue.
+   * :return: [{label, result}], or null for one person.
+   */
+  peopleResults(venueId) {
+    if (this.store.people.length < 2) {
+      return null;
+    }
+    return this.store.people.map(p => ({label: p.label, result: this.plan.evaluate(p.needs, venueId).result}));
+  }
+
+  /**
+   * Who a check is for, when it is not for everyone in the group.
+   *
+   * :param each: From peopleResults().
+   * :param check: A check of the group's result.
+   * :return: The labels, or [] when it is for everyone or the visitor is alone.
+   */
+  static whoFor(each, check) {
+    if (!each) {
+      return [];
+    }
+    const who = each.filter(p => p.result?.checks.some(c => c.id === check.id)).map(p => p.label);
+    return who.length && who.length < each.length ? who : [];
   }
 
   /**
@@ -341,6 +446,7 @@ export class PlannerPage {
   onNeedsInput() {
     this.store.set(this.readNeedsForm());
     this.toggleChairField();
+    this.renderPeople();
     this.renderAll();
   }
 
@@ -358,11 +464,24 @@ export class PlannerPage {
    * :return: The needs now, in words.
    */
   updateNeeds(changes) {
-    const needs = this.store.update(changes);
+    const {person, ...needs} = changes || {};
+    let updated;
+    try {
+      updated = this.store.updateFor(person || "", needs);
+    } catch (error) {
+      return {ok: false, reason: error.message};
+    }
+    this.store.select(updated.index);
     this.writeNeedsForm();
     this.renderAll();
-    this.announce("Your needs were updated from the chat.");
-    return {ok: true, needs: AccessMatch.describe(needs), note: "The needs form on this page shows them; the visitor can change them there."};
+    this.announce(updated.index === 0 ? "Your needs were updated from the chat." : `${updated.label}'s needs were updated from the chat.`);
+    return {
+      ok: true,
+      who: updated.index === 0 ? "the visitor" : updated.label,
+      needs: AccessMatch.describe(updated.needs),
+      group: this.store.people.length > 1 ? this.store.people.map(p => p.label) : undefined,
+      note: "The needs form on this page shows them; the visitor can change them there.",
+    };
   }
 
   // ----- The day -----
@@ -422,6 +541,10 @@ export class PlannerPage {
       dateText: AccessFacts.dateText(this.plan.date),
       needs: AccessMatch.describe(needs),
       needsSet: !AccessMatch.isEmpty(needs),
+      group: this.store.people.length > 1
+        ? {note: "Several people are coming: every verdict and route is for the group's combined needs, so it works for everyone.",
+          people: this.store.people.map(p => ({who: p.label, needs: AccessMatch.describe(p.needs)}))}
+        : undefined,
       venues: this.plan.order().map(id => {
         const venue = VenueDirectory.byId(id);
         const stop = this.plan.stops.get(id);
@@ -451,7 +574,14 @@ export class PlannerPage {
         entry.address = stop.facts.venue.address;
         entry.factsFrom = `${venue.host}, ${stop.source}`;
         entry.overall = result.overallText;
-        entry.checks = result.checks.map(c => ({label: c.label, verdict: c.verdictText, detail: c.detail}));
+        const each = this.peopleResults(id);
+        entry.checks = result.checks.map(c => {
+          const who = PlannerPage.whoFor(each, c);
+          return {label: c.label, verdict: c.verdictText, detail: c.detail, ...(who.length ? {for: who} : {})};
+        });
+        if (each) {
+          entry.eachPerson = each.map(p => ({who: p.label, overall: p.result.overallText}));
+        }
         entry.questions = result.questions;
         entry.notices = result.notices;
         if (stop.facts.sessions.length) {
@@ -1263,7 +1393,20 @@ export class PlannerPage {
     const lines = AccessMatch.describe(needs);
     if (!lines.length) {
       summary.append(el("p", "No needs yet. Add them here, or tell the planner in your own words.", "hint"));
+    } else if (this.store.people.length > 1) {
+      summary.setAttribute("aria-label", "Everyone's needs");
+      summary.append(el("p", `Planned for all ${inWords(this.store.people.length)} of you: a stop or a journey works only if it works for everyone.`, "hint"));
+      for (const person of this.store.people) {
+        const own = AccessMatch.describe(person.needs);
+        summary.append(el("p", person.label, "person-needs"));
+        const ul = el("ul", "", "chips");
+        for (const line of own.length ? own : ["No needs yet"]) {
+          ul.append(el("li", line));
+        }
+        summary.append(ul);
+      }
     } else {
+      summary.setAttribute("aria-label", "Your needs");
       const ul = el("ul", "", "chips");
       for (const line of lines) {
         ul.append(el("li", line));
@@ -1411,6 +1554,16 @@ export class PlannerPage {
     if (result.needsEmpty) {
       parts.result.append(el("p", "Add your needs to check this venue for you. Until then only its opening is checked.", "hint"));
     }
+    const each = this.peopleResults(id);
+    if (each) {
+      const line = el("p", "", "per-person");
+      line.append("For each of you: ");
+      const short = {works: "works", care: "works, with care", check: "check first", no: "doesn't work", closed: "not open that day"};
+      each.forEach((p, i) => {
+        line.append(el("strong", `${p.label}:`), ` ${short[p.result.overall] || p.result.overallText.toLowerCase()}${i < each.length - 1 ? "; " : "."}`);
+      });
+      parts.result.append(line);
+    }
     for (const notice of facts.notices) {
       parts.result.append(el("p", `Notice: ${notice.text.replace(/[.!]?\s*$/, ".")} Until ${notice.untilText}.`, "notice"));
     }
@@ -1419,7 +1572,7 @@ export class PlannerPage {
     const issues = result.checks.filter(c => c.verdict !== "fits").sort((a, b) => order[a.verdict] - order[b.verdict]);
     const works = result.checks.filter(c => c.verdict === "fits");
     if (issues.length) {
-      parts.result.append(this.checkList(issues));
+      parts.result.append(this.checkList(issues, each));
     }
     if (works.length) {
       const box = el("details", "", "works");
@@ -1427,7 +1580,7 @@ export class PlannerPage {
       box.append(el("summary", issues.length
         ? `${works.length} ${works.length === 1 ? "thing works" : "things work"}: ${works.map(c => c.label.toLowerCase()).join(", ")}`
         : `Everything you need works here (${works.length} ${works.length === 1 ? "check" : "checks"})`));
-      box.append(this.checkList(works));
+      box.append(this.checkList(works, each));
       parts.result.append(box);
     }
     if (facts.sessions.length && facts.sessionsRequired) {
@@ -1474,7 +1627,7 @@ export class PlannerPage {
    * :param checks: The checks.
    * :return: The list element.
    */
-  checkList(checks) {
+  checkList(checks, each = null) {
     const list = el("ul", "", "checks");
     for (const check of checks) {
       const li = el("li", "", `verdict-item v-${check.verdict}`);
@@ -1483,6 +1636,10 @@ export class PlannerPage {
       const body = el("div");
       const label = el("p", "", "check-label");
       label.append(el("strong", check.label), el("span", ` · ${check.verdictText}`, "check-verdict"));
+      const who = PlannerPage.whoFor(each, check);
+      if (who.length) {
+        label.append(el("span", ` · for ${who.map(w => (w === NeedsStore.FIRST ? "you" : w)).join(" and ")}`, "check-for"));
+      }
       body.append(label, el("p", check.detail, "check-detail"));
       li.append(mark, body);
       list.append(li);
