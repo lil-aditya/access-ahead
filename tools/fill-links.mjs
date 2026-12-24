@@ -1,5 +1,5 @@
-// Put the hosted addresses into the submission texts, docs/devpost-description.md and
-// docs/listing.md. They are written with the addresses tools/deploy.mjs creates by default
+// Put the hosted addresses into the submission texts, docs/devpost-description.md,
+// docs/listing.md and the README. They are written with the addresses tools/deploy.mjs creates by default
 // (https://<project>.pages.dev); this swaps in the real ones, such as prefixed projects.
 // deploy.mjs runs it after a deploy. By hand, after filling in the production origins in
 // sites.config.json:
@@ -10,7 +10,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { PAGES_PROJECTS, ROOT, loadConfig } from "./project.mjs";
 
-const DOCS = ["docs/devpost-description.md", "docs/listing.md"];
+const DOCS = ["docs/devpost-description.md", "docs/listing.md", "README.md"];
 
 /**
  * Replace each site's Cloudflare Pages address, default or prefixed, with its hosted origin.

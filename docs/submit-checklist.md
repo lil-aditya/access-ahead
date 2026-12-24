@@ -38,11 +38,11 @@ conformance check on them. It should end with `7 of 7 sites pass the conformance
   `$env:CONFORMANCE_OTARI_API_KEY = "<your key>"`.
 
 Afterwards, commit and push what the deploy wrote: the hosted addresses in
-`sites.config.json` and, if they differ from the defaults, in the two submission texts.
+`sites.config.json` and, if they differ from the defaults, in the two submission texts and the README.
 
 ```powershell
 gh auth switch -h github.com -u lil-aditya
-git add sites.config.json docs/devpost-description.md docs/listing.md
+git add sites.config.json docs/devpost-description.md docs/listing.md README.md
 git commit -m "Record the hosted addresses"
 git push
 gh auth switch -h github.com -u aditya8110

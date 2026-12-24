@@ -18,7 +18,19 @@ keep their own needs, and the day has to work for all of them. And it is not lim
 venues it knows: **any venue on the web that publishes its facts with the kit can join your day
 by its address.**
 
-New here? Press **Show me an example day** on the planner: one press, no AI key.
+### Try it in a minute
+
+1. Open **[Access Ahead](https://access-ahead.pages.dev/)** and press **Show me an example
+   day**. No AI key, no sign-up: the verdicts, the routes, the best days and the planned times
+   fill in at once.
+2. Under **Who's coming**, add someone and tick what they need. Every card now says how it
+   works for each of you.
+3. Under **Add a venue by its address**, add `https://wrenmouth-library.pages.dev`, a venue the
+   planner has never heard of.
+4. With a key (⚙ AI model settings, then Connect with Otari or OpenRouter), say: *"I use a
+   powered wheelchair, 68 cm wide, and need a Changing Places toilet. My son Sam needs
+   somewhere quiet. Plan this Saturday: lunch at Saltgrass at 12:30, the museum at 14:00 and
+   the 19:30 show at Gull Street."* Watch the consent cards: each site is sent only a date.
 
 It ships with the **Access Statement kit**, an open, reusable format and set of modules
 that lets any venue publish measured, dated access facts that people and every agent on
