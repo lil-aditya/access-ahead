@@ -24,10 +24,12 @@ by its address.**
 
 - **Seven agentic websites on seven origins:** the planner, three venues, the town's streets
   service, a library the planner does not list, and a Builder for venue owners.
-- **Your needs never leave your browser.** Every other site is sent a date, nothing more.
+- **Your needs never leave your browser, and you can check.** Every other site is sent a date,
+  nothing more, and the planner's "What left this device" panel lists every request it sent,
+  with exactly what was in it and its own check of the record.
 - **Code decides, not the model:** every verdict, route and time comes from the open
   Access Statement kit, with the measured reason. "Not known" comes with the question to ask.
-- **Checked on every push:** 87 unit tests, 86 checks in a real browser, zero
+- **Checked on every push:** 97 unit tests, 89 checks in a real browser, zero
   accessibility findings (axe-core, WCAG 2.2 A and AA, plus 320 px reflow and High Contrast),
   and the challenge's own conformance check on all seven sites.
 
@@ -118,6 +120,8 @@ that collects everyone's disability details is the last thing anyone needs.
    is then for the whole group (the kit's `AccessMatch.combine`), each card says how it works
    for each of you, and each check says who it is for. A route must suit everyone, at the
    slowest member's pace. Tell the assistant "my son Sam needs somewhere quiet" and it adds Sam.
+   Needs go as far as the side of the accessible toilet you move onto it from, since many
+   accessible toilets have room for a wheelchair on one side only.
 2. **Venues publish facts.** Café, museum and theatre are each a separate agentic website
    on its own origin. Each publishes its access statement through a shared
    `get_access_facts` read in its action bridge: door widths, floors, lift status on the
@@ -131,7 +135,11 @@ that collects everyone's disability details is the last thing anyone needs.
 4. **The journeys too, step by step.** Wrenmouth Streets, the town's own agentic website, publishes its
    street network for the date: every path's length, gradient, width, surface, kerbs and
    steps, and that day's works. The planner finds, in code, the best route this visitor
-   can use between each pair of stops. It names any detour ("210 m longer, because Harbour
+   can use between each pair of stops, judging each street for the way you go along it: a
+   manual wheelchair goes round by Ropewalk to climb to the theatre, and can come back down
+   steep Gull Street, slowly. If you can go only so far without sitting down, the route
+   reaches a bench, a bus shelter or a venue at least that often, and says where to rest.
+   It names any detour ("210 m longer, because Harbour
    Road east is narrowed to 70 cm this week"), offers a gentler way round a steep hill, and
    when there is no usable route, suggests a bus stop near each end that the visitor can
    reach. Each journey also comes as steps to follow: "Then go along Ropewalk for 320 m to
@@ -265,16 +273,16 @@ Street."* Then: *"Book a wheelchair space and a companion seat for the 19:30 sho
 ## Tests
 
 ```shell
-node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 87 unit tests
+node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 97 unit tests
 node tools/build-all.mjs --check                                 # the skill's checks, all seven sites
 node tools/serve.mjs &                                           # then, in headless Chrome:
 node tools/e2e/smoke.mjs          # every page loads under its CSP with no console errors
-node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group, steps and plain words, a venue's Who it works for, keyboard focus (45 checks)
+node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group, steps and plain words, a venue's Who it works for, keyboard focus, what left the device, the toilet's transfer side (47 checks)
 node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, the visitors' view, refusals, rows, export and import, its bridge (9 checks)
 node tools/e2e/mobile.mjs         # every site at 320 px (WCAG reflow), the planner at its busiest, with nothing wider than the screen
 node tools/e2e/a11y.mjs           # axe-core, WCAG 2.2 A and AA: every site and the planner's busiest states
 # stop the server, then:
-node tools/e2e/agent-check.mjs    # agent path with a scripted model router (32 checks)
+node tools/e2e/agent-check.mjs    # agent path with a scripted model router (33 checks)
 ```
 
 Every push runs all of these, and the challenge's conformance check, on GitHub Actions
@@ -330,6 +338,9 @@ site the way another agentic website would. Other hosts: see
   and is shown as text, as every venue's facts are.
 - The scheduler's visit lengths come from each statement's `visitMinutes`, or a usual length
   for the kind of venue, and it says when it assumed one.
+- A route assumes you can rest at any venue, at any place the survey marks with seats, and
+  halfway along a path with seats. A slope the survey gives no direction for is judged as a
+  climb both ways, and going down is allowed up to 1.5 times the steepest you can climb.
 - Step-by-step directions are only as good as the town's survey. It has no compass
   headings, so they name each street and where it leads, not "turn left".
 - "Who it works for" and "Through your visitors' eyes" check eight common kinds of visitor,

@@ -40,14 +40,18 @@ verdict, journey and time.
 ### Your needs stay with you
 
 - **Tell it once**, on a form or in your own words in the chat: a powered wheelchair 68 cm
-  wide, no steps, a Changing Places toilet, captions, somewhere quiet.
+  wide, no steps, how far you can go before you need to sit down, an accessible toilet with
+  room on its right side, a Changing Places toilet, captions, somewhere quiet.
 - **Plan for everyone coming.** Disabled people rarely go out alone, and a group's needs
   differ: a wheelchair user, a Deaf friend, an autistic child. Add each person by name ("my
   son Sam needs somewhere quiet" works in the chat too). Every verdict, route, day and time
   is then for the whole group; each card says how it works for each of you, and each check
   who it is for. A route must suit everyone, at the slowest member's pace.
-- **Every other site gets a date, nothing more.** Before contacting anyone, a consent card
-  shows the exact request: "Access facts for 2026-12-19, please."
+- **Every other site gets a date, nothing more, and you can check.** Before contacting
+  anyone, a consent card shows the exact request: "Access facts for 2026-12-19, please."
+  "What left this device" lists every request the page sent, with exactly what it carried,
+  and checks its own record: each one a date, or nothing at all, and the seat request you
+  asked for named as the one that carried more.
 
 ### Facts from the venues themselves, checked in code
 
@@ -65,8 +69,10 @@ verdict, journey and time.
 ### The whole day, planned
 
 - **The journeys between venues.** Wrenmouth Streets publishes every path's length,
-  gradient, width, surface, kerbs, steps and that day's works. The planner finds the best
-  route you can use, draws it on a map coloured for you, names any detour ("210 m longer,
+  gradient, width, surface, kerbs, steps, which end is higher, and that day's works. The
+  planner finds the best route you can use for the way you are going (a manual wheelchair
+  climbs to the theatre the long way round and comes back down the steep street), with a
+  bench, a bus shelter or a venue at least as often as you need to rest, draws it on a map coloured for you, names any detour ("210 m longer,
   because Harbour Road east is narrowed to 70 cm this week"), offers a gentler way round a
   hill, suggests a reachable bus stop when nothing works, and gives every journey as steps
   to follow. The town never learns who is asking.
@@ -186,6 +192,10 @@ product has to be accessible itself, so:
 - **Days without dates.** Asking a venue about 28 dates would tell it when you are coming.
   Instead each venue also shares its whole statement, with live wheelchair spaces, and the
   planner works out every date itself.
+- **Routes that need rests.** "Furthest you can go without a rest" was a warning; now it is
+  a constraint. The router searches over (place, distance since the last rest), keeping only
+  labels nothing else beats on both cost and distance, so it finds a route with somewhere to
+  sit often enough, rests only where it must, and says where.
 - **Planning for a group without flattening it.** Merging everyone's needs into one
   "most restrictive" person works for venues, but not for streets: a powered chair and a
   walking frame have different gradient limits and different speeds. The kit keeps the
@@ -199,12 +209,12 @@ product has to be accessible itself, so:
   needs as input. Instead the town publishes its network and the planner routes on your
   device; the town's page-only route check is deliberately not shared with other sites.
 - **Testing without spending tokens.** We wrote a scripted, OpenAI-compatible router and a
-  headless-Chrome check that drives the real runtime through two turns. It runs 32 checks:
+  headless-Chrome check that drives the real runtime through two turns. It runs 33 checks:
   consent before any contact, what each model saw, that only the internal scout agent can
   reach other sites and it saw only the date, that a companion's name reached no other
   site, that the key reached only the router, that venues saw no needs, and that details
   typed in the theatre's window reached no model.
-  Every push runs it on GitHub Actions, with 45 checks of the no-key path and the
+  Every push runs it on GitHub Actions, with 47 checks of the no-key path and the
   challenge's own conformance check, which all seven sites pass.
 
 ## Accomplishments that we're proud of
