@@ -42,7 +42,7 @@ test("the kit's package.json exports every file a site copies, and each module l
   const pkg = JSON.parse(readFileSync(path.join(KIT, "package.json"), "utf8"));
   const kitFiles = readdirSync(KIT).filter(isKitFile).sort();
   assert.deepEqual(Object.keys(pkg.exports).sort(), kitFiles.map(f => `./${f}`));
-  assert.deepEqual(pkg.files.filter(f => f !== "README.md").sort(), kitFiles);
+  assert.deepEqual(pkg.files.filter(f => !["README.md", "CHANGELOG.md"].includes(f)).sort(), kitFiles);
   for (const [key, target] of Object.entries(pkg.exports)) {
     assert.equal(key, target);
     if (key.endsWith(".js")) {
