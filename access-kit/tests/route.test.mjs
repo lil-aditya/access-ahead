@@ -145,3 +145,35 @@ test("whole survey: the network for any date matches the per-date read", async (
   }
   assert.throws(() => AccessRoute.fromSurvey({kit: "street-network/1"}, "2026-12-19"));
 });
+
+test("directions follow the route in order, one step per street, with what each is like", () => {
+  const day = net("2026-12-19");
+  const walker = AccessRoute.leg({mobility: "walking_aid"}, day, "a", "b");
+  assert.ok(walker.steps.length >= 1);
+  assert.equal(walker.steps.map(s => s.lengthM).reduce((a, b) => a + b, 0), walker.distanceM);
+  assert.equal(walker.steps[walker.steps.length - 1].toName, "B");
+  assert.match(walker.steps[walker.steps.length - 1].text, /where you arrive/);
+  assert.match(walker.steps[0].text, /^Go along /);
+  // The long way round for a wheelchair: Long Road is one step, with its seats and slope.
+  const chair = AccessRoute.leg({mobility: "manual_wheelchair", chairWidthCm: 60}, day, "a", "b");
+  const road = chair.steps.find(s => s.name === "Long Road");
+  assert.ok(road, JSON.stringify(chair.steps));
+  assert.equal(road.lengthM, 400);
+  assert.match(road.text, /smooth/);
+  assert.match(road.text, /with seats/);
+  assert.match(road.text, /a slope of 6%/);
+  assert.ok(road.care.some(c => /6%/.test(c)), "the slope is something to take care with for this visitor");
+  // On a day with works, the step says so.
+  const works = AccessRoute.leg({mobility: "walking_aid"}, net("2026-12-20"), "a", "b");
+  const withWorks = AccessRoute.directions(net("2026-12-20"), ["road1", "road2"].map(id => net("2026-12-20").paths.find(p => p.id === id)), "a");
+  assert.match(withWorks[0].text, /Works that day: Scaffolding/);
+  assert.ok(works.steps.length >= 1);
+});
+
+test("slopes are described in words", () => {
+  assert.equal(AccessRoute.slopeText(1), "level");
+  assert.equal(AccessRoute.slopeText(4), "a gentle slope (4%)");
+  assert.equal(AccessRoute.slopeText(7), "a slope of 7%");
+  assert.equal(AccessRoute.slopeText(10), "steep (10%)");
+  assert.equal(AccessRoute.slopeText(null), "slope not measured");
+});

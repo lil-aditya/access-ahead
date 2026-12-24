@@ -345,6 +345,98 @@ export class AccessRoute {
   }
 
   /**
+   * Describe a slope in words: "level", "a gentle slope (3%)", "a slope of 6%", "steep (9%)".
+   */
+  static slopeText(pct) {
+    if (pct === null || pct === undefined) {
+      return "slope not measured";
+    }
+    if (pct <= 2) {
+      return "level";
+    }
+    if (pct <= 5) {
+      return `a gentle slope (${pct}%)`;
+    }
+    if (pct <= 8) {
+      return `a slope of ${pct}%`;
+    }
+    return `steep (${pct}%)`;
+  }
+
+  /**
+   * Turn a route into steps a person can follow, or have read to them: each street walked
+   * in order, joined while the name stays the same, with its length, surface, slope, any
+   * narrow width, kerb or steps, seats, notes and that day's works, and the place it ends at.
+   *
+   * :param net: The network for a date.
+   * :param paths: The route's paths, in order, from shortest() or by id.
+   * :param from: The start place id.
+   * :param limits: The visitor's limits, for what to take care with; optional.
+   * :return: [{name, lengthM, toName, text, care}], in order.
+   */
+  static directions(net, paths, from, limits = null) {
+    const placeName = id => net.places.find(p => p.id === id)?.name || id;
+    const base = name => name.replace(/ \((lower|upper|east|west)\)$/, "");
+    const steps = [];
+    let at = from;
+    for (const p of paths) {
+      const next = p.from === at ? p.to : p.from;
+      const last = steps[steps.length - 1];
+      if (last && last.name === base(p.name)) {
+        last.paths.push(p);
+        last.to = next;
+      } else {
+        steps.push({name: base(p.name), paths: [p], to: next});
+      }
+      at = next;
+    }
+    return steps.map((step, i) => {
+      const ps = step.paths;
+      const lengthM = ps.reduce((n, p) => n + (p.lengthM || 0), 0);
+      const known = key => ps.map(p => p[key]).filter(v => v !== null && v !== undefined);
+      const parts = [];
+      const surfaces = [...new Set(known("surface"))];
+      if (surfaces.length) {
+        parts.push(surfaces.map(x => ({smooth: "smooth", paved: "paved", cobbles: "cobbled", gravel: "gravel", grass: "grass"}[x] || x)).join(" then "));
+      }
+      const gradients = known("gradientPct");
+      parts.push(AccessRoute.slopeText(gradients.length ? Math.max(...gradients) : null));
+      const widths = known("widthCm");
+      if (widths.length && Math.min(...widths) < 120) {
+        parts.push(`${Math.min(...widths)} cm wide at the narrowest`);
+      }
+      const kerbs = known("kerbCm");
+      if (kerbs.length && Math.max(...kerbs) > 0) {
+        parts.push(`a kerb of ${Math.max(...kerbs)} cm`);
+      }
+      const stepsCount = known("steps").reduce((n, v) => n + v, 0);
+      if (stepsCount > 0) {
+        parts.push(`${stepsCount} steps`);
+      }
+      if (ps.some(p => p.seats)) {
+        parts.push("with seats");
+      }
+      const notes = [...new Set(ps.map(p => p.note).filter(Boolean))];
+      const works = [...new Set(ps.flatMap(p => p.works || []))];
+      const care = limits ? [...new Set(ps.flatMap(p => AccessRoute.assess(p, limits).warnings))] : [];
+      const toName = placeName(step.to);
+      const arrive = i === steps.length - 1 ? ", where you arrive" : "";
+      // A square or a park is crossed, and the place at its far side may share its name.
+      const how = toName === step.name
+        ? `across ${step.name} for ${lengthM} m${arrive}`
+        : `along ${step.name} for ${lengthM} m to ${toName}${arrive}`;
+      const extra = [...notes, ...works.map(w => `works that day: ${w}`)];
+      return {
+        name: step.name,
+        lengthM: lengthM,
+        toName: toName,
+        text: `${i === 0 ? "Go" : "Then go"} ${how}: ${parts.join(", ")}.${extra.length ? ` ${extra.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(". ")}.` : ""}`,
+        care: care,
+      };
+    });
+  }
+
+  /**
    * Check the journey between two places for a visitor.
    *
    * :param rawNeeds: The visitor's needs.
@@ -352,8 +444,8 @@ export class AccessRoute {
    * :param from: A place id.
    * :param to: A place id.
    * :return: A leg: verdict ("fits", "partial", "no" or "unknown") with verdictText,
-   *   distance, minutes, the streets it goes by, the path ids (for a map), warnings, a
-   *   detail sentence, an ask for anything not known and, when there is no route, a bus
+   *   distance, minutes, the streets it goes by, the path ids (for a map), step-by-step
+   *   directions, warnings, a detail sentence, an ask for anything not known and, when there is no route, a bus
    *   suggestion.
    */
   static leg(rawNeeds, net, from, to) {
@@ -430,6 +522,7 @@ export class AccessRoute {
       minutes: minutes,
       via: via,
       pathIds: route.paths.map(p => p.id),
+      steps: AccessRoute.directions(net, route.paths, from, limits),
       warnings: [...new Set(warnings)],
       gentler: gentler,
       detail: `${route.lengthM} m, about ${minutes} min, by ${via.join(", ")}.${assumed}`,
