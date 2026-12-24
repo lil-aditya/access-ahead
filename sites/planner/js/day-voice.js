@@ -15,7 +15,7 @@ export class DayVoice {
     const lines = [`Your day out on ${state.dateText}.`];
     if (state.group?.people?.length) {
       const names = state.group.people.map(p => p.who);
-      lines.push(`It is planned for all ${names.length} of you: ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}.`);
+      lines.push(`It is planned for ${names.length === 2 ? "both" : `all ${names.length}`} of you: ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}.`);
     }
     const venues = state.venues || [];
     const legs = Array.isArray(state.route?.legs) ? state.route.legs : [];
@@ -29,7 +29,8 @@ export class DayVoice {
       lines.push(`${when}${v.name}. ${v.overall}.`);
       const no = (v.checks || []).filter(c => c.verdict === "Doesn't work");
       for (const c of no.slice(0, 2)) {
-        lines.push(`${c.label} does not work${c.for?.length ? ` for ${c.for.join(" and ")}` : ""}. ${c.detail}`);
+        const who = (c.for || []).map(w => (w === "You" ? "you" : w));
+        lines.push(`${c.label} does not work${who.length ? ` for ${who.join(" and ")}` : ""}. ${c.detail}`);
       }
       if (no.length > 2) {
         lines.push(`And ${no.length - 2} more ${no.length - 2 === 1 ? "thing does" : "things do"} not work.`);

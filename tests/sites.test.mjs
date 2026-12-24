@@ -567,9 +567,9 @@ test("plain words: the day in short sentences, in order, with what does not work
   };
   const words = DayVoice.words(state);
   assert.equal(words[0], "Your day out on Sat, Jan 9, 2027.");
-  assert.match(words[1], /all 2 of you: You and Sam/);
+  assert.match(words[1], /both of you: You and Sam/);
   assert.ok(words.includes("At 12:30, Saltgrass Café. Doesn't work for you."));
-  assert.ok(words.some(w => /^Changing Places toilet does not work for You\. No Changing Places toilet here\.$/.test(w)));
+  assert.ok(words.some(w => /^Changing Places toilet does not work for you\. No Changing Places toilet here\.$/.test(w)));
   assert.ok(words.some(w => /1 thing is not known\. Ask Saltgrass Café before you go\./.test(w)));
   assert.ok(words.some(w => /^Getting to Wrenmouth Sea Museum: works\. 660 m/.test(w)));
   assert.ok(!words.some(w => w.includes("Gull Street")), "a venue with no facts is left out");

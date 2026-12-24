@@ -1485,7 +1485,7 @@ export class PlannerPage {
       summary.append(el("p", "No needs yet. Add them here, or tell the planner in your own words.", "hint"));
     } else if (this.store.people.length > 1) {
       summary.setAttribute("aria-label", "Everyone's needs");
-      summary.append(el("p", `Planned for all ${inWords(this.store.people.length)} of you: a stop or a journey works only if it works for everyone.`, "hint"));
+      summary.append(el("p", `Planned for ${this.store.people.length === 2 ? "both" : `all ${inWords(this.store.people.length)}`} of you: a stop or a journey works only if it works for everyone.`, "hint"));
       for (const person of this.store.people) {
         const own = AccessMatch.describe(person.needs);
         summary.append(el("p", person.label, "person-needs"));
