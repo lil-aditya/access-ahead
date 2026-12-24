@@ -52,7 +52,7 @@ journey, the best days of the next four weeks and the day's times fill in at onc
 - **Each venue answers from its own code**: measured door widths, floors and whether the
   lift works that day, toilets, hearing loop, quiet times, performances with captioned,
   relaxed, audio-described or signed sessions and wheelchair spaces left, and temporary
-  notices.
+  notices. Its own access page, from the same kit, says who it works for that day.
 - **Code, not the model, checks the match.** The page reads each venue's facts straight
   from the venue's answer, so no AI retypes a measurement and none can invent one. Every need
   gets works, with care, doesn't work, or not known, with the measured reason. Every "not
@@ -193,7 +193,7 @@ sites, including the planner with every answer, map, worked-out day and added ve
   consent before any contact, what each model saw, that only the internal scout agent can
   reach other sites and it saw only the date, that a companion's name reached no other site, that the key reached only the router, that
   venues saw no needs, and that details typed in the theatre's window reached no model.
-  Every push runs it on GitHub Actions, with 42 checks of the no-key path and the
+  Every push runs it on GitHub Actions, with 43 checks of the no-key path and the
   challenge's own conformance check, which all seven sites pass.
 
 ## Accomplishments that we're proud of

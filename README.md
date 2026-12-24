@@ -105,7 +105,8 @@ that collects everyone's disability details is the last thing anyone needs.
    on its own origin. Each publishes its access statement through a shared
    `get_access_facts` read in its action bridge: door widths, floors, lift status on the
    date, toilets, hearing loop, quiet times, sessions with their access features, and
-   temporary notices.
+   temporary notices. Each venue's own access page, from the same kit, also says who it works
+   for that day: eight common kinds of visitor, each described by need.
 3. **Code checks the match.** The planner page receives each venue's facts straight from
    the venue's own code, as the runtime delivers them. No model ever retypes a
    measurement, so no model can invent one. The kit's matching engine gives one verdict
@@ -251,7 +252,7 @@ node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 87 unit tests
 node tools/build-all.mjs --check                                 # the skill's checks, all seven sites
 node tools/serve.mjs &                                           # then, in headless Chrome:
 node tools/e2e/smoke.mjs          # every page loads under its CSP with no console errors
-node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group, steps and plain words (42 checks)
+node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group, steps and plain words, a venue's Who it works for (43 checks)
 node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, the visitors' view, refusals, rows, export and import, its bridge (9 checks)
 node tools/e2e/mobile.mjs         # every site at a phone's width, with nothing wider than the screen
 node tools/e2e/a11y.mjs           # axe-core, WCAG 2.2 A and AA: every site and the planner's busiest states
