@@ -24,7 +24,7 @@ class SiteActions {
   static planStateAction() {
     return {
       name: "get_plan_state",
-      description: "Read the day plan: today's date, the plan's date, the visitor's needs in words, and for each venue its partner tool, page link, time, and, once its facts have arrived, the verdict this page's code worked out for every need (Works, With care, Doesn't work, Not known) with the measured reason, questions to ask, notices, performances and access requests, and the route between each pair of stops (from the street network) with its verdict, length, warnings, a gentler way or a bus, and, once the visitor has pressed Find days that work on the page, the best days in the next four weeks. Changes nothing. Call it before planning, and again after asking venues, in the same turn: venue facts reach this page directly, not through the venue's reply.",
+      description: "Read the day plan: today's date, the plan's date, who is coming and each person's needs in words (the plan is checked for all of them together), and for each venue, including any the visitor added by its address, its time and, once its facts have arrived, the verdict this page's code worked out for every need (Works, With care, Doesn't work, Not known) with the measured reason and who it is for, each person's result, questions to ask, notices, performances and access requests; the route between each pair of stops with its verdict, length, warnings, step-by-step directions, a gentler way or a bus; the planned times with their reasons and where the toilet a visitor needs is, once planned; and the best days in the next four weeks, once the visitor has pressed Find days that work. Changes nothing. Call it before planning, and again after asking venues, in the same turn: venue facts reach this page directly, not through the venue's reply.",
       effect: "read",
       inputSchema: {type: "object", properties: {}, additionalProperties: false},
       execute: () => App.page.getState(),
@@ -44,7 +44,7 @@ class SiteActions {
   static updateNeedsAction() {
     const properties = {
       person: {type: "string", maxLength: 24, description: "Who these needs are for. Leave it out for the visitor. For someone coming with them, the name or label the visitor uses, such as Sam or Dad: they are added to the group. Names stay on this page."},
-      mobility: {type: "string", enum: Object.keys(AccessMatch.MOBILITY), description: "How the visitor gets around."},
+      mobility: {type: "string", enum: Object.keys(AccessMatch.MOBILITY), description: "How this person gets around."},
       chairWidthCm: {type: "integer", minimum: 40, maximum: 150, description: "Width of their wheelchair or scooter in cm, if they said."},
       maxStepCm: {type: "integer", minimum: 0, maximum: 50, description: "Highest single step they can manage in cm; 0 for no steps at all."},
       stairs: {type: "string", enum: Object.keys(AccessMatch.STAIRS), description: "Stairs between floors: yes, few or no."},
