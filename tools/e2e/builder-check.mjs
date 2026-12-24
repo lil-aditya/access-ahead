@@ -45,6 +45,18 @@ try {
     score: document.querySelector("#completeness-text").textContent,
   })`));
   expect(fill.ok && after.toilet === "yes" && after.width === "85", `filling fields as the assistant does updates the form (${after.score})`);
+  // Through the visitors' eyes: eight kinds of visitor, and a narrower door turns wheelchair users away.
+  const eyes = () => browser.evaluate(page, `JSON.stringify({
+    rows: [...document.querySelectorAll("#eyes-list li")].map(li => li.className + "|" + li.querySelector(".eyes-head").textContent),
+    gaps: document.querySelectorAll("#eyes-gaps li").length,
+  })`).then(JSON.parse);
+  const before = await eyes();
+  await browser.evaluate(page, `(await import("./js/builder-page.js")).App.page.setFacts({"entrance.doorWidthCm": 60}), true`);
+  const narrow = await eyes();
+  const chair = rows => rows.find(r => r.includes("Uses a powered wheelchair")) || "";
+  expect(before.rows.length === 8 && before.gaps > 0 && !/eyes-no/.test(chair(before.rows)) && /eyes-no/.test(chair(narrow.rows)),
+    `the Builder shows the statement through eight kinds of visitor's eyes, and a 60 cm door turns wheelchair users away (${chair(narrow.rows)})`);
+  await browser.evaluate(page, `(await import("./js/builder-page.js")).App.page.setFacts({"entrance.doorWidthCm": 82}), true`);
   const refused = JSON.parse(await browser.evaluate(page, `const m = await import("./js/builder-page.js");
     JSON.stringify(m.App.page.setFacts({"entrance.stepFree": false, "entrance.doorWidthCm": 9999}))`));
   const stepFree = await browser.evaluate(page, `document.querySelector("#f-entrance-stepFree").value`);
