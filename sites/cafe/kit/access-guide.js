@@ -4,6 +4,8 @@
 // agents read the very same measured facts. It builds the page with createElement and
 // textContent only, so it works under a strict Content-Security-Policy and Trusted Types.
 
+import { AccessProfiles } from "./access-profiles.js";
+
 /**
  * Renders access facts for people.
  */
@@ -60,7 +62,8 @@ export class AccessGuide {
    *
    * :param container: The element to fill.
    * :param facts: Access facts for one date, from AccessFacts.forDate.
-   * :param options: headingLevel for section headings (default 3).
+   * :param options: headingLevel for section headings (default 3); profiles: false to leave
+   *   out "Who it works for", the facts checked for eight common kinds of visitor.
    */
   static render(container, facts, options = {}) {
     const level = Math.min(6, Math.max(2, options.headingLevel || 3));
@@ -79,6 +82,10 @@ export class AccessGuide {
         notices.append(AccessGuide.el("p", `${notice.text.replace(/[.!]?\s*$/, ".")} Until ${notice.untilText}.`));
       }
       container.append(notices);
+    }
+    // On a day the venue is closed, the marks above already say so.
+    if (options.profiles !== false && facts.open?.isOpen !== false) {
+      container.append(AccessGuide.whoSection(h, facts));
     }
     const grid = AccessGuide.el("div", "", "ag-grid");
     grid.append(
@@ -128,6 +135,40 @@ export class AccessGuide {
       ? `Last checked ${facts.verified.date}${facts.verified.by ? `: ${facts.verified.by}` : ""}. Facts for ${facts.dateText}.`
       : `This venue has not said when these facts were last checked. Facts for ${facts.dateText}.`;
     container.append(footer);
+  }
+
+  /**
+   * Make "Who it works for": the date's facts checked for eight common kinds of visitor,
+   * each described by need, as a planner would check them, with the reason for any that
+   * do not work or are not known.
+   *
+   * :param h: The heading tag.
+   * :param facts: The facts.
+   * :return: The section.
+   */
+  static whoSection(h, facts) {
+    const section = AccessGuide.el("section", "", "ag-who");
+    section.append(AccessGuide.el(h, `Who it works for on ${facts.dateText}`));
+    const list = AccessGuide.el("ul");
+    const result = {works: "works", care: "works, with care", check: "check first", no: "doesn't work", closed: "not open that day"};
+    const kind = {works: "yes", care: "care", check: "unknown", no: "no", closed: "no"};
+    const symbol = {yes: "✓", care: "!", unknown: "?", no: "✗"};
+    for (const view of AccessProfiles.views(facts)) {
+      const li = AccessGuide.el("li");
+      const mark = AccessGuide.el("span", "", `ag-mark ag-${kind[view.overall]}`);
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = symbol[kind[view.overall]];
+      const text = AccessGuide.el("span");
+      text.append(AccessGuide.el("strong", `${view.label}:`), ` ${result[view.overall] || view.overallText}`);
+      const why = view.overall === "check" ? view.unknown[0]?.label : ["no", "care"].includes(view.overall) ? view.issues[0]?.label : null;
+      if (why) {
+        text.append(AccessGuide.el("span", ` (${why.toLowerCase()})`, "ag-who-why"));
+      }
+      li.append(mark, text);
+      list.append(li);
+    }
+    section.append(list, AccessGuide.el("p", "Checked against this guide's facts for common needs. Everyone's needs differ: the facts below are what to go by.", "ag-who-note"));
+    return section;
   }
 
   /**
