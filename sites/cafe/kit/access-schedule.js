@@ -65,7 +65,13 @@ export class AccessSchedule {
   /**
    * What counts against a plan: a journey that does not work counts most.
    */
-  static COST = {legNo: 150, legUnknown: 20, legPartial: 5, notQuiet: 25, missedFeature: 30, waitPerMinute: 0.1, dayPerMinute: 0.02, lunchPerMinute: 0.1, leftOut: 1000};
+  static COST = {legNo: 150, legUnknown: 20, legPartial: 5, notQuiet: 25, missedFeature: 30, waitPerMinute: 0.1, dayPerMinute: 0.02, lunchPerMinute: 0.1, leftOut: 1000, toiletGapPerMinute: 0.05};
+
+  /**
+   * A stretch this long without the toilet a visitor needs costs nothing; beyond it, each
+   * minute counts, so the search spreads the stops that have one through the day.
+   */
+  static TOILET_GAP_OK_MINUTES = 120;
 
   /**
    * Give minutes after midnight for "HH:MM", or null.
@@ -193,6 +199,14 @@ export class AccessSchedule {
         .filter(t => t.a !== null && t.b !== null) : [],
       ...AccessSchedule.windows(facts, wanted),
     };
+    // The toilet this visitor needs, and whether this venue has it: true, false, or null
+    // when it does not say. Undefined when they need none.
+    if (needs.changingPlaces) {
+      prepared.toilet = facts.toilets?.changingPlaces ?? null;
+      prepared.nearestToilet = facts.toilets?.nearestChangingPlaces || null;
+    } else if (needs.accessibleToilet) {
+      prepared.toilet = facts.toilets?.accessible ?? null;
+    }
     const published = facts.venue?.visitMinutes;
     prepared.visitMinutes = Number.isInteger(published) ? published
       : AccessSchedule.VISIT_MINUTES[kind] || AccessSchedule.DEFAULT_VISIT_MINUTES;
@@ -348,7 +362,9 @@ export class AccessSchedule {
         if (options.maxOutHours && out > options.maxOutHours * 60) {
           return;
         }
-        const total = cost + out * AccessSchedule.COST.dayPerMinute;
+        const gap = visits[0].toilet === undefined ? null : AccessSchedule.toiletGaps(visits).longest;
+        const toiletCost = gap ? Math.max(0, gap.minutes - AccessSchedule.TOILET_GAP_OK_MINUTES) * AccessSchedule.COST.toiletGapPerMinute : 0;
+        const total = cost + out * AccessSchedule.COST.dayPerMinute + toiletCost;
         if (!best || total < best.cost) {
           best = {cost: total, visits: visits.slice(), legs: legs.slice()};
         }
@@ -364,7 +380,7 @@ export class AccessSchedule {
             continue;
           }
           const add = c.cost + wait * AccessSchedule.COST.waitPerMinute + (leg ? AccessSchedule.legCost(leg) : 0);
-          visits.push({id: stop.id, name: stop.name, arrive: c.arrive, start: c.start, end: c.end, session: c.session, why: c.why, waitBefore: wait});
+          visits.push({id: stop.id, name: stop.name, arrive: c.arrive, start: c.start, end: c.end, session: c.session, why: c.why, waitBefore: wait, toilet: stop.toilet, nearestToilet: stop.nearestToilet || null});
           if (leg) {
             legs.push(leg);
           }
@@ -457,10 +473,47 @@ export class AccessSchedule {
     }
     const dayStart = best.visits[0].arrive;
     const dayEnd = best.visits[best.visits.length - 1].end;
+    let toilets = null;
+    if (best.visits[0].toilet !== undefined) {
+      const gaps = AccessSchedule.toiletGaps(best.visits);
+      toilets = {
+        need: needs.changingPlaces ? "Changing Places toilet" : "accessible toilet",
+        at: best.visits.filter(v => v.toilet === true).map(v => ({id: v.id, name: v.name, from: time(v.arrive), to: time(v.end)})),
+        notKnown: best.visits.filter(v => v.toilet === null).map(v => v.name),
+        longestGap: gaps.longest ? {...gaps.longest, from: time(gaps.longest.from), to: time(gaps.longest.to)} : null,
+        nearest: best.visits.filter(v => v.toilet !== true && v.nearestToilet).map(v => ({name: v.name, nearest: v.nearestToilet})),
+      };
+    }
     return {
       ok: true, visits: visits, legs: best.legs, left: left, notes: notes, options: options,
-      dayStart: time(dayStart), dayEnd: time(dayEnd), outMinutes: dayEnd - dayStart,
+      dayStart: time(dayStart), dayEnd: time(dayEnd), outMinutes: dayEnd - dayStart, toilets: toilets,
     };
+  }
+
+  /**
+   * Find the stretches of a day away from the toilet the visitor needs: from the first
+   * arrival to the last end, everything outside a visit to a venue that has one, journeys
+   * included. A venue that does not say counts as not having one.
+   *
+   * :param visits: The day's visits in order, times in minutes, each with toilet.
+   * :return: {gaps: [{from, to, minutes, during}], longest}: during names the stops in it.
+   */
+  static toiletGaps(visits) {
+    const gaps = [];
+    const add = (from, to) => {
+      if (to > from) {
+        const during = visits.filter(v => v.toilet !== true && v.arrive < to && v.end > from).map(v => v.name);
+        gaps.push({from: from, to: to, minutes: to - from, during: during});
+      }
+    };
+    let last = visits[0].arrive;
+    for (const v of visits.filter(x => x.toilet === true)) {
+      add(last, v.arrive);
+      last = Math.max(last, v.end);
+    }
+    add(last, visits[visits.length - 1].end);
+    const longest = gaps.reduce((a, g) => (!a || g.minutes > a.minutes ? g : a), null);
+    return {gaps: gaps, longest: longest};
   }
 
   /**

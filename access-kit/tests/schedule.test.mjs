@@ -140,3 +140,40 @@ test("options are checked and times outside the day are refused", () => {
   assert.equal(o.maxOutHours, null);
   assert.equal(AccessSchedule.plan({}, stops(), tenMinutes, {startAfter: "18:00", doneBy: "09:00"}).ok, false);
 });
+
+test("a visitor who needs a Changing Places toilet sees where they are and the longest time without one", () => {
+  const withCp = facts({
+    venue: {id: "museum", name: "Test Museum", kind: "museum", visitMinutes: 90},
+    opening: [{days: ["Sat"], from: "10:00", to: "17:00"}],
+    toilets: {accessible: true, changingPlaces: true},
+  });
+  const cafe = facts({
+    venue: {id: "cafe", name: "Test Café", kind: "cafe", visitMinutes: 60},
+    opening: [{days: ["Sat"], from: "08:30", to: "17:00"}],
+    toilets: {accessible: true, changingPlaces: false, nearestChangingPlaces: "Test Museum, 300 m"},
+  });
+  const day = AccessSchedule.plan({changingPlaces: true}, [
+    {id: "museum", name: "Test Museum", facts: withCp},
+    {id: "cafe", name: "Test Café", facts: cafe},
+    {id: "theatre", name: "Test Theatre", facts: THEATRE, fixed: "19:30"},
+  ], tenMinutes);
+  assert.equal(day.toilets.need, "Changing Places toilet");
+  assert.deepEqual(day.toilets.at.map(t => t.id), ["museum"]);
+  assert.ok(day.toilets.longestGap.minutes > 0);
+  assert.ok(day.toilets.longestGap.during.includes("Test Theatre"));
+  assert.ok(day.toilets.nearest.some(n => n.name === "Test Café" && n.nearest.includes("300 m")));
+  // The museum, the only one with the toilet, goes as late as it can, nearer the evening.
+  const museum = day.visits.find(v => v.id === "museum");
+  const cafeVisit = day.visits.find(v => v.id === "cafe");
+  assert.ok(museum.start > cafeVisit.start, `museum ${museum.start} after café ${cafeVisit.start}`);
+  // With no toilet need, nothing is said about toilets.
+  assert.equal(AccessSchedule.plan({}, stops(), tenMinutes).toilets, null);
+});
+
+test("toilet gaps run from the first arrival to the last end, journeys included", () => {
+  const v = (name, arrive, end, toilet) => ({name, arrive, end, toilet});
+  const {gaps, longest} = AccessSchedule.toiletGaps([v("A", 600, 660, false), v("B", 700, 800, true), v("C", 900, 1000, null)]);
+  assert.deepEqual(gaps.map(g => [g.from, g.to]), [[600, 700], [800, 1000]]);
+  assert.equal(longest.minutes, 200);
+  assert.deepEqual(longest.during, ["C"]);
+});
