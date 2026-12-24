@@ -44,6 +44,14 @@ function el(tag, text = "", className = "") {
 const MARKS = {fits: "✓", partial: "!", no: "✗", unknown: "?"};
 
 /**
+ * Mark a button busy, or not. A disabled button loses keyboard focus, so a busy one stays
+ * enabled, says aria-disabled, and its handler ignores presses until the work is done.
+ */
+function busy(button, on) {
+  button.setAttribute("aria-disabled", on ? "true" : "false");
+}
+
+/**
  * A small count in words, as the buttons say it: "four", "five".
  */
 function inWords(n) {
@@ -193,7 +201,7 @@ export class PlannerPage {
     this.doc.querySelector("#find-days-note").textContent = `Reads each site's whole published facts once (${hosts}) and works out the next four weeks here. It sends nothing at all, not even a date.`;
     this.doc.querySelector("#plan-times-note").textContent = `Works out the best order and times for your stops on this device: each venue's hours and performances, quiet times and sessions you need, the journeys between them at your pace, and a rest between stops. If facts for the day are missing, it first asks the sites (${hosts}), sending each only the date.`;
     const full = VenueDirectory.added.length >= VenueDirectory.MAX_ADDED;
-    this.doc.querySelector("#add-venue-button").disabled = full || this.adding === true;
+    busy(this.doc.querySelector("#add-venue-button"), full || this.adding === true);
     if (full && !this.adding) {
       this.setAddStatus("idle", `You have added ${VenueDirectory.MAX_ADDED} venues, the most a day can hold. Remove one to add another.`);
     }
@@ -216,6 +224,9 @@ export class PlannerPage {
    */
   async addVenueByHand() {
     const input = this.doc.querySelector("#venue-address");
+    if (this.adding) {
+      return;
+    }
     this.adding = true;
     this.renderSiteNotes();
     this.setAddStatus("asking", `Checking ${input.value.trim() || "the address"}…`);
@@ -738,6 +749,9 @@ export class PlannerPage {
    * Read every site's whole published data once, with no AI, and work out the coming days.
    */
   async findDays() {
+    if (this.finder.status === "asking") {
+      return;
+    }
     this.finder.status = "asking";
     this.finder.note = "Reading each site's published facts…";
     this.renderAll();
@@ -765,13 +779,16 @@ export class PlannerPage {
    */
   async showExample() {
     const note = this.doc.querySelector("#try-example-note");
+    if (this.doc.querySelector("#try-example").getAttribute("aria-disabled") === "true") {
+      return;
+    }
     if (!AccessMatch.isEmpty(this.store.needs)) {
       note.textContent = "Your own needs are on the form, so the example would replace them. Press Forget my needs first, or press Find days that work below to see your own best days.";
       this.announce(note.textContent);
       return;
     }
     const button = this.doc.querySelector("#try-example");
-    button.disabled = true;
+    busy(button, true);
     try {
       this.store.set(PlannerPage.EXAMPLE_NEEDS);
       this.writeNeedsForm();
@@ -793,7 +810,7 @@ export class PlannerPage {
       this.announce(note.textContent);
       this.doc.querySelector("#day-heading").scrollIntoView({block: "start"});
     } finally {
-      button.disabled = false;
+      busy(button, false);
     }
   }
 
@@ -828,7 +845,10 @@ export class PlannerPage {
     }
     this.renderAll();
     this.announce(`Your day is now ${AccessFacts.dateText(date)}.`);
-    this.doc.querySelector("#day-heading").scrollIntoView({block: "start"});
+    // The button pressed is rebuilt with the list of days: keep keyboard focus on the day.
+    const heading = this.doc.querySelector("#day-heading");
+    heading.tabIndex = -1;
+    heading.focus();
   }
 
   // ----- Plan the times for me -----
@@ -852,6 +872,9 @@ export class PlannerPage {
    * for the date are asked for first, by hand, sending only the date.
    */
   async planTimesByHand() {
+    if (this.scheduleStatus.status === "asking") {
+      return;
+    }
     this.scheduleStatus = {status: "asking", note: `Working out the times for ${AccessFacts.dateText(this.plan.date)}…`};
     this.renderSchedule();
     let found = this.plan.schedule(this.store.needs, this.scheduleOptions());
@@ -995,7 +1018,7 @@ export class PlannerPage {
     }
     status.textContent = ["asking", "error", "stale"].includes(this.scheduleStatus.status) ? this.scheduleStatus.note : "";
     status.className = `venue-status status-${this.scheduleStatus.status}`;
-    this.doc.querySelector("#plan-times").disabled = this.scheduleStatus.status === "asking";
+    busy(this.doc.querySelector("#plan-times"), this.scheduleStatus.status === "asking");
     box.replaceChildren();
     const day = this.schedule?.day;
     if (!day) {
@@ -1059,7 +1082,15 @@ export class PlannerPage {
         const use = el("button", "Use these times", "primary");
         use.type = "button";
         use.id = "use-times";
-        use.addEventListener("click", () => this.useSchedule());
+        use.addEventListener("click", () => {
+          this.useSchedule();
+          // The button is gone now: keep keyboard focus on the day it planned.
+          const head = this.doc.querySelector("#schedule-result .schedule-head");
+          if (head) {
+            head.tabIndex = -1;
+            head.focus();
+          }
+        });
         actions.append(use, el("p", "Puts each time on its venue's card. You can change any of them there.", "hint"));
       }
       box.append(actions);
@@ -1073,7 +1104,7 @@ export class PlannerPage {
     const status = this.doc.querySelector("#find-status");
     status.textContent = ["asking", "error"].includes(this.finder.status) ? this.finder.note : "";
     status.className = `venue-status status-${this.finder.status}`;
-    this.doc.querySelector("#find-days").disabled = this.finder.status === "asking";
+    busy(this.doc.querySelector("#find-days"), this.finder.status === "asking");
     const box = this.doc.querySelector("#days-result");
     box.replaceChildren();
     if (!this.finder.data) {
@@ -1309,6 +1340,9 @@ export class PlannerPage {
    */
   async checkByHand(venueId) {
     const venue = VenueDirectory.byId(venueId);
+    if (this.plan.stops.get(venueId)?.status === "asking") {
+      return;
+    }
     this.plan.setStatus(venue.id, "asking", `Asking ${venue.host} for its facts for ${AccessFacts.dateText(this.plan.date)}…`);
     this.renderAll();
     try {
@@ -1372,6 +1406,9 @@ export class PlannerPage {
    */
   async checkStreetsByHand() {
     const streets = StreetsSource.get();
+    if (this.plan.streets.status === "asking") {
+      return;
+    }
     this.plan.setStreetsStatus("asking", `Asking ${streets.host} for its street network for ${AccessFacts.dateText(this.plan.date)}…`);
     this.renderAll();
     try {
@@ -1535,7 +1572,7 @@ export class PlannerPage {
     const status = this.doc.querySelector("#route-status");
     status.textContent = ["asking", "error", "declined"].includes(streets.status) ? streets.note : "";
     status.className = `venue-status status-${streets.status}`;
-    this.doc.querySelector("#ask-streets").disabled = streets.status === "asking";
+    busy(this.doc.querySelector("#ask-streets"), streets.status === "asking");
     const map = this.doc.querySelector("#route-map");
     const list = this.doc.querySelector("#route-legs");
     const meta = this.doc.querySelector("#route-meta");
@@ -1637,7 +1674,7 @@ export class PlannerPage {
     if (this.doc.activeElement !== parts.timeInput) {
       parts.timeInput.value = stop.time || "";
     }
-    parts.button.disabled = stop.status === "asking";
+    busy(parts.button, stop.status === "asking");
     parts.status.textContent = stop.status === "asking" || stop.status === "error" || stop.status === "declined" ? stop.note : "";
     parts.status.className = `venue-status status-${stop.status}`;
     parts.result.replaceChildren();
