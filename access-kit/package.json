@@ -15,7 +15,8 @@
     "./access-profiles.js": "./access-profiles.js",
     "./access-route.js": "./access-route.js",
     "./access-schedule.js": "./access-schedule.js",
-    "./access-statement.schema.json": "./access-statement.schema.json"
+    "./access-statement.schema.json": "./access-statement.schema.json",
+    "./street-network.schema.json": "./street-network.schema.json"
   },
   "files": [
     "access-actions.js",
@@ -29,6 +30,7 @@
     "access-route.js",
     "access-schedule.js",
     "access-statement.schema.json",
+    "street-network.schema.json",
     "README.md",
     "CHANGELOG.md"
   ],

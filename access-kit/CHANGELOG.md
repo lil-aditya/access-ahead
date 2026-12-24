@@ -6,6 +6,9 @@ new fields are optional, and a field a version does not know is ignored.
 
 ## 1.2.0
 
+- `street-network.schema.json`: the street network format, `street-network/1`, as a JSON
+  Schema, like the statement's. The project's tests check every statement and network the
+  demo sites publish against both schemas.
 - `access-profiles.js`: a statement through its visitors' eyes. `AccessProfiles.views(facts)`
   checks the facts for a date against eight common kinds of visitor, each described by core
   needs, never a diagnosis; `AccessProfiles.gaps(views)` ranks the unanswered questions by

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:access-statement-kit:street-network:1",
+  "title": "Street network",
+  "description": "A town's, campus's or park's measured paths, in the Access Statement kit's format (street-network/1): places joined by paths, each with its measured length, gradient, width, surface, kerbs and steps, and dated works that change a path for a while. A planner works out routes from it on its visitor's own device. Every measurement is optional: a missing one is reported as not known.",
+  "type": "object",
+  "required": ["kit", "area", "verified", "places", "paths"],
+  "$defs": {
+    "isoDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,60}$" },
+    "surface": { "enum": ["smooth", "paved", "cobbles", "gravel", "grass"] },
+    "coordinate": { "type": "number", "minimum": 0, "maximum": 10000 }
+  },
+  "properties": {
+    "kit": { "const": "street-network/1" },
+    "area": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "description": "Such as Wrenmouth town centre." },
+        "page": { "type": "string", "description": "The area's public page." },
+        "fictional": { "type": "boolean" }
+      }
+    },
+    "verified": {
+      "type": "object",
+      "required": ["date"],
+      "properties": {
+        "date": { "$ref": "#/$defs/isoDate", "description": "When the paths were last surveyed." },
+        "by": { "type": "string", "description": "Who surveyed them, and with what." }
+      }
+    },
+    "places": {
+      "description": "Points the paths join: venues, bus stops, corners. x and y place them on a map, in any unit, larger y further south.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "x", "y"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "x": { "$ref": "#/$defs/coordinate" },
+          "y": { "$ref": "#/$defs/coordinate" },
+          "venue": { "type": "string", "description": "The network name of the venue's own agentic website, when the place is a venue." },
+          "stop": { "type": "boolean", "description": "True for a bus stop." },
+          "lx": { "$ref": "#/$defs/coordinate", "description": "Where a map puts the label, if not next to the point." },
+          "ly": { "$ref": "#/$defs/coordinate" }
+        }
+      }
+    },
+    "paths": {
+      "description": "Walkable and wheelable stretches between two places, either way.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "from", "to"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "description": "The street's name. A name ending in (lower), (upper), (east) or (west) joins its neighbours in directions." },
+          "from": { "$ref": "#/$defs/id" },
+          "to": { "$ref": "#/$defs/id" },
+          "lengthM": { "type": ["number", "null"], "minimum": 0, "maximum": 100000 },
+          "gradientPct": { "type": ["number", "null"], "minimum": 0, "maximum": 100, "description": "The steepest running slope, in percent." },
+          "widthCm": { "type": ["number", "null"], "minimum": 0, "maximum": 10000, "description": "The narrowest clear width." },
+          "surface": { "oneOf": [{ "$ref": "#/$defs/surface" }, { "type": "null" }] },
+          "kerbCm": { "type": ["number", "null"], "minimum": 0, "maximum": 200, "description": "The highest kerb with no dropped kerb." },
+          "steps": { "type": ["integer", "null"], "minimum": 0, "maximum": 1000 },
+          "seats": { "type": "boolean", "description": "True when there are seats to rest on along it." },
+          "note": { "type": "string" },
+          "lx": { "$ref": "#/$defs/coordinate" },
+          "ly": { "$ref": "#/$defs/coordinate" }
+        }
+      }
+    },
+    "works": {
+      "description": "Dated changes to a path, such as a narrowed pavement or a closure. On its dates a work replaces the path's fields it changes.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "from", "to", "change", "text"],
+        "properties": {
+          "id": { "type": "string" },
+          "path": { "$ref": "#/$defs/id" },
+          "from": { "$ref": "#/$defs/isoDate" },
+          "to": { "$ref": "#/$defs/isoDate" },
+          "change": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "closed": { "type": "boolean" },
+              "widthCm": { "type": "number", "minimum": 0, "maximum": 10000 },
+              "kerbCm": { "type": "number", "minimum": 0, "maximum": 200 },
+              "surface": { "$ref": "#/$defs/surface" },
+              "steps": { "type": "integer", "minimum": 0, "maximum": 1000 }
+            }
+          },
+          "text": { "type": "string", "description": "What the work is, in words people read." }
+        }
+      }
+    }
+  }
+}
