@@ -2,13 +2,15 @@
 
 **Plan a day out that works for your body, before you leave home.**
 
+[![Checks](https://github.com/lil-aditya/access-ahead/actions/workflows/checks.yml/badge.svg)](https://github.com/lil-aditya/access-ahead/actions/workflows/checks.yml)
+
 Access Ahead is an open agentic website for disabled people and their companions. You tell
 it what you need once: a 68 cm powered wheelchair, a Changing Places toilet, captions,
 somewhere quiet. It asks each venue's *own* agentic website for its measured access facts
-for the day. It asks the town's streets service for its measured kerbs, slopes, widths
-and roadworks. Then it checks every venue, and every journey between them, against your
-needs **in code, on your device**. Nobody learns anything about you: each site is only asked
-"Access facts for 2026-12-19, please." or "Street network for 2026-12-19, please."
+for the day, and the town's streets service for its kerbs, slopes, widths and roadworks.
+Then it checks every venue, and every journey between them, against your needs **in code,
+on your device**. Nobody learns anything about you: each site is only asked "Access facts
+for 2026-12-19, please." or "Street network for 2026-12-19, please."
 
 Then it plans the day for you: the order of your stops and when to arrive at each, in a quiet
 time if you need quiet, at a relaxed or captioned session if there is one, with the journeys
@@ -17,6 +19,17 @@ It plans for **everyone coming**: a wheelchair user, a Deaf friend and an autist
 keep their own needs, and the day has to work for all of them. And it is not limited to the
 venues it knows: **any venue on the web that publishes its facts with the kit can join your day
 by its address.**
+
+### At a glance
+
+- **Seven agentic websites on seven origins:** the planner, three venues, the town's streets
+  service, a library the planner does not list, and a Builder for venue owners.
+- **Your needs never leave your browser.** Every other site is sent a date, nothing more.
+- **Code decides, not the model:** every verdict, route and time comes from the open
+  Access Statement kit, with the measured reason. "Not known" comes with the question to ask.
+- **Checked on every push:** 87 unit tests, 86 checks in a real browser, zero
+  accessibility findings (axe-core, WCAG 2.2 A and AA, plus 320 px reflow and High Contrast),
+  and the challenge's own conformance check on all seven sites.
 
 ### Try it in a minute
 
@@ -43,7 +56,11 @@ Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.
 [open agentic web specification](https://github.com/cognizant-ai-labs/agentic-web)
 (MVP Profile 0.3).
 
-[![Checks](https://github.com/lil-aditya/access-ahead/actions/workflows/checks.yml/badge.svg)](https://github.com/lil-aditya/access-ahead/actions/workflows/checks.yml)
+**Contents:** [What it looks like](#what-it-looks-like) · [The problem](#the-problem) ·
+[How it works](#how-it-works) · [What's in this repository](#whats-in-this-repository) ·
+[Conformance](#conformance-to-the-open-agentic-web-specification) ·
+[Run it locally](#run-it-locally) · [Tests](#tests) · [Hosting](#hosting) ·
+[Limits, honestly](#limits-honestly) · [Credits](#credits-and-licenses)
 
 ## What it looks like
 
@@ -252,9 +269,9 @@ node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 87 unit tests
 node tools/build-all.mjs --check                                 # the skill's checks, all seven sites
 node tools/serve.mjs &                                           # then, in headless Chrome:
 node tools/e2e/smoke.mjs          # every page loads under its CSP with no console errors
-node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group, steps and plain words, a venue's Who it works for (43 checks)
+node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group, steps and plain words, a venue's Who it works for, keyboard focus (45 checks)
 node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, the visitors' view, refusals, rows, export and import, its bridge (9 checks)
-node tools/e2e/mobile.mjs         # every site at a phone's width, with nothing wider than the screen
+node tools/e2e/mobile.mjs         # every site at 320 px (WCAG reflow), the planner at its busiest, with nothing wider than the screen
 node tools/e2e/a11y.mjs           # axe-core, WCAG 2.2 A and AA: every site and the planner's busiest states
 # stop the server, then:
 node tools/e2e/agent-check.mjs    # agent path with a scripted model router (32 checks)
@@ -299,11 +316,11 @@ site the way another agentic website would. Other hosts: see
 
 - The venues are fictional, and their "booked" wheelchair spaces are seeded. A real venue's
   bridge would read its own booking system.
-- Wrenmouth's streets are a small made-up network of 14 places and 18 paths. The routing
+- Wrenmouth's streets are a small made-up network of 15 places and 19 paths. The routing
   engine works on any network in the same format; a real town would publish its own survey.
 - The theatre keeps access requests in its own site storage; a real box office would
   receive them on its server.
-- Write actions on the planner (`update_needs`, `set_day`, `clear_plan`) run without a
+- Write actions on the planner (`update_needs`, `set_day`, `plan_times`, `clear_plan`) run without a
   dialog, as the skill's runtime does for `write` effects. They only change what the
   visitor sees on the page and can change back there. The one binding action, the seat
   request, is confirmed in the theatre's own window.
@@ -313,6 +330,13 @@ site the way another agentic website would. Other hosts: see
   and is shown as text, as every venue's facts are.
 - The scheduler's visit lengths come from each statement's `visitMinutes`, or a usual length
   for the kind of venue, and it says when it assumed one.
+- Step-by-step directions are only as good as the town's survey. It has no compass
+  headings, so they name each street and where it leads, not "turn left".
+- "Who it works for" and "Through your visitors' eyes" check eight common kinds of visitor,
+  each by core needs. They are a quick guide, not a verdict on any one person: everyone's
+  needs differ, and the planner checks each visitor's own.
+- "Read my day aloud" needs a voice installed on the device; without one it shows the words
+  and says so, rather than sending them to an online voice.
 - The facts observer wraps the runtime's action registry (`engine.actions.execute`) from
   `site.js`. It reads receipts and never changes them, but it depends on that runtime
   interface.
