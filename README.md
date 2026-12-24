@@ -55,6 +55,8 @@ Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.
 | The journeys between stops, from the town's measured streets and that day's works. | **Find days that work**: four weeks worked out on your device, sending nothing. |
 | ![Plan the times for me: the museum at 09:00 in its quiet morning, the café at lunch, the relaxed 14:30 performance, with the journeys between them and a warning that one journey has no usable way that day](docs/screenshots/gallery-times.png) | ![Wrenmouth Library, a venue the planner does not list, added by its address and checked like the others](docs/screenshots/gallery-added.png) |
 | **Plan the times for me**: the order and times worked out on your device, with a reason for each. | **Add a venue by its address**: any venue that publishes the kit's facts can join your day. |
+| ![Step by step directions for two journeys: each street with its length, surface, slope and seats](docs/screenshots/gallery-steps.png) | ![The Builder's Through your visitors' eyes panel: eight kinds of visitor, each with a result and the reason, and the questions to measure next](docs/screenshots/gallery-eyes.png) |
+| **Step by step**: every journey as directions you can follow or have read aloud. | **Through your visitors' eyes**: a venue owner sees who their statement works for, and what to measure next. |
 | ![Wrenmouth Streets' map of measured streets, steps and bus stops](docs/screenshots/gallery-streets.png) | ![The Access Statement Builder with its example venue and completeness score](docs/screenshots/gallery-builder.png) |
 | **Wrenmouth Streets**, the town's streets service. | **The Access Statement Builder**, for venue owners. |
 
@@ -108,13 +110,15 @@ that collects everyone's disability details is the last thing anyone needs.
    the venue's own code, as the runtime delivers them. No model ever retypes a
    measurement, so no model can invent one. The kit's matching engine gives one verdict
    per need, with the measured reason and the question to ask for anything not known.
-4. **The journeys too.** Wrenmouth Streets, the town's own agentic website, publishes its
+4. **The journeys too, step by step.** Wrenmouth Streets, the town's own agentic website, publishes its
    street network for the date: every path's length, gradient, width, surface, kerbs and
    steps, and that day's works. The planner finds, in code, the best route this visitor
    can use between each pair of stops. It names any detour ("210 m longer, because Harbour
    Road east is narrowed to 70 cm this week"), offers a gentler way round a steep hill, and
    when there is no usable route, suggests a bus stop near each end that the visitor can
-   reach. The town never learns who is asking or what they need.
+   reach. Each journey also comes as steps to follow: "Then go along Ropewalk for 320 m to
+   Gull Street, halfway up: smooth, a gentle slope (3%), with seats." The town never learns
+   who is asking or what they need.
 5. **When can I go?** "Find days that work" reads each site's whole published statement
    or survey once, sending nothing at all, not even a date. Then it checks the next four
    weeks on your device: every venue and every journey for each day. It ranks the days by
@@ -136,9 +140,11 @@ that collects everyone's disability details is the last thing anyone needs.
    the others: checked against your needs, routed on the town's streets, planned into your
    times, and asked with the others from then on. Wrenmouth Library is the demo: the planner
    does not list it, and its own page has a link that fills in its address for you.
-8. **Take it with you.** "Add to calendar" saves the day as an `.ics` file. Each stop is
+8. **Take it with you, or hear it.** "Your day in plain words" gives the plan in short
+   sentences, and "Read my day aloud" speaks them with a voice installed on your device only,
+   so the words go to no speech service. "Add to calendar" saves the day as an `.ics` file. Each stop is
    an event with its verdict, what does not work, the questions to ask and the route in
-   from the previous stop. "Print my day" gives a clean sheet to carry. Both are made on
+   from the previous stop, step by step. "Print my day" gives a clean sheet to carry. Both are made on
    your device.
 9. **Plan it together.** "Copy a link to this day" puts the date and the stops' times in the
    address, and never the needs. A companion or carer who opens it adds their own needs and
@@ -160,7 +166,7 @@ sites", and the page calls each site's bridge directly, sending only the date.
 | [`sites/theatre/`](sites/theatre/) | **Gull Street Playhouse**, a venue site (network `gull_street_playhouse`) with performances, wheelchair spaces and a shared access-request write. |
 | [`sites/streets/`](sites/streets/) | **Wrenmouth Streets**, the town's step-free streets service (network `wrenmouth_streets`): map, dated works, a route checker and the measured street network. |
 | [`sites/library/`](sites/library/) | **Wrenmouth Library**, a venue site (network `wrenmouth_library`) that Access Ahead does **not** list. Built only from the kit, it joins a visitor's day when they add it by its address. |
-| [`sites/builder/`](sites/builder/) | **The Access Statement Builder** (network `statement_builder`), for venue owners: measuring tips, a completeness score against the questions visitors ask most, a live preview, import and download; its assistant fills the form from the owner's own words. Shares `check_statement` and `get_measuring_tips` with every site. |
+| [`sites/builder/`](sites/builder/) | **The Access Statement Builder** (network `statement_builder`), for venue owners: measuring tips, a completeness score against the questions visitors ask most, the statement through eight kinds of visitor's eyes with what to measure next, a live preview, import and download; its assistant fills the form from the owner's own words. Shares `check_statement` and `get_measuring_tips` with every site. |
 | [`access-kit/`](access-kit/) | **The Access Statement kit**: schema, facts engine, matching engine, street routing engine, day scheduler, SVG map, actions, access guide. Reusable by any venue, town or planner. |
 | [`tools/`](tools/) | Sync, origin switching, build, a local server that applies `_headers` like a static host, the headless-Chrome checks, and a runner for the challenge's own conformance check. |
 | [`tests/`](tests/) | Node tests for the planner's day logic and the theatre's booking rules. |
@@ -241,12 +247,12 @@ Street."* Then: *"Book a wheelchair space and a companion seat for the 19:30 sho
 ## Tests
 
 ```shell
-node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 80 unit tests
+node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 87 unit tests
 node tools/build-all.mjs --check                                 # the skill's checks, all seven sites
 node tools/serve.mjs &                                           # then, in headless Chrome:
 node tools/e2e/smoke.mjs          # every page loads under its CSP with no console errors
-node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group (40 checks)
-node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, refusals, rows, export and import, its bridge (8 checks)
+node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group, steps and plain words (42 checks)
+node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, the visitors' view, refusals, rows, export and import, its bridge (9 checks)
 node tools/e2e/mobile.mjs         # every site at a phone's width, with nothing wider than the screen
 node tools/e2e/a11y.mjs           # axe-core, WCAG 2.2 A and AA: every site and the planner's busiest states
 # stop the server, then:
