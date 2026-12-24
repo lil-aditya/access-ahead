@@ -8,6 +8,7 @@ import { DayPlan } from "../sites/planner/js/day-plan.js";
 import { DayLink } from "../sites/planner/js/day-link.js";
 import { VenueDirectory } from "../sites/planner/js/venue-directory.js";
 import { VenueAdder } from "../sites/planner/js/venue-adder.js";
+import { NeedsStore } from "../sites/planner/js/needs-store.js";
 import { VenueData as CafeData } from "../sites/cafe/js/venue-data.js";
 import { VenueData as MuseumData } from "../sites/museum/js/venue-data.js";
 import { VenueData as TheatreData } from "../sites/theatre/js/venue-data.js";
@@ -480,4 +481,67 @@ test("add a venue: an added venue's stop is planned, routed and scheduled like t
   } finally {
     VenueDirectory.added = [];
   }
+});
+
+test("who's coming: a group of people, each with their own needs, planned together", () => {
+  const memory = new Map();
+  const storage = {getItem: k => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v), removeItem: k => memory.delete(k)};
+  // An earlier version kept one person's needs as a plain object: that becomes "You".
+  memory.set(NeedsStore.KEY, JSON.stringify({mobility: "powered_wheelchair", chairWidthCm: 68}));
+  const store = new NeedsStore(storage);
+  assert.deepEqual(store.people.map(p => p.label), ["You"]);
+  assert.equal(store.needs.chairWidthCm, 68);
+  assert.equal(store.needs.group, undefined, "alone, the needs are the visitor's own");
+  const sam = store.addPerson("  Sam  ");
+  store.select(sam);
+  store.update({quiet: true});
+  assert.equal(store.person.label, "Sam");
+  assert.equal(store.needs.quiet, true);
+  assert.equal(store.needs.mobility, "powered_wheelchair");
+  assert.equal(store.needs.group.length, 2);
+  assert.throws(() => store.addPerson("sam"), /already in your group/);
+  assert.throws(() => store.addPerson("   "), /Type a name/);
+  // The assistant names a new companion: they are added.
+  const dad = store.updateFor("Dad", {mobility: "walking_aid", maxWalkM: 150});
+  assert.equal(dad.label, "Dad");
+  assert.equal(store.updateFor("me", {captions: true}).index, 0);
+  assert.equal(store.needs.maxWalkM, 150);
+  assert.equal(store.needs.captions, true);
+  // Kept and read back.
+  const again = new NeedsStore(storage);
+  assert.deepEqual(again.people.map(p => p.label), ["You", "Sam", "Dad"]);
+  assert.equal(again.people[1].needs.quiet, true);
+  // Removing the selected person shows the visitor's needs; the visitor cannot be removed.
+  again.select(1);
+  assert.equal(again.removePerson(1), true);
+  assert.equal(again.current, 0);
+  assert.equal(again.removePerson(0), false);
+  again.select(1);
+  assert.equal(again.person.label, "Dad");
+  again.forget();
+  assert.deepEqual(again.people.map(p => p.label), ["You"]);
+  assert.equal(memory.has(NeedsStore.KEY), false);
+});
+
+test("who's coming: a venue and a journey are checked for the whole group", () => {
+  const plan = new DayPlan(TODAY);
+  plan.setDate("2026-12-19");
+  plan.recordFacts("cafe", AccessFacts.forDate(CafeData.statement(), "2026-12-19", {today: TODAY}), "asked by you");
+  plan.recordStreets(AccessRoute.forDate(StreetsData.network(TODAY), "2026-12-19", {today: TODAY}), "asked by you");
+  const store = new NeedsStore(null);
+  store.select(store.addPerson("Gran"));
+  store.update({changingPlaces: true});
+  // The café works for the visitor alone, but not for Gran: so not for the group.
+  assert.notEqual(plan.evaluate(store.people[0].needs, "cafe").result.overall, "no");
+  assert.equal(plan.evaluate(store.needs, "cafe").result.overall, "no");
+  store.select(0);
+  store.update({mobility: "manual_wheelchair", chairWidthCm: 64});
+  plan.recordFacts("theatre", AccessFacts.forDate(TheatreData.statement(), "2026-12-19", {today: TODAY}), "asked by you");
+  plan.setTime("cafe", "12:30");
+  plan.setTime("theatre", "19:30");
+  const alone = plan.legs(store.people[0].needs).legs[0];
+  store.select(1);
+  store.update({mobility: "walking_aid"});
+  const together = plan.legs(store.needs).legs[0];
+  assert.ok(together.minutes >= alone.minutes, "the group goes at the slowest pace");
 });
