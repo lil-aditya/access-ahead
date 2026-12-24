@@ -146,6 +146,18 @@ export class StreetsPage {
       }
       box.append(ul);
     }
+    if (leg.steps?.length) {
+      box.append(el("p", "Step by step", "route-steps-title"));
+      const ol = el("ol", "", "route-steps");
+      for (const step of leg.steps) {
+        const li = el("li", step.text);
+        if (step.care.length) {
+          li.append(el("strong", ` Take care: ${step.care.join("; ")}.`));
+        }
+        ol.append(li);
+      }
+      box.append(ol);
+    }
     if (leg.gentler) {
       box.append(el("p", leg.gentler.text, "route-gentler"));
     }

@@ -158,6 +158,8 @@ body > dialog button { margin-right: 8px; }
 .v-no { background: #fbe6e4; color: #7f1a14; }
 .v-unknown { background: #ebe9f8; color: #352f72; }
 .route-warnings { padding-left: 20px; }
+.route-steps-title { margin: 10px 0 4px; font-weight: 700; }
+.route-steps { margin: 0 0 10px; padding-left: 22px; display: grid; gap: 4px; }
 .route-gentler { border-left: 5px solid #136f3a; padding: 6px 12px; background: #f0f8f2; }
 .route-bus { border-left: 5px solid #0f5e5a; padding: 6px 12px; background: #eef6f5; font-weight: 700; }
 .route-ask { border-left: 5px dashed #4f4a8c; padding: 6px 12px; }
