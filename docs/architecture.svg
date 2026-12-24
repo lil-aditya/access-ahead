@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">How Access Ahead works on the open agentic web</title>
+  <desc id="d">The visitor's browser holds the group's needs and runs every agent on the visitor's own AI key. A scout agent sends only a date to five other agentic websites: three venues, the town's streets service and a library the visitor added by its address. Each answers with measured, dated facts from its own code. Code on the page checks each venue per person, every journey at the group's pace, and plans the day's times. Venue owners publish their facts with the Access Statement Builder.</desc>
+  <defs>
+    <marker id="to" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#2b3a8f"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#136f3a"/></marker>
+    <marker id="up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a5300"/></marker>
+  </defs>
+  <rect width="1280" height="780" fill="#ffffff"/>
+
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#14172b">Access Ahead on the open agentic web</text>
+  <text x="40" y="82" font-size="17" fill="#474b63">Seven sites on seven origins. Your needs stay in your browser; every other site gets only a date.</text>
+
+  <!-- The visitor's browser -->
+  <rect x="40" y="104" width="610" height="570" rx="18" fill="#f4f5fa" stroke="#2b3a8f" stroke-width="3"/>
+  <text x="66" y="140" font-size="21" font-weight="700" fill="#1d2866">Your browser, on Access Ahead</text>
+
+  <rect x="66" y="158" width="558" height="92" rx="12" fill="#ffffff" stroke="#d4d7e6" stroke-width="2"/>
+  <text x="86" y="188" font-size="18" font-weight="700" fill="#14172b">Who's coming: each person's own needs</text>
+  <text x="86" y="214" font-size="15" fill="#474b63">A 68 cm powered wheelchair, a Changing Places toilet; Sam: somewhere quiet.</text>
+  <text x="86" y="236" font-size="15" fill="#474b63">Kept on this device. Never sent to a venue, a town or the scout.</text>
+
+  <rect x="66" y="266" width="558" height="114" rx="12" fill="#ffffff" stroke="#d4d7e6" stroke-width="2"/>
+  <text x="86" y="296" font-size="18" font-weight="700" fill="#14172b">Two agents, run here on your own AI key</text>
+  <text x="86" y="322" font-size="15" fill="#474b63">The planner talks to you and acts on this page. It hands only a date</text>
+  <text x="86" y="345" font-size="15" fill="#474b63">to the scout, the one agent that may contact other sites, each after</text>
+  <text x="86" y="368" font-size="15" fill="#474b63">you approve a card that shows the exact words it will send.</text>
+
+  <rect x="66" y="396" width="558" height="190" rx="12" fill="#ffffff" stroke="#d4d7e6" stroke-width="2"/>
+  <text x="86" y="426" font-size="18" font-weight="700" fill="#14172b">Code, not the model, decides: the open kit</text>
+  <rect x="86" y="442" width="518" height="38" rx="8" fill="#e7f3ec"/>
+  <text x="100" y="467" font-size="15" fill="#0f5a2f"><tspan font-weight="700">AccessMatch</tspan>  each venue, for each person, with the measured reason</text>
+  <rect x="86" y="488" width="518" height="38" rx="8" fill="#e7f3ec"/>
+  <text x="100" y="513" font-size="15" fill="#0f5a2f"><tspan font-weight="700">AccessRoute</tspan>  every journey, kerbs and slopes, at the group's pace</text>
+  <rect x="86" y="534" width="518" height="38" rx="8" fill="#e7f3ec"/>
+  <text x="100" y="559" font-size="15" fill="#0f5a2f"><tspan font-weight="700">AccessSchedule</tspan>  the day's times: quiet times, toilets, rests</text>
+
+  <rect x="66" y="602" width="558" height="52" rx="12" fill="#1d2866"/>
+  <text x="86" y="634" font-size="15" font-weight="700" fill="#ffffff">Works, with care, doesn't work, or not known, with the question to ask</text>
+
+  <!-- What crosses -->
+  <text x="712" y="130" font-size="14" font-weight="700" fill="#2b3a8f" text-anchor="middle">a date</text>
+  <text x="712" y="173" font-size="14" font-weight="700" fill="#136f3a" text-anchor="middle">facts</text>
+
+  <!-- The other sites -->
+  <g font-size="15" fill="#474b63">
+    <rect x="780" y="104" width="460" height="82" rx="12" fill="#ffffff" stroke="#2b3a8f" stroke-width="2"/>
+    <text x="800" y="135" font-size="18" font-weight="700" fill="#14172b">Saltgrass Café</text>
+    <text x="800" y="161">Door widths, toilets, quiet hour, on its own origin</text>
+    <rect x="780" y="200" width="460" height="82" rx="12" fill="#ffffff" stroke="#2b3a8f" stroke-width="2"/>
+    <text x="800" y="231" font-size="18" font-weight="700" fill="#14172b">Wrenmouth Sea Museum</text>
+    <text x="800" y="257">Floors, a lift repair notice, quiet mornings</text>
+    <rect x="780" y="296" width="460" height="82" rx="12" fill="#ffffff" stroke="#2b3a8f" stroke-width="2"/>
+    <text x="800" y="327" font-size="18" font-weight="700" fill="#14172b">Gull Street Playhouse</text>
+    <text x="800" y="353">Captioned and relaxed shows; seats you book in its own window</text>
+    <rect x="780" y="392" width="460" height="82" rx="12" fill="#ffffff" stroke="#2b3a8f" stroke-width="2"/>
+    <text x="800" y="423" font-size="18" font-weight="700" fill="#14172b">Wrenmouth Streets</text>
+    <text x="800" y="449">Every path's kerbs, slopes, widths and that day's works</text>
+    <rect x="780" y="488" width="460" height="82" rx="12" fill="#ffffff" stroke="#2b3a8f" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="800" y="519" font-size="18" font-weight="700" fill="#14172b">Wrenmouth Library</text>
+    <text x="800" y="545">Not listed by the planner: you add it by its address</text>
+  </g>
+
+  <!-- Arrows: a date out, facts back -->
+  <g stroke-width="2.5" fill="none">
+    <path d="M650 139 H772" stroke="#2b3a8f" marker-end="url(#to)"/>
+    <path d="M778 153 H658" stroke="#136f3a" marker-end="url(#back)"/>
+    <path d="M650 235 H772" stroke="#2b3a8f" marker-end="url(#to)"/>
+    <path d="M778 249 H658" stroke="#136f3a" marker-end="url(#back)"/>
+    <path d="M650 331 H772" stroke="#2b3a8f" marker-end="url(#to)"/>
+    <path d="M778 345 H658" stroke="#136f3a" marker-end="url(#back)"/>
+    <path d="M650 427 H772" stroke="#2b3a8f" marker-end="url(#to)"/>
+    <path d="M778 441 H658" stroke="#136f3a" marker-end="url(#back)"/>
+    <path d="M650 523 H772" stroke="#2b3a8f" marker-end="url(#to)" stroke-dasharray="6 5"/>
+    <path d="M778 537 H658" stroke="#136f3a" marker-end="url(#back)" stroke-dasharray="6 5"/>
+  </g>
+
+  <!-- The Builder -->
+  <rect x="780" y="596" width="460" height="68" rx="12" fill="#fdf5e6" stroke="#8a5300" stroke-width="2"/>
+  <text x="800" y="625" font-size="18" font-weight="700" fill="#14172b">Access Statement Builder</text>
+  <text x="800" y="650" font-size="15" fill="#474b63">Venue owners measure and publish their facts in an afternoon</text>
+  <path d="M1010 594 V578" stroke="#8a5300" stroke-width="2.5" fill="none" marker-end="url(#up)"/>
+
+  <!-- The promise -->
+  <rect x="40" y="690" width="1200" height="62" rx="14" fill="#136f3a"/>
+  <text x="640" y="728" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">Needs, names and keys never reach a venue. Each site answers from its own code, in your browser.</text>
+</svg>
