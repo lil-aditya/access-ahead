@@ -11,6 +11,8 @@ import { VenueAdder } from "../sites/planner/js/venue-adder.js";
 import { NeedsStore } from "../sites/planner/js/needs-store.js";
 import { DayVoice } from "../sites/planner/js/day-voice.js";
 import { BridgeCheck } from "../sites/planner/js/bridge-check.js";
+import { validate } from "../access-kit/tests/schema-lite.mjs";
+import { readFileSync } from "node:fs";
 import { VenueData as CafeData } from "../sites/cafe/js/venue-data.js";
 import { VenueData as MuseumData } from "../sites/museum/js/venue-data.js";
 import { VenueData as TheatreData } from "../sites/theatre/js/venue-data.js";
@@ -591,4 +593,14 @@ test("a site that cannot be asked is explained in plain words", () => {
   assert.match(BridgeCheck.reason(new Error("Action bridge unavailable. Check framing policy, callerOrigins and login; no action was sent."), "b.example"), /did not open its action bridge/);
   assert.match(BridgeCheck.reason(new Error("Action response timed out; outcome unknown."), "c.example"), /did not answer in time/);
   assert.equal(BridgeCheck.reason(new Error("b.example does not share get_access_facts with this site."), "b.example"), "b.example does not share get_access_facts with this site.");
+});
+
+test("every statement and street network the sites publish fits the kit's published schemas", () => {
+  const schema = name => JSON.parse(readFileSync(new URL(`../access-kit/${name}`, import.meta.url), "utf8"));
+  const statementSchema = schema("access-statement.schema.json");
+  for (const data of [CafeData, MuseumData, TheatreData, LibraryData]) {
+    assert.deepEqual(validate(statementSchema, data.statement()), [], data.VENUE.name);
+  }
+  assert.deepEqual(validate(statementSchema, EXAMPLE), [], "the Builder's example");
+  assert.deepEqual(validate(schema("street-network.schema.json"), StreetsData.network(TODAY)), [], "Wrenmouth's streets");
 });
