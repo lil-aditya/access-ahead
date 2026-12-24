@@ -43,6 +43,7 @@ class SiteActions {
 
   static updateNeedsAction() {
     const properties = {
+      person: {type: "string", maxLength: 24, description: "Who these needs are for. Leave it out for the visitor. For someone coming with them, the name or label the visitor uses, such as Sam or Dad: they are added to the group. Names stay on this page."},
       mobility: {type: "string", enum: Object.keys(AccessMatch.MOBILITY), description: "How the visitor gets around."},
       chairWidthCm: {type: "integer", minimum: 40, maximum: 150, description: "Width of their wheelchair or scooter in cm, if they said."},
       maxStepCm: {type: "integer", minimum: 0, maximum: 50, description: "Highest single step they can manage in cm; 0 for no steps at all."},
@@ -54,7 +55,7 @@ class SiteActions {
     }
     return {
       name: "update_needs",
-      description: "Call it only when the visitor tells you about their access needs. Pass only what they said; every other need stays as it is. Updates the needs form on this page, which they can change there. Needs stay on this page and are never sent to venues. Returns the needs in words.",
+      description: "Call it only when the visitor tells you about their access needs, or those of someone coming with them (then set person, one call per person). Pass only what they said; every other need stays as it is. Updates the needs form on this page, which they can change there. Needs and names stay on this page and are never sent to venues. The plan is checked for everyone together. Returns the needs in words.",
       effect: "write",
       inputSchema: {type: "object", additionalProperties: false, properties: properties},
       execute: args => App.page.updateNeeds(args),
