@@ -88,7 +88,7 @@ export class VenueAdder {
     }
     let raw;
     try {
-      raw = await BridgeCheck.fetchFacts(site, date);
+      raw = await BridgeCheck.fetchFacts(site, date, "You pressed Add");
     } catch (error) {
       throw new Error(/does not share|publishes no action bridge/.test(error.message)
         ? `${site.host} does not share access facts with other sites, so it cannot join a plan.`

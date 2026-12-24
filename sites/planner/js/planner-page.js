@@ -15,6 +15,7 @@ import { NeedsStore } from "./needs-store.js";
 import { DayPlan } from "./day-plan.js";
 import { BridgeCheck } from "./bridge-check.js";
 import { DayFinder } from "./day-finder.js";
+import { Outbox } from "./outbox.js";
 import { SITES } from "../config.js";
 import { el, busy, inWords, counted, MARKS } from "./page-helpers.js";
 import { AddedVenues } from "./panels/added-venues.js";
@@ -127,6 +128,8 @@ export class PlannerPage {
     this.doc.querySelector("#find-weekends").addEventListener("change", () => this.renderAll());
     this.doc.querySelector("#ask-streets-note").textContent = `Contacts ${streets.host} and sends only the date. The route is worked out here.`;
     this.buildCards();
+    Outbox.onChange(() => this.renderOutbox());
+    this.renderOutbox();
     this.renderAll();
     this.openSharedDay(window.location.hash);
     this.openAddLink(window.location.hash);
@@ -348,6 +351,7 @@ export class PlannerPage {
       }),
       route: this.routeState(),
       plannedTimes: this.scheduleSummary(),
+      sentFromThisDevice: Outbox.summary().text,
       daysThatWork: this.finder.rows
         ? (() => {
           const best = DayFinder.best(this.finder.rows);
@@ -399,6 +403,10 @@ export class PlannerPage {
    * :param event: {origin, name, args, status, result}.
    */
   receive(event) {
+    const partner = event.origin === StreetsSource.get().origin ? StreetsSource.get() : VenueDirectory.byOrigin(event.origin);
+    if (partner) {
+      Outbox.record({to: partner.host, site: partner.name, action: event.name, sent: event.args, why: "The assistant asked, after you agreed on its card"});
+    }
     if (event.origin === StreetsSource.get().origin) {
       this.receiveStreets(event);
       return;
@@ -526,7 +534,7 @@ export class PlannerPage {
    *
    * :param venueId: The venue.
    */
-  async checkByHand(venueId) {
+  async checkByHand(venueId, why = "You pressed Ask on its card") {
     const venue = VenueDirectory.byId(venueId);
     if (this.plan.stops.get(venueId)?.status === "asking") {
       return;
@@ -534,7 +542,7 @@ export class PlannerPage {
     this.plan.setStatus(venue.id, "asking", `Asking ${venue.host} for its facts for ${AccessFacts.dateText(this.plan.date)}…`);
     this.renderAll();
     try {
-      const raw = await BridgeCheck.fetchFacts(venue, this.plan.date);
+      const raw = await BridgeCheck.fetchFacts(venue, this.plan.date, why);
       if (raw?.ok === false) {
         this.plan.setStatus(venue.id, "error", raw.reason);
       } else {
@@ -547,7 +555,8 @@ export class PlannerPage {
   }
 
   async askAllByHand() {
-    await Promise.all([...VenueDirectory.all().map(v => this.checkByHand(v.id)), this.checkStreetsByHand()]);
+    const why = "You pressed Ask all sites";
+    await Promise.all([...VenueDirectory.all().map(v => this.checkByHand(v.id, why)), this.checkStreetsByHand(why)]);
   }
 
   /**
@@ -592,7 +601,7 @@ export class PlannerPage {
   /**
    * Ask the streets service by hand, with no AI.
    */
-  async checkStreetsByHand() {
+  async checkStreetsByHand(why = "You pressed Ask on the streets card") {
     const streets = StreetsSource.get();
     if (this.plan.streets.status === "asking") {
       return;
@@ -600,7 +609,7 @@ export class PlannerPage {
     this.plan.setStreetsStatus("asking", `Asking ${streets.host} for its street network for ${AccessFacts.dateText(this.plan.date)}…`);
     this.renderAll();
     try {
-      const raw = await BridgeCheck.fetchStreets(streets, this.plan.date);
+      const raw = await BridgeCheck.fetchStreets(streets, this.plan.date, why);
       if (raw?.ok === false) {
         this.plan.setStreetsStatus("error", raw.reason);
       } else {
@@ -613,6 +622,26 @@ export class PlannerPage {
   }
 
   // ----- Rendering -----
+
+  /**
+   * Show what left this device: the page's own check of its record first, then each
+   * request with its time, the site, what was sent and why.
+   */
+  renderOutbox() {
+    const summary = Outbox.summary();
+    const line = this.doc.querySelector("#outbox-summary");
+    line.textContent = summary.text;
+    line.classList.toggle("has-other", !summary.onlyDates);
+    this.doc.querySelector("#outbox-count").textContent = String(summary.count);
+    const list = this.doc.querySelector("#outbox-list");
+    list.replaceChildren();
+    for (const entry of Outbox.entries) {
+      const li = el("li");
+      const time = new Date(entry.at).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+      li.append(el("strong", `${time}, ${entry.site}`), ` (${entry.to}): ${entry.action}, sent `, el("code", JSON.stringify(entry.sent)), `. ${entry.why}.`);
+      list.append(li);
+    }
+  }
 
   announce(text) {
     const live = this.doc.querySelector("#plan-live");

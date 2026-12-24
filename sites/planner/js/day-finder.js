@@ -35,8 +35,8 @@ export class DayFinder {
     const venues = VenueDirectory.all();
     const streets = StreetsSource.get();
     const settled = await Promise.allSettled([
-      ...venues.map(v => BridgeCheck.call(v, "get_access_statement", {})),
-      BridgeCheck.call(streets, "get_street_survey", {}),
+      ...venues.map(v => BridgeCheck.call(v, "get_access_statement", {}, "Find days that work")),
+      BridgeCheck.call(streets, "get_street_survey", {}, "Find days that work"),
     ]);
     const data = {venues: {}, survey: null, errors: []};
     venues.forEach((v, i) => {

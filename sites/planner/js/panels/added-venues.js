@@ -113,6 +113,6 @@ export class AddedVenues {
       const stop = this.plan.stops.get(v.id);
       return stop && stop.status !== "asking" && (!stop.facts || stop.facts.date !== this.plan.date);
     });
-    await Promise.all(waiting.map(v => this.checkByHand(v.id)));
+    await Promise.all(waiting.map(v => this.checkByHand(v.id, "Asked with the other sites, as you agreed when you added it")));
   }
 }

@@ -239,6 +239,15 @@
           <div id="route-map" class="route-map" hidden></div>
           <ol id="route-legs" class="checks legs"></ol>
         </section>
+        <section id="outbox-panel" class="panel outbox" aria-labelledby="outbox-heading">
+          <h3 id="outbox-heading">What left this device</h3>
+          <p class="hint">Every request this page has sent to another website since you opened it, with exactly what was in it, checked by the page itself. Each request also loads that site's public files, which carry nothing about you. What you type in the chat goes to the AI provider you chose, with your key, and to no one else.</p>
+          <p id="outbox-summary" class="outbox-summary" role="status"></p>
+          <details id="outbox-details">
+            <summary>Every request (<span id="outbox-count">0</span>)</summary>
+            <ol id="outbox-list" class="outbox-list"></ol>
+          </details>
+        </section>
       </section>
     </div>
 

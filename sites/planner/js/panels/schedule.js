@@ -38,8 +38,8 @@ export class Schedule {
       this.scheduleStatus = {status: "asking", note: "Asking the sites for the day's facts first, with only the date…"};
       this.renderSchedule();
       await Promise.all([
-        ...found.missing.map(id => this.checkByHand(id)),
-        ...(found.streets ? [] : [this.checkStreetsByHand()]),
+        ...found.missing.map(id => this.checkByHand(id, "Plan the times for me needed its facts for the day")),
+        ...(found.streets ? [] : [this.checkStreetsByHand("Plan the times for me needed the streets for the day")]),
       ]);
       found = this.plan.schedule(this.store.needs, this.scheduleOptions());
     }

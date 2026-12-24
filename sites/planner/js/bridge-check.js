@@ -4,6 +4,7 @@
 // get_street_network, with only the date. It uses the same bridge client the agent runtime
 // uses for partner sites (runtime/action-transport.js).
 import { ActionBridgeClient, sameOriginAsset } from "../runtime/action-transport.js";
+import { Outbox } from "./outbox.js";
 
 export class BridgeCheck {
   /**
@@ -11,11 +12,12 @@ export class BridgeCheck {
    *
    * :param site: The site, with origin and host.
    * :param action: The shared read's name.
-   * :param args: Its arguments.
+   * :param args: Its arguments: all that is sent.
+   * :param why: Why it is sent, in words, for the page's record of what left the device.
    * :return: The raw value the site's code returned. Sanitize before use.
    * :raises Error: When the site's files or bridge cannot be reached, or it does not share the read.
    */
-  static async call(site, action, args) {
+  static async call(site, action, args, why = "Asked by this page") {
     const base = `${site.origin}/`;
     // A public file: no cookies or credentials go with it.
     const response = await fetch(new URL("agent-manifest.json", base), {credentials: "omit"});
@@ -33,6 +35,7 @@ export class BridgeCheck {
       if (!Array.isArray(catalog) || !catalog.some(a => a.name === action && a.effect === "read")) {
         throw new Error(`${site.host} does not share ${action} with this site.`);
       }
+      Outbox.record({to: site.host, site: site.name || manifest.brand || site.host, action: action, sent: args, why: why});
       return await client.request("execute", {name: action, args: args, requestId: crypto.randomUUID()});
     } finally {
       client.dispose();
@@ -63,14 +66,14 @@ export class BridgeCheck {
   /**
    * Fetch a venue's access facts for a date.
    */
-  static fetchFacts(venue, date) {
-    return BridgeCheck.call(venue, "get_access_facts", {date: date});
+  static fetchFacts(venue, date, why) {
+    return BridgeCheck.call(venue, "get_access_facts", {date: date}, why);
   }
 
   /**
    * Fetch the town's street network for a date.
    */
-  static fetchStreets(streets, date) {
-    return BridgeCheck.call(streets, "get_street_network", {date: date});
+  static fetchStreets(streets, date, why) {
+    return BridgeCheck.call(streets, "get_street_network", {date: date}, why);
   }
 }

@@ -282,6 +282,15 @@ body > dialog button { margin-right: 8px; }
 .added-tag { background: #e8eaf6; color: var(--brand-dark); border-radius: 999px; padding: 2px 10px; font-size: 0.85rem; font-weight: 700; }
 .remove-venue { min-height: 36px; padding: 4px 12px; font-size: 0.92rem; }
 
+/* What left this device. */
+.outbox { display: grid; gap: 8px; margin-top: 16px; }
+.outbox h3 { margin: 0; }
+.outbox-summary { margin: 0; font-weight: 700; padding: 8px 12px; border-left: 5px solid var(--fits); background: #eef7f1; border-radius: 6px; }
+.outbox-summary.has-other { border-left-color: var(--partial); background: #fdf5e8; }
+.outbox details summary { cursor: pointer; font-weight: 700; color: var(--brand); }
+.outbox-list { margin: 6px 0 0; padding-left: 22px; display: grid; gap: 6px; font-size: 0.95rem; }
+.outbox-list code { overflow-wrap: anywhere; }
+
 /* Plan the times for me. */
 .scheduler { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
 .scheduler h3 { margin: 0; font-size: 1.15rem; }
@@ -312,7 +321,7 @@ body > dialog button { margin-right: 8px; }
 /* Print my day: the plan only, as a sheet to carry. */
 @media print {
   body { background: #fff; font-size: 12pt; }
-  .site-header, .hero, .needs-panel, .finder, .scheduler, .add-venue, .remove-venue, .ask-all-row, .export-row, .venue-ask, .date-row,
+  .site-header, .hero, .needs-panel, .finder, .scheduler, .add-venue, .remove-venue, .outbox, .ask-all-row, .export-row, .venue-ask, .date-row,
   #assistant, #how, #venues, .site-footer, .guide-link, .copy-button, .skip-link, #plan-live { display: none !important; }
   .planner-grid { display: block; padding: 0; }
   :focus, :focus-visible { outline: none !important; box-shadow: none !important; }
