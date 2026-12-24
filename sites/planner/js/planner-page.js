@@ -137,6 +137,7 @@ export class PlannerPage {
     }
     this.doc.querySelector("#ask-streets").addEventListener("click", () => this.checkStreetsByHand());
     this.doc.querySelector("#find-days").addEventListener("click", () => this.findDays());
+    this.doc.querySelector("#try-example").addEventListener("click", () => this.showExample());
     this.doc.querySelector("#plan-times").addEventListener("click", () => this.planTimesByHand());
 
     this.doc.querySelector("#export-ics").addEventListener("click", () => this.downloadCalendar());
@@ -567,6 +568,51 @@ export class PlannerPage {
     this.announce(!best.length ? "No days to show." : best[0].closest
       ? `No day works for everything. The closest is ${best[0].dateText}.`
       : `The best day is ${best[0].dateText}: ${best[0].overallText.toLowerCase()}.`);
+  }
+
+  /**
+   * The example a first-time visitor, or a judge, can try in one press.
+   */
+  static EXAMPLE_NEEDS = {mobility: "powered_wheelchair", chairWidthCm: 68, accessibleToilet: true, changingPlaces: true, quiet: true, companion: true};
+
+  /**
+   * Show the whole planner working in one press, with no key: example needs, every site's
+   * published facts read once, the best day of the next four weeks, its verdicts and routes,
+   * and its times planned. A visitor's own needs are never replaced: with needs on the form,
+   * the button asks them to forget them first.
+   */
+  async showExample() {
+    const note = this.doc.querySelector("#try-example-note");
+    if (!AccessMatch.isEmpty(this.store.needs)) {
+      note.textContent = "Your own needs are on the form, so the example would replace them. Press Forget my needs first, or press Find days that work below to see your own best days.";
+      this.announce(note.textContent);
+      return;
+    }
+    const button = this.doc.querySelector("#try-example");
+    button.disabled = true;
+    try {
+      this.store.set(PlannerPage.EXAMPLE_NEEDS);
+      this.writeNeedsForm();
+      note.textContent = "Reading each site's published facts…";
+      await this.findDays();
+      const best = DayFinder.best(this.finder.rows || []);
+      if (!best.length) {
+        note.textContent = this.finder.note || "The sites could not be read. Try again in a moment.";
+        return;
+      }
+      this.planDay(best[0].date);
+      const found = this.plan.schedule(this.store.needs, {keepTimes: false, startAfter: "09:00"});
+      this.keepSchedule(found, false);
+      if (found.day?.ok) {
+        this.useSchedule();
+      }
+      this.renderAll();
+      note.textContent = `The example is filled in for ${AccessFacts.dateText(best[0].date)}: each venue's verdict, the routes and the times are below. Press Forget my needs to start your own.`;
+      this.announce(note.textContent);
+      this.doc.querySelector("#day-heading").scrollIntoView({block: "start"});
+    } finally {
+      button.disabled = false;
+    }
   }
 
   /**
