@@ -15,7 +15,7 @@ node tools/e2e/live-check.mjs
 Remove-Item Env:LIVE_KEY
 ```
 
-It runs the planner's two demo turns on a real model and should end with `ALL 13 PASSED`.
+It runs the video's two chat turns on a real model, including the companion, and should end with `ALL 14 PASSED`.
 The report is in `screenshots/live-check.md`, with `live-turn1.png` and `live-turn2.png`.
 If anything fails, give Claude that report. For OpenRouter, add
 `--provider openrouter --model <model id>`.

@@ -150,18 +150,22 @@ try {
   const logStart = Date.now();
 
   // ---- Turn 1 ----
-  const ask1 = `I use a powered wheelchair, 68 cm wide, and I need an accessible toilet and a Changing Places toilet. Plan ${AccessFacts.dateText(date)}: lunch at Saltgrass at 12:30, the museum at 14:00 and the 19:30 show at Gull Street, and check the routes between them.`;
+  // The video's opening message: the visitor's needs, and a companion's.
+  const ask1 = `I use a powered wheelchair, 68 cm wide, and I need an accessible toilet and a Changing Places toilet. My son Sam needs somewhere quiet. Plan ${AccessFacts.dateText(date)}: lunch at Saltgrass at 12:30, the museum at 14:00 and the 19:30 show at Gull Street, and check the routes between them.`;
   console.log(`Turn 1 (a real model; this takes up to a few minutes): ${ask1}`);
   const turn1 = await runTurn(page, ask1, async () => {});
   const plan = JSON.parse(await browser.evaluate(page, `JSON.stringify({
     venues: [...document.querySelectorAll(".venue-card")].map(c => ({id: c.id, overall: c.dataset.overall, badge: c.querySelector(".overall")?.textContent || "", meta: c.querySelector(".facts-meta")?.textContent || "", time: c.querySelector(".time-badge").textContent})),
     legs: [...document.querySelectorAll("#route-legs li.leg")].map(li => li.innerText.replace(/\\s+/g, " ").slice(0, 200)),
-    needs: document.querySelector("#mobility").value + "/" + document.querySelector("#chairWidthCm").value,
+    needs: document.querySelector("#needs-summary").textContent,
+    people: (await import("./js/planner-page.js")).App.page.store.people.map(p => ({label: p.label, mobility: p.needs.mobility, chair: p.needs.chairWidthCm, quiet: p.needs.quiet})),
   })`));
   report.push("## Turn 1", "", `> ${ask1}`, "", `${turn1.seconds} s, ${turn1.calls.requests} model requests${turn1.calls.failed.length ? `, failed: ${turn1.calls.failed.join(", ")}` : ""}${turn1.timedOut ? ", TIMED OUT" : ""}.`, "", "Consent cards:", "", ...turn1.cards.map(c => `- ${c}`), "", "Plan on the page:", "", ...plan.venues.map(v => `- ${v.id} at ${v.time || "no time"}: ${v.badge || v.overall} (${v.meta})`), ...plan.legs.map(l => `- ${l}`), "", "Reply:", "", turn1.reply, "");
   console.log(`\nTurn 1 took ${turn1.seconds} s with ${turn1.calls.requests} model requests.\nReply: ${turn1.reply.slice(0, 600)}\n`);
   expect(!turn1.timedOut && turn1.calls.failed.length === 0, `the router accepted every request (${turn1.calls.requests} requests${turn1.calls.failed.length ? `; failed with ${turn1.calls.failed.join(", ")}` : ""})`);
-  expect(plan.needs === "powered_wheelchair/68", `the planner recorded the needs on the form (${plan.needs})`);
+  const you = plan.people[0];
+  expect(you.mobility === "powered_wheelchair" && you.chair === 68, `the planner recorded the visitor's needs (${you.mobility}/${you.chair})`);
+  expect(plan.people.length >= 2 && plan.people.slice(1).some(p => p.quiet), `the planner recorded the companion's needs under their name (${plan.people.map(p => p.label).join(", ")})`);
   expect(plan.venues.map(v => v.time).join(",") === "12:30,14:00,19:30", `the planner set the day and its times (${plan.venues.map(v => `${v.id} ${v.time || "-"}`).join(", ")})`);
   expect(turn1.cards.length === 4, `four consent cards, one per site (${turn1.cards.length})`);
   expect(turn1.cards.every(c => c.includes(`Access facts for ${date}, please.`) || c.includes(`Street network for ${date}, please.`)), "every request was only the date, in the exact words");
