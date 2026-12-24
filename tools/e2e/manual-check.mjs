@@ -202,7 +202,9 @@ Find days: ${days.tally}
     timeChecks: [...document.querySelectorAll(".venue-card .verdict-item")].filter(li => li.querySelector(".check-label").textContent.startsWith("At ")).map(li => li.className),
     note: document.querySelector("#schedule-result .schedule-actions")?.textContent || "",
     state: (await import("./js/planner-page.js")).App.page.getState().plannedTimes,
+    focus: document.activeElement?.className || document.activeElement?.tagName,
   })`));
+  expect(used.focus === "schedule-head", `keyboard focus stays on the planned day when its button goes (${used.focus})`);
   expect(used.timeChecks.length === 3 && used.timeChecks.every(c => !c.includes("v-no")) && used.state.timesOnCards === true && used.note.includes("on your cards"),
     `using the times puts them on the cards, and no card's time check fails (${JSON.stringify(used.badges)})`);
   // The assistant's action: every time planned afresh, from an earlier start.
@@ -293,6 +295,20 @@ Find days: ${days.tally}
   await browser.until(museumPage, `document.querySelectorAll(".ag-who li").length === 8`, 10000, "who it works for");
   const who = await browser.evaluate(museumPage, `[...document.querySelectorAll(".ag-who li")].map(li => li.textContent).join(" | ")`);
   expect(/Uses a powered wheelchair: /.test(who) && /Hard of hearing: works/.test(who), `a venue's own guide says who it works for that day (${who.slice(0, 90)}…)`);
+
+  // With the keyboard: a busy button keeps focus, and a rebuilt one hands it to the day.
+  const keys = await browser.open(planner);
+  await browser.until(keys, `document.querySelectorAll(".venue-card").length === 3`, 15000, "a fresh planner");
+  const pressEnter = async (selector, until) => {
+    await browser.evaluate(keys, `document.querySelector(${JSON.stringify(selector)}).focus(), true`);
+    await browser.client.send("Input.dispatchKeyEvent", {type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r"}, keys);
+    await browser.client.send("Input.dispatchKeyEvent", {type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13}, keys);
+    await browser.until(keys, until, 30000, selector);
+    return browser.evaluate(keys, `document.activeElement?.id || document.activeElement?.tagName`);
+  };
+  const afterFind = await pressEnter("#find-days", `document.querySelectorAll("#days-result tbody tr").length > 0`);
+  const afterPlan = await pressEnter(".best-day button", `document.querySelector("#route-meta").textContent.includes("published survey")`);
+  expect(afterFind === "find-days" && afterPlan === "day-heading", `keyboard focus stays on Find days that work while it works, then moves to the day planned (${afterFind}, ${afterPlan})`);
 
   // The streets service's own route checker, on a date in the resurfacing works.
   const streetsPage = await browser.open(`${config.environments.local.streets}/`);
