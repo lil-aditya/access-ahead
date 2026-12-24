@@ -17,6 +17,7 @@ import { DayFinder } from "./day-finder.js";
 import { DayExport } from "./day-export.js";
 import { DayLink } from "./day-link.js";
 import { VenueAdder } from "./venue-adder.js";
+import { DayVoice } from "./day-voice.js";
 import { SITES } from "../config.js";
 
 export class App {
@@ -149,6 +150,7 @@ export class PlannerPage {
     this.doc.querySelector("#builder-link").href = `${SITES.builder}/`;
     this.doc.querySelector("#print-day").addEventListener("click", () => window.print());
     this.doc.querySelector("#share-day").addEventListener("click", () => this.shareDay());
+    this.doc.querySelector("#read-day").addEventListener("click", () => this.readDay());
     window.addEventListener("hashchange", () => {
       this.openSharedDay(window.location.hash);
       this.openAddLink(window.location.hash);
@@ -611,6 +613,56 @@ export class PlannerPage {
   }
 
   // ----- Take the day away -----
+
+  /**
+   * Read the day aloud in plain words, with a voice installed on this device only, or stop
+   * reading. Without such a voice nothing is read, and the words are shown instead.
+   */
+  async readDay() {
+    const button = this.doc.querySelector("#read-day");
+    const note = this.doc.querySelector("#export-note");
+    const synth = typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
+    if (this.reading && synth) {
+      synth.cancel();
+      return;
+    }
+    let voice = DayVoice.localVoice(synth);
+    if (synth && !voice) {
+      // Voices can arrive a moment after the page loads.
+      await new Promise(resolve => {
+        const done = () => resolve();
+        synth.addEventListener?.("voiceschanged", done, {once: true});
+        setTimeout(done, 800);
+      });
+      voice = DayVoice.localVoice(synth);
+    }
+    const words = DayVoice.words(this.getState());
+    this.doc.querySelector("#plain-words").open = true;
+    if (!voice) {
+      note.textContent = "This device has no voice of its own to read with, so nothing is read aloud and nothing is sent to a speech service. Your day in plain words is below; a screen reader reads it too.";
+      this.announce(note.textContent);
+      return;
+    }
+    this.reading = true;
+    button.textContent = "Stop reading";
+    note.textContent = `Reading your day aloud with ${voice.name}, a voice on this device.`;
+    DayVoice.speak(synth, voice, words, () => {
+      this.reading = false;
+      button.textContent = "Read my day aloud";
+      note.textContent = "";
+    });
+  }
+
+  /**
+   * Show the day in plain words.
+   */
+  renderPlainWords() {
+    const list = this.doc.querySelector("#plain-words-list");
+    list.replaceChildren();
+    for (const line of DayVoice.words(this.getState())) {
+      list.append(el("li", line));
+    }
+  }
 
   /**
    * Download the day as a calendar file, made on this device from the plan state.
@@ -1113,6 +1165,7 @@ export class PlannerPage {
         from: VenueDirectory.byId(l.fromVenue).name, to: VenueDirectory.byId(l.toVenue).name,
         verdict: l.verdictText, detail: l.detail, warnings: l.warnings || [],
         gentler: l.gentler?.text || null, bus: l.bus?.text || null, ask: l.ask || null,
+        steps: (l.steps || []).map(step => step.text),
       })),
     };
   }
@@ -1469,6 +1522,7 @@ export class PlannerPage {
     this.renderRoute();
     this.renderSchedule();
     this.renderDays();
+    this.renderPlainWords();
   }
 
   /**
@@ -1523,6 +1577,20 @@ export class PlannerPage {
           ul.append(el("li", w));
         }
         body.append(ul);
+      }
+      if (leg.steps?.length) {
+        const box = el("details", "", "leg-steps");
+        box.append(el("summary", `Step by step (${leg.steps.length} ${leg.steps.length === 1 ? "step" : "steps"})`));
+        const ol = el("ol");
+        for (const step of leg.steps) {
+          const li = el("li", step.text);
+          if (step.care.length) {
+            li.append(el("span", ` Take care: ${step.care.join("; ")}.`, "step-care"));
+          }
+          ol.append(li);
+        }
+        box.append(ol);
+        body.append(box);
       }
       if (leg.gentler) {
         body.append(el("p", leg.gentler.text, "leg-gentler"));
