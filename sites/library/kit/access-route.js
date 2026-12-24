@@ -37,6 +37,17 @@ export class AccessRoute {
   static DETOUR_RATIO = 1.15;
 
   /**
+   * Going down, a slope is usable up to this many times the steepest the visitor can climb:
+   * it takes less effort, but brakes and control still have a limit.
+   */
+  static DOWNHILL_FACTOR = 1.5;
+
+  /**
+   * Minutes a rest on a route adds to its journey time.
+   */
+  static REST_MINUTES = 5;
+
+  /**
    * Work out the street network for one date: works active that day change their paths.
    *
    * :param network: The published network.
@@ -62,6 +73,8 @@ export class AccessRoute {
         widthCm: AccessFacts.known(p.widthCm), surface: AccessFacts.known(p.surface),
         kerbCm: AccessFacts.known(p.kerbCm), steps: AccessFacts.known(p.steps),
         seats: p.seats === true, note: AccessFacts.known(p.note), closed: false, works: [],
+        // The end the path climbs towards, when the survey says; null when it does not.
+        uphillTo: typeof p.uphillTo === "string" && (p.uphillTo === p.from || p.uphillTo === p.to) ? p.uphillTo : null,
         // Optional label position for maps.
         lx: Number.isFinite(p.lx) ? p.lx : null, ly: Number.isFinite(p.ly) ? p.ly : null,
       };
@@ -84,7 +97,7 @@ export class AccessRoute {
       verified: {date: AccessFacts.known(n.verified?.date), by: AccessFacts.known(n.verified?.by)},
       places: (n.places || []).map(p => ({
         id: String(p.id), name: String(p.name || p.id), x: Number(p.x) || 0, y: Number(p.y) || 0,
-        venue: AccessFacts.known(p.venue), stop: p.stop === true,
+        venue: AccessFacts.known(p.venue), stop: p.stop === true, seats: p.seats === true,
         lx: Number.isFinite(p.lx) ? p.lx : null, ly: Number.isFinite(p.ly) ? p.ly : null,
       })),
       paths: paths,
@@ -127,7 +140,7 @@ export class AccessRoute {
     const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
     const places = list(raw.places, 200).filter(p => p && typeof p.id === "string").map(p => ({
       id: p.id.slice(0, 60), name: text(p.name, 120) || p.id.slice(0, 60),
-      x: num(p.x, 10000) ?? 0, y: num(p.y, 10000) ?? 0, venue: text(p.venue, 80), stop: p.stop === true,
+      x: num(p.x, 10000) ?? 0, y: num(p.y, 10000) ?? 0, venue: text(p.venue, 80), stop: p.stop === true, seats: p.seats === true,
       lx: num(p.lx, 10000), ly: num(p.ly, 10000),
     }));
     const ids = new Set(places.map(p => p.id));
@@ -144,6 +157,7 @@ export class AccessRoute {
         lengthM: num(p.lengthM, 100000), gradientPct: num(p.gradientPct, 100), widthCm: num(p.widthCm, 10000),
         surface: AccessRoute.SURFACES.includes(p.surface) ? p.surface : null, kerbCm: num(p.kerbCm, 200),
         steps: num(p.steps, 1000), seats: p.seats === true, note: text(p.note), closed: p.closed === true,
+        uphillTo: (p.uphillTo === p.from || p.uphillTo === p.to) ? p.uphillTo : null,
         works: list(p.works, 5).map(w => text(w)).filter(Boolean), lx: num(p.lx, 10000), ly: num(p.ly, 10000),
       })),
       works: list(raw.works, 50).map(w => ({
@@ -229,7 +243,10 @@ export class AccessRoute {
    * :return: {blockers, warnings, unknown}: reasons it cannot be used, reasons for care,
    *   and the facts it lacks that the limits need.
    */
-  static assess(path, limits) {
+  static assess(path, limits, towards = null) {
+    // Climbing unless the survey says the path falls towards where the visitor is going.
+    // Without a direction, every slope is judged as a climb, which is the careful choice.
+    const climbing = towards === null || !path.uphillTo || path.uphillTo === towards;
     const blockers = [];
     const warnings = [];
     const unknown = [];
@@ -260,10 +277,17 @@ export class AccessRoute {
     if (limits.maxGradientPct !== null && path.steps === 0) {
       if (path.gradientPct === null) {
         unknown.push(`how steep ${path.name} is`);
-      } else if (path.gradientPct > limits.maxGradientPct) {
-        blockers.push(`${path.name} climbs at ${path.gradientPct}%`);
+      } else if (climbing) {
+        if (path.gradientPct > limits.maxGradientPct) {
+          blockers.push(`${path.name} climbs at ${path.gradientPct}%`);
+        } else if (path.gradientPct > limits.comfortGradientPct) {
+          warnings.push(`${path.name} climbs at ${path.gradientPct}% for ${path.lengthM} m`);
+        }
+      } else if (path.gradientPct > limits.maxGradientPct * AccessRoute.DOWNHILL_FACTOR) {
+        // Going down takes less effort than going up, but a slope can be too steep to control.
+        blockers.push(`${path.name} goes down at ${path.gradientPct}%, too steep to keep control`);
       } else if (path.gradientPct > limits.comfortGradientPct) {
-        warnings.push(`${path.name} climbs at ${path.gradientPct}% for ${path.lengthM} m`);
+        warnings.push(`${path.name} goes down at ${path.gradientPct}% for ${path.lengthM} m: take it slowly`);
       }
     }
     if (path.surface && limits.avoidSurfaces.includes(path.surface)) {
@@ -275,59 +299,128 @@ export class AccessRoute {
   }
 
   /**
-   * Find the shortest route between two places, using only paths the limits allow
-   * (or every open path when limits is null). Rough or steep paths cost a little more, so a
-   * smooth route of about the same length wins.
+   * Find the route between two places that suits the visitor best: the shortest usable one,
+   * with stretches to take care on counted as longer, so a smooth route of about the same
+   * length wins.
+   *
+   * Each path is judged for the way it is walked, so a slope too steep to climb may still
+   * be usable going down, and the way back can differ from the way there.
+   *
+   * When the visitor can go only so far without a rest (limits.maxWalkM), the route must
+   * reach somewhere to sit at least that often: a venue, a place with seats, or the middle
+   * of a path with seats. The search then runs over (place, distance since the last rest)
+   * and keeps only labels no other label beats on both cost and distance since a rest, a
+   * resource-constrained shortest path. A rest costs a little, so the route rests only where
+   * it must, and it returns where: on the seats along a path, or at a place.
    *
    * :param net: The network for a date.
-   * :param from: A place id.
-   * :param to: A place id.
-   * :param limits: From limits(), or null for the plain shortest open route.
-   * :return: {paths, lengthM} with the path objects in order, or null when there is none.
+   * :param from: The start place id.
+   * :param to: The end place id.
+   * :param limits: The visitor's limits, or null for the plain shortest open route.
+   * :param options: rests: false to leave the distance between rests out.
+   * :return: {paths, lengthM, rests: [{path} or {place} ids where the visitor rests]}, or null.
    */
-  static shortest(net, from, to, limits) {
-    const usable = net.paths.filter(p => p.lengthM !== null && (limits ? !AccessRoute.assess(p, limits).blockers.length : !p.closed));
-    const cost = p => {
+  static shortest(net, from, to, limits, options = {}) {
+    const judged = new Map();
+    const judge = (p, towards) => {
+      const key = `${p.id}>${towards}`;
+      if (!judged.has(key)) {
+        judged.set(key, AccessRoute.assess(p, limits, towards));
+      }
+      return judged.get(key);
+    };
+    const usable = (p, towards) => p.lengthM !== null && (limits ? !judge(p, towards).blockers.length : !p.closed);
+    const cost = (p, towards) => {
       if (!limits) {
         return p.lengthM;
       }
-      const a = AccessRoute.assess(p, limits);
+      const a = judge(p, towards);
       return p.lengthM * (1 + 0.5 * a.warnings.length + 0.25 * a.unknown.length);
     };
-    const dist = new Map([[from, 0]]);
-    const back = new Map();
-    const done = new Set();
-    while (true) {
-      let current = null;
-      for (const [id, d] of dist) {
-        if (!done.has(id) && (current === null || d < dist.get(current))) {
-          current = id;
+    const maxRun = limits && options.rests !== false ? limits.maxWalkM : null;
+    const places = new Map(net.places.map(p => [p.id, p]));
+    // A venue has somewhere to sit; so does a place the survey marks with seats.
+    const restsAt = id => Boolean(places.get(id)?.venue || places.get(id)?.seats);
+    const open = [{place: from, since: 0, cost: 0, prev: null, path: null, rest: false, restAt: false}];
+    const kept = new Map();
+    let found = null;
+    while (open.length) {
+      let i = 0;
+      for (let j = 1; j < open.length; j++) {
+        if (open[j].cost < open[i].cost) {
+          i = j;
         }
       }
-      if (current === null || current === to) {
+      const label = open.splice(i, 1)[0];
+      if (label.place === to) {
+        found = label;
         break;
       }
-      done.add(current);
-      for (const p of usable) {
-        const next = p.from === current ? p.to : p.to === current ? p.from : null;
-        if (next === null || done.has(next)) {
+      const here = kept.get(label.place) || [];
+      if (here.some(k => k.cost <= label.cost && k.since <= label.since)) {
+        continue;
+      }
+      here.push(label);
+      kept.set(label.place, here);
+      for (const p of net.paths) {
+        const next = p.from === label.place ? p.to : p.to === label.place ? p.from : null;
+        if (next === null || !usable(p, next)) {
           continue;
         }
-        const d = dist.get(current) + cost(p);
-        if (!dist.has(next) || d < dist.get(next)) {
-          dist.set(next, d);
-          back.set(next, {place: current, path: p});
+        const step = cost(p, next);
+        const options2 = [];
+        if (maxRun === null) {
+          options2.push({since: 0, rest: false});
+        } else {
+          if (label.since + p.lengthM <= maxRun) {
+            options2.push({since: label.since + p.lengthM, rest: false});
+          }
+          // Sit down on the seats halfway along.
+          if (p.seats && label.since + p.lengthM / 2 <= maxRun && p.lengthM / 2 <= maxRun) {
+            options2.push({since: p.lengthM / 2, rest: true});
+          }
+        }
+        for (const o of options2) {
+          const label2 = {place: next, since: o.since, cost: label.cost + step + (o.rest ? 1 : 0), prev: label, path: p, rest: o.rest, restAt: false};
+          open.push(label2);
+          // Somewhere to sit at this place: resting here is a choice too, with its own small cost.
+          if (maxRun !== null && restsAt(next) && o.since > 0 && next !== to) {
+            open.push({...label2, since: 0, cost: label2.cost + 1, restAt: true});
+          }
         }
       }
     }
-    if (!dist.has(to)) {
+    if (!found) {
       return null;
     }
     const paths = [];
-    for (let at = to; at !== from; at = back.get(at).place) {
-      paths.unshift(back.get(at).path);
+    const rests = [];
+    for (let l = found; l.prev; l = l.prev) {
+      paths.unshift(l.path);
+      if (l.restAt) {
+        rests.unshift({place: l.place});
+      }
+      if (l.rest) {
+        rests.unshift({path: l.path.id});
+      }
     }
-    return {paths: paths, lengthM: paths.reduce((n, p) => n + p.lengthM, 0)};
+    return {paths: paths, lengthM: paths.reduce((n, p) => n + p.lengthM, 0), rests: rests};
+  }
+
+  /**
+   * Pair each path of a route with the place it is walked towards.
+   *
+   * :param paths: The route's paths, in order.
+   * :param from: The start place id.
+   * :return: [{path, towards}].
+   */
+  static walk(paths, from) {
+    let at = from;
+    return paths.map(p => {
+      const towards = p.from === at ? p.to : p.from;
+      at = towards;
+      return {path: p, towards: towards};
+    });
   }
 
   /**
@@ -345,22 +438,24 @@ export class AccessRoute {
   }
 
   /**
-   * Describe a slope in words: "level", "a gentle slope (3%)", "a slope of 6%", "steep (9%)".
+   * Describe a slope in words: "level", "a gentle slope (3%)", "a slope of 6%", "steep (9%)",
+   * or, when the way it is walked is known, "gently uphill (3%)", "downhill (6%)".
+   *
+   * :param pct: The gradient in percent, or null.
+   * :param climbing: true going up, false going down, null when the survey does not say.
    */
-  static slopeText(pct) {
+  static slopeText(pct, climbing = null) {
     if (pct === null || pct === undefined) {
       return "slope not measured";
     }
     if (pct <= 2) {
       return "level";
     }
-    if (pct <= 5) {
-      return `a gentle slope (${pct}%)`;
+    if (climbing === null) {
+      return pct <= 5 ? `a gentle slope (${pct}%)` : pct <= 8 ? `a slope of ${pct}%` : `steep (${pct}%)`;
     }
-    if (pct <= 8) {
-      return `a slope of ${pct}%`;
-    }
-    return `steep (${pct}%)`;
+    const way = climbing ? "uphill" : "downhill";
+    return pct <= 5 ? `gently ${way} (${pct}%)` : pct <= 8 ? `${way} (${pct}%)` : `steeply ${way} (${pct}%)`;
   }
 
   /**
@@ -372,23 +467,22 @@ export class AccessRoute {
    * :param paths: The route's paths, in order, from shortest() or by id.
    * :param from: The start place id.
    * :param limits: The visitor's limits, for what to take care with; optional.
-   * :return: [{name, lengthM, toName, text, care}], in order.
+   * :param rests: Where the visitor rests, from shortest(): [{path} or {place}].
+   * :return: [{name, lengthM, toName, text, care, rest}], in order.
    */
-  static directions(net, paths, from, limits = null) {
+  static directions(net, paths, from, limits = null, rests = []) {
     const placeName = id => net.places.find(p => p.id === id)?.name || id;
     const base = name => name.replace(/ \((lower|upper|east|west)\)$/, "");
     const steps = [];
-    let at = from;
-    for (const p of paths) {
-      const next = p.from === at ? p.to : p.from;
+    for (const {path: p, towards: next} of AccessRoute.walk(paths, from)) {
       const last = steps[steps.length - 1];
       if (last && last.name === base(p.name)) {
         last.paths.push(p);
+        last.towards.push(next);
         last.to = next;
       } else {
-        steps.push({name: base(p.name), paths: [p], to: next});
+        steps.push({name: base(p.name), paths: [p], towards: [next], to: next});
       }
-      at = next;
     }
     return steps.map((step, i) => {
       const ps = step.paths;
@@ -399,8 +493,11 @@ export class AccessRoute {
       if (surfaces.length) {
         parts.push(surfaces.map(x => ({smooth: "smooth", paved: "paved", cobbles: "cobbled", gravel: "gravel", grass: "grass"}[x] || x)).join(" then "));
       }
-      const gradients = known("gradientPct");
-      parts.push(AccessRoute.slopeText(gradients.length ? Math.max(...gradients) : null));
+      // The steepest stretch decides the words, and whether it goes up or down this way.
+      const steepest = ps.map((p, j) => ({p, towards: step.towards[j]})).filter(x => x.p.gradientPct !== null)
+        .sort((a, b) => b.p.gradientPct - a.p.gradientPct)[0];
+      parts.push(AccessRoute.slopeText(steepest ? steepest.p.gradientPct : null,
+        steepest?.p.uphillTo ? steepest.p.uphillTo === steepest.towards : null));
       const widths = known("widthCm");
       if (widths.length && Math.min(...widths) < 120) {
         parts.push(`${Math.min(...widths)} cm wide at the narrowest`);
@@ -418,20 +515,26 @@ export class AccessRoute {
       }
       const notes = [...new Set(ps.map(p => p.note).filter(Boolean))];
       const works = [...new Set(ps.flatMap(p => p.works || []))];
-      const care = limits ? [...new Set(ps.flatMap(p => AccessRoute.assess(p, limits).warnings))] : [];
+      const care = limits ? [...new Set(ps.flatMap((p, j) => AccessRoute.assess(p, limits, step.towards[j]).warnings))] : [];
+      const restOn = ps.some(p => rests.some(r => r.path === p.id));
+      // Places along the stretch, and its end unless the journey ends there.
+      const restPlaces = step.towards.filter((id, j) => (j < step.towards.length - 1 || i < steps.length - 1) && rests.some(r => r.place === id));
+      const rest = restOn || restPlaces.length > 0;
       const toName = placeName(step.to);
       const arrive = i === steps.length - 1 ? ", where you arrive" : "";
       // A square or a park is crossed, and the place at its far side may share its name.
       const how = toName === step.name
         ? `across ${step.name} for ${lengthM} m${arrive}`
         : `along ${step.name} for ${lengthM} m to ${toName}${arrive}`;
-      const extra = [...notes, ...works.map(w => `works that day: ${w}`)];
+      const extra = [...notes, ...works.map(w => `works that day: ${w}`),
+        ...restPlaces.map(id => `rest at the seats at ${placeName(id)}`), ...(restOn ? ["rest on the seats along it"] : [])];
       return {
         name: step.name,
         lengthM: lengthM,
         toName: toName,
         text: `${i === 0 ? "Go" : "Then go"} ${how}: ${parts.join(", ")}.${extra.length ? ` ${extra.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(". ")}.` : ""}`,
         care: care,
+        rest: rest,
       };
     });
   }
@@ -461,9 +564,16 @@ export class AccessRoute {
       return make("unknown", {detail: `The street network does not include ${place(from) ? toName : fromName}.`, ask: "Is this place on the street network?", pathIds: [], warnings: []});
     }
     const direct = AccessRoute.shortest(net, from, to, null);
-    const route = AccessRoute.shortest(net, from, to, limits);
+    const judgeWalk = (r, kind) => AccessRoute.walk(r.paths, from).flatMap(({path, towards}) => AccessRoute.assess(path, limits, towards)[kind]);
+    let route = AccessRoute.shortest(net, from, to, limits);
+    // No route with somewhere to sit often enough: fall back to the best one without, and say so.
+    let restsShort = false;
+    if (!route && limits.maxWalkM !== null) {
+      route = AccessRoute.shortest(net, from, to, limits, {rests: false});
+      restsShort = route !== null;
+    }
     if (!route) {
-      const blockers = direct ? [...new Set(direct.paths.flatMap(p => AccessRoute.assess(p, limits).blockers))] : ["no open path joins them"];
+      const blockers = direct ? [...new Set(judgeWalk(direct, "blockers"))] : ["no open path joins them"];
       // Works that block this visitor that day, such as a closed street, are usually the
       // reason the way they would normally take is gone.
       const works = net.paths.filter(p => p.works.length && AccessRoute.assess(p, limits).blockers.length)
@@ -474,17 +584,15 @@ export class AccessRoute {
         bus: AccessRoute.busOption(net, from, to, limits),
       });
     }
-    const warnings = [];
-    const unknown = [];
-    for (const p of route.paths) {
-      const a = AccessRoute.assess(p, limits);
-      warnings.push(...a.warnings);
-      unknown.push(...a.unknown);
-    }
-    const minutes = Math.max(1, Math.ceil(route.lengthM / limits.speed));
+    const warnings = judgeWalk(route, "warnings");
+    const unknown = judgeWalk(route, "unknown");
+    const placeOf = id => net.places.find(p => p.id === id);
+    const rests = route.rests.map(r => (r.path ? `along ${AccessRoute.via([route.paths.find(p => p.id === r.path)])[0]}` : `at ${placeOf(r.place)?.name || r.place}`));
+    const restList = rests.length > 1 ? `${rests.slice(0, -1).join(", ")} and ${rests[rests.length - 1]}` : rests[0];
+    const minutes = Math.max(1, Math.ceil(route.lengthM / limits.speed)) + rests.length * AccessRoute.REST_MINUTES;
     const via = AccessRoute.via(route.paths);
     if (direct && route.lengthM > direct.lengthM * AccessRoute.DETOUR_RATIO) {
-      const avoided = [...new Set(direct.paths.flatMap(p => AccessRoute.assess(p, limits).blockers))];
+      const avoided = [...new Set(judgeWalk(direct, "blockers"))];
       if (avoided.length) {
         warnings.unshift(`A detour of ${Math.round(route.lengthM - direct.lengthM)} m, because ${avoided.join("; ")}`);
       }
@@ -501,16 +609,16 @@ export class AccessRoute {
         const gentleVia = AccessRoute.via(gentle.paths);
         gentler = {
           distanceM: gentle.lengthM,
-          minutes: Math.max(1, Math.ceil(gentle.lengthM / limits.speed)),
+          minutes: Math.max(1, Math.ceil(gentle.lengthM / limits.speed)) + gentle.rests.length * AccessRoute.REST_MINUTES,
           via: gentleVia,
           pathIds: gentle.paths.map(p => p.id),
           text: `A gentler way, with nothing steep or rough: ${gentle.lengthM} m by ${gentleVia.join(", ")}${gentle.lengthM > route.lengthM ? ` (${gentle.lengthM - route.lengthM} m longer)` : ""}.`,
         };
       }
     }
-    if (limits.maxWalkM !== null && route.lengthM > limits.maxWalkM) {
+    if (restsShort) {
       const seats = AccessRoute.via(route.paths.filter(p => p.seats));
-      warnings.push(`${route.lengthM} m is more than the ${limits.maxWalkM} m you can go without a rest${seats.length ? `; there are seats on ${seats.join(", ")}` : ""}`);
+      warnings.push(`No route has somewhere to sit at least every ${limits.maxWalkM} m: ${route.lengthM} m is more than the ${limits.maxWalkM} m you can go without a rest${seats.length ? `; there are seats on ${seats.join(", ")}` : ""}`);
     }
     for (const p of route.paths.filter(x => x.works.length)) {
       warnings.push(`Works on ${p.name}: ${p.works.join("; ")}`);
@@ -522,10 +630,11 @@ export class AccessRoute {
       minutes: minutes,
       via: via,
       pathIds: route.paths.map(p => p.id),
-      steps: AccessRoute.directions(net, route.paths, from, limits),
+      steps: AccessRoute.directions(net, route.paths, from, limits, route.rests),
+      rests: rests,
       warnings: [...new Set(warnings)],
       gentler: gentler,
-      detail: `${route.lengthM} m, about ${minutes} min, by ${via.join(", ")}.${assumed}`,
+      detail: `${route.lengthM} m, about ${minutes} min${rests.length ? ` with ${rests.length === 1 ? "a rest" : `${rests.length} rests`}: ${restList}` : ""}, by ${via.join(", ")}.${assumed}`,
       ask: unknown.length ? `What are ${[...new Set(unknown)].join(", ")}?` : null,
     });
   }

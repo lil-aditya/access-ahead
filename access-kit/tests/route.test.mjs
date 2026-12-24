@@ -177,3 +177,73 @@ test("slopes are described in words", () => {
   assert.equal(AccessRoute.slopeText(10), "steep (10%)");
   assert.equal(AccessRoute.slopeText(null), "slope not measured");
 });
+
+// A hill: Steep Street climbs 9% from Low to High; the Ring Road goes round, level.
+function hill(extra = {}) {
+  return AccessRoute.forDate({
+    kit: "street-network/1", area: {name: "Hill"}, verified: {date: "2026-12-01"},
+    places: [{id: "low", name: "Low", x: 0, y: 100}, {id: "high", name: "High", x: 0, y: 0}, {id: "ring", name: "Ring corner", x: 100, y: 50}],
+    paths: [
+      {id: "steep", name: "Steep Street", from: "low", to: "high", uphillTo: "high", lengthM: 150, gradientPct: 9, widthCm: 200, surface: "smooth", kerbCm: 0, steps: 0},
+      {id: "ring1", name: "Ring Road", from: "low", to: "ring", lengthM: 200, gradientPct: 1, widthCm: 200, surface: "smooth", kerbCm: 0, steps: 0},
+      {id: "ring2", name: "Ring Road", from: "ring", to: "high", lengthM: 200, gradientPct: 2, widthCm: 200, surface: "smooth", kerbCm: 0, steps: 0},
+    ],
+    works: [],
+    ...extra,
+  }, "2026-12-19", {today: TODAY});
+}
+
+test("a slope is judged for the way it is walked: too steep to climb, usable going down", () => {
+  const manual = AccessRoute.limits({mobility: "manual_wheelchair", chairWidthCm: 60});
+  const steep = hill().paths.find(p => p.id === "steep");
+  assert.match(AccessRoute.assess(steep, manual, "high").blockers[0], /climbs at 9%/);
+  assert.deepEqual(AccessRoute.assess(steep, manual, "low").blockers, []);
+  assert.match(AccessRoute.assess(steep, manual, "low").warnings[0], /goes down at 9%.*take it slowly/);
+  // Without a direction, a slope is judged as a climb.
+  assert.equal(AccessRoute.assess(steep, manual).blockers.length, 1);
+  // Even going down, a slope can be too steep to keep control: 1.5 times the climbing limit.
+  assert.match(AccessRoute.assess({...steep, gradientPct: 13}, manual, "low").blockers[0], /too steep to keep control/);
+});
+
+test("the way there and the way back can differ", () => {
+  const up = AccessRoute.leg({mobility: "manual_wheelchair", chairWidthCm: 60}, hill(), "low", "high");
+  const down = AccessRoute.leg({mobility: "manual_wheelchair", chairWidthCm: 60}, hill(), "high", "low");
+  assert.deepEqual(up.pathIds, ["ring1", "ring2"]);
+  assert.deepEqual(down.pathIds, ["steep"]);
+  assert.match(down.steps[0].text, /steeply downhill \(9%\)/);
+  assert.match(up.steps[0].text, /Ring Road/);
+  assert.equal(AccessRoute.slopeText(4, true), "gently uphill (4%)");
+  assert.equal(AccessRoute.slopeText(7, false), "downhill (7%)");
+  // A path without a direction keeps the neutral words.
+  assert.equal(AccessRoute.slopeText(7, null), "a slope of 7%");
+});
+
+test("a visitor who must rest gets a route with somewhere to sit often enough, and is told where", () => {
+  // The way round: 100 m to Ring corner, which has a bench, then 200 m of Ring Road with seats.
+  const net = hill({
+    places: [{id: "low", name: "Low", x: 0, y: 100}, {id: "high", name: "High", x: 0, y: 0}, {id: "ring", name: "Ring corner", x: 100, y: 50, seats: true}],
+    paths: [
+      {id: "steep", name: "Steep Street", from: "low", to: "high", uphillTo: "high", lengthM: 150, gradientPct: 9, widthCm: 200, surface: "smooth", kerbCm: 0, steps: 0},
+      {id: "ring1", name: "Ring Road", from: "low", to: "ring", lengthM: 100, gradientPct: 1, widthCm: 200, surface: "smooth", kerbCm: 0, steps: 0},
+      {id: "ring2", name: "Ring Road", from: "ring", to: "high", lengthM: 200, gradientPct: 2, widthCm: 200, surface: "smooth", kerbCm: 0, steps: 0, seats: true},
+    ],
+  });
+  // 150 m without a seat is within reach: the short steep street, no rest needed.
+  const able = AccessRoute.leg({maxWalkM: 200}, net, "low", "high");
+  assert.deepEqual(able.pathIds, ["steep"]);
+  assert.deepEqual(able.rests, []);
+  // 120 m is the most: round by Ring Road, resting at Ring corner and halfway along.
+  const tired = AccessRoute.leg({maxWalkM: 120}, net, "low", "high");
+  assert.deepEqual(tired.pathIds, ["ring1", "ring2"]);
+  assert.deepEqual(tired.rests, ["at Ring corner", "along Ring Road"]);
+  assert.equal(tired.verdict, "fits");
+  assert.match(tired.detail, /with 2 rests: at Ring corner and along Ring Road/);
+  assert.equal(tired.minutes, Math.ceil(300 / AccessRoute.SPEED.none) + 2 * AccessRoute.REST_MINUTES, "each rest adds its minutes");
+  assert.match(tired.steps[0].text, /Rest at the seats at Ring corner/);
+  assert.match(tired.steps[0].text, /Rest on the seats along it/);
+  // 90 m is too little for any route: the best one is given, with the reason.
+  const far = AccessRoute.leg({maxWalkM: 90}, net, "low", "high");
+  assert.ok(far.pathIds.length > 0);
+  assert.equal(far.verdict, "partial");
+  assert.match(far.warnings.join(" "), /No route has somewhere to sit at least every 90 m/);
+});

@@ -59,7 +59,7 @@ export class AccessMap {
     });
     svg.append(
       AccessMap.node("title", {id: `${prefix}-title`}, options.title || `Street map for ${net.dateText}`),
-      AccessMap.node("desc", {id: `${prefix}-desc`}, options.summary || "Paths are grey where usable, amber where to take care, red where not usable. The route is drawn in blue."),
+      AccessMap.node("desc", {id: `${prefix}-desc`}, options.summary || "Paths are grey where usable, amber where to take care or usable one way only, red where not usable. The route is drawn in blue."),
       AccessMap.node("rect", {x: minX, y: minY, width: width, height: height, fill: "#f7f8fc", rx: 16}),
     );
     const limits = options.limits || null;
@@ -73,8 +73,11 @@ export class AccessMap {
       }
       let state = path.closed ? "blocked" : path.works.length ? "care" : "fine";
       if (limits) {
-        const judged = AccessRoute.assess(path, limits);
-        state = judged.blockers.length ? "blocked" : judged.warnings.length || path.works.length ? "care" : "fine";
+        // Judged both ways: a slope too steep to climb may still be usable going down, so a
+        // path usable one way only is one to take care with, not one that cannot be used.
+        const ways = [AccessRoute.assess(path, limits, path.to), AccessRoute.assess(path, limits, path.from)];
+        const usable = ways.filter(w => !w.blockers.length);
+        state = !usable.length ? "blocked" : usable.length < 2 || usable.some(w => w.warnings.length) || path.works.length ? "care" : "fine";
       }
       const line = AccessMap.node("line", {
         x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: AccessMap.COLORS[state], "stroke-width": path.steps ? 5 : 7,

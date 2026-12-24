@@ -43,6 +43,7 @@
           "y": { "$ref": "#/$defs/coordinate" },
           "venue": { "type": "string", "description": "The network name of the venue's own agentic website, when the place is a venue." },
           "stop": { "type": "boolean", "description": "True for a bus stop." },
+          "seats": { "type": "boolean", "description": "True when there is somewhere to sit here, such as a bench or a shelter with seats. A route for a visitor who needs to rest can rest here." },
           "lx": { "$ref": "#/$defs/coordinate", "description": "Where a map puts the label, if not next to the point." },
           "ly": { "$ref": "#/$defs/coordinate" }
         }
@@ -61,6 +62,7 @@
           "to": { "$ref": "#/$defs/id" },
           "lengthM": { "type": ["number", "null"], "minimum": 0, "maximum": 100000 },
           "gradientPct": { "type": ["number", "null"], "minimum": 0, "maximum": 100, "description": "The steepest running slope, in percent." },
+          "uphillTo": { "$ref": "#/$defs/id", "description": "The end the path climbs towards: its from or its to. Then a slope too steep to climb can still be used going down. Leave it out and every slope is judged as a climb." },
           "widthCm": { "type": ["number", "null"], "minimum": 0, "maximum": 10000, "description": "The narrowest clear width." },
           "surface": { "oneOf": [{ "$ref": "#/$defs/surface" }, { "type": "null" }] },
           "kerbCm": { "type": ["number", "null"], "minimum": 0, "maximum": 200, "description": "The highest kerb with no dropped kerb." },
