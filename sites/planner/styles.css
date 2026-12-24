@@ -326,3 +326,12 @@ body > dialog button { margin-right: 8px; }
 
 /* 404.html */
 .not-found { padding: 48px 0 72px; }
+
+/* Windows High Contrast and other forced colours replace every fill with the visitor's own
+   colours. Filled buttons and badges keep a border, so they still look like what they are. */
+@media (forced-colors: active) {
+  .primary, .ask-button, .primary-link { border: 2px solid ButtonText; }
+  .person[aria-pressed="true"] { border-width: 4px; text-decoration: underline; }
+  .overall, .time-badge, .chips li, .added-tag { border: 1px solid CanvasText; }
+  .check-mark { forced-color-adjust: none; }
+}

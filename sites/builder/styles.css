@@ -181,3 +181,9 @@ button { font: inherit; cursor: pointer; }
 
 /* 404.html */
 .not-found { padding: 48px 0 72px; }
+
+/* Windows High Contrast and other forced colours replace every fill with the visitor's own
+   colours. Filled buttons and badges keep a border, so they still look like what they are. */
+@media (forced-colors: active) {
+  .primary { border: 2px solid ButtonText; }
+}
