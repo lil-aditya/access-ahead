@@ -172,6 +172,7 @@ export class PlannerPage {
     f.chairWidthCm.value = needs.chairWidthCm ?? "";
     f.maxStepCm.value = needs.maxStepCm === null ? "" : String(needs.maxStepCm);
     f.maxWalkM.value = needs.maxWalkM ?? "";
+    f.transferSide.value = needs.transferSide === "both" ? "either" : needs.transferSide;
     for (const radio of this.form.querySelectorAll('input[name="stairs"]')) {
       radio.checked = radio.value === needs.stairs;
     }
@@ -192,6 +193,7 @@ export class PlannerPage {
       chairWidthCm: f.chairWidthCm.value,
       maxStepCm: f.maxStepCm.value,
       maxWalkM: f.maxWalkM.value,
+      transferSide: f.transferSide.value,
       stairs: this.form.querySelector('input[name="stairs"]:checked')?.value || "yes",
     };
     for (const flag of Object.keys(AccessMatch.FLAGS)) {
@@ -212,6 +214,8 @@ export class PlannerPage {
    */
   toggleChairField() {
     this.doc.querySelector("#chair-field").hidden = !AccessMatch.usesWheels(AccessMatch.normalize({mobility: this.form.elements.mobility.value}));
+    // Which side of the toilet matters only for an accessible toilet.
+    this.doc.querySelector("#transfer-field").hidden = !this.form.elements.accessibleToilet.checked;
   }
 
   /**

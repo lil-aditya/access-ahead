@@ -49,6 +49,7 @@ class SiteActions {
       maxStepCm: {type: "integer", minimum: 0, maximum: 50, description: "Highest single step they can manage in cm; 0 for no steps at all."},
       stairs: {type: "string", enum: Object.keys(AccessMatch.STAIRS), description: "Stairs between floors: yes, few or no."},
       maxWalkM: {type: "integer", minimum: 0, maximum: 5000, description: "Furthest they can walk or wheel without a rest, in metres."},
+      transferSide: {type: "string", enum: ["either", "left", "right"], description: "The side of an accessible toilet they move onto it from, as they face the toilet, if they said."},
     };
     for (const [flag, label] of Object.entries(AccessMatch.FLAGS)) {
       properties[flag] = {type: "boolean", description: `${label}: true if they need it, false if they say they do not.`};

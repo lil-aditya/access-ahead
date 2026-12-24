@@ -105,6 +105,15 @@
           <fieldset>
             <legend>Toilets</legend>
             <label class="check"><input type="checkbox" name="accessibleToilet"> Accessible toilet</label>
+            <div class="field" id="transfer-field">
+              <label for="transferSide">I move onto the toilet from</label>
+              <select id="transferSide" name="transferSide" aria-describedby="transfer-hint">
+                <option value="either">Either side</option>
+                <option value="left">The toilet's left side, as I face it</option>
+                <option value="right">The toilet's right side, as I face it</option>
+              </select>
+              <p class="hint" id="transfer-hint">Accessible toilets often have room for a wheelchair on one side only.</p>
+            </div>
             <label class="check"><input type="checkbox" name="changingPlaces"> Changing Places toilet, with a hoist and adult changing bench</label>
           </fieldset>
           <fieldset>

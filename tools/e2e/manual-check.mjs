@@ -110,6 +110,16 @@ try {
   expect(museum.checks.some(c => /^v-(partial|fits) Getting around inside/.test(c)), "the museum's floors were checked");
   const cafe = cards.find(c => c.id === "venue-cafe");
   expect(cafe.checks.some(c => /^v-no Changing Places/.test(c) && /Sea Museum/.test(c)), "the café has no Changing Places and names the nearest");
+  // The side of the toilet: the café has room on its left only.
+  await browser.evaluate(page, `{ const f = document.querySelector("#needs-form"); f.elements.transferSide.value = "right"; f.elements.transferSide.dispatchEvent(new Event("change", {bubbles: true})); true; }`);
+  const transfer = JSON.parse(await browser.evaluate(page, `JSON.stringify({
+    visible: !document.querySelector("#transfer-field").hidden,
+    cafe: [...document.querySelectorAll("#venue-cafe .verdict-item")].map(li => li.className + " " + li.textContent).find(t => t.includes("Room to transfer")) || "",
+    museum: [...document.querySelectorAll("#venue-museum .verdict-item")].map(li => li.className).find((c, i, all) => document.querySelectorAll("#venue-museum .verdict-item")[i].textContent.includes("Room to transfer")) || "",
+  })`));
+  expect(transfer.visible && /v-no/.test(transfer.cafe) && /only on the toilet's left side; you need its right side/.test(transfer.cafe) && /v-fits/.test(transfer.museum),
+    `the side of the toilet a visitor transfers from is checked: the café has room on its left only (${transfer.cafe.slice(0, 80)}…)`);
+  await browser.evaluate(page, `{ const f = document.querySelector("#needs-form"); f.elements.transferSide.value = "either"; f.elements.transferSide.dispatchEvent(new Event("change", {bubbles: true})); true; }`);
   const state = JSON.parse(await browser.evaluate(page, `const m = await import("./js/planner-page.js"); JSON.stringify(m.App.page.getState())`));
   expect(state.venues.every(v => v.overall), "get_plan_state carries a verdict for every venue");
   // A time set by hand on a card: the visitor's own input, as a person types it.
