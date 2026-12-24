@@ -930,12 +930,18 @@ export class PlannerPage {
     const status = this.doc.querySelector("#schedule-status");
     const box = this.doc.querySelector("#schedule-result");
     const s = this.schedule;
-    if (s && (s.date !== this.plan.date || s.needsKey !== JSON.stringify(this.store.needs)
-      || (s.applied && s.day.visits.some(v => this.plan.stops.get(v.id)?.time !== v.start)))) {
+    if (s && (s.date !== this.plan.date || s.needsKey !== JSON.stringify(this.store.needs))) {
+      // Times worked out for another day or other needs no longer hold: say so.
+      this.schedule = null;
+      this.scheduleStatus = {status: "stale", note: s.date !== this.plan.date
+        ? "The date changed since the times were planned. Press Plan the times for me again."
+        : "The needs changed since the times were planned. Press Plan the times for me again to plan for them."};
+    } else if (s?.applied && s.day.visits.some(v => this.plan.stops.get(v.id)?.time !== v.start)) {
+      // The visitor changed a time by hand: their times are on the cards.
       this.schedule = null;
       this.scheduleStatus = {status: "idle", note: ""};
     }
-    status.textContent = ["asking", "error"].includes(this.scheduleStatus.status) ? this.scheduleStatus.note : "";
+    status.textContent = ["asking", "error", "stale"].includes(this.scheduleStatus.status) ? this.scheduleStatus.note : "";
     status.className = `venue-status status-${this.scheduleStatus.status}`;
     this.doc.querySelector("#plan-times").disabled = this.scheduleStatus.status === "asking";
     box.replaceChildren();

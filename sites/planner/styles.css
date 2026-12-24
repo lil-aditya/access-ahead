@@ -117,6 +117,7 @@ button { font: inherit; cursor: pointer; }
 .venue-status:empty { display: none; }
 .status-asking { color: var(--brand); }
 .status-error, .status-declined { color: var(--no); }
+.status-stale { color: var(--partial); font-weight: 700; }
 .facts-meta { color: var(--muted); font-size: 0.92rem; margin: 0; }
 .notice { background: #fdf0ef; border-left: 5px solid var(--no); padding: 8px 12px; border-radius: 6px; font-weight: 700; margin: 0; }
 .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
