@@ -238,6 +238,7 @@ export class AccessFacts {
         accessible: AccessFacts.known(s.toilets?.accessible),
         doorWidthCm: AccessFacts.known(s.toilets?.doorWidthCm),
         transfer: AccessFacts.known(s.toilets?.transfer),
+        transferSide: ["left", "right", "both"].includes(s.toilets?.transferSide) ? s.toilets.transferSide : null,
         changingPlaces: AccessFacts.known(s.toilets?.changingPlaces),
         nearestChangingPlaces: AccessFacts.known(s.toilets?.nearestChangingPlaces),
       },
@@ -716,6 +717,7 @@ export class AccessFacts {
       })),
       toilets: {
         accessible: bool(toilets.accessible), doorWidthCm: num(toilets.doorWidthCm, 500), transfer: text(toilets.transfer),
+        transferSide: ["left", "right", "both"].includes(toilets.transferSide) ? toilets.transferSide : null,
         changingPlaces: bool(toilets.changingPlaces), nearestChangingPlaces: text(toilets.nearestChangingPlaces),
       },
       hearing: {hearingLoop: bool(hearing.hearingLoop), loopWhere: text(hearing.loopWhere), captionedMedia: bool(hearing.captionedMedia)},

@@ -103,6 +103,7 @@
         "accessible": { "$ref": "#/$defs/flag" },
         "doorWidthCm": { "$ref": "#/$defs/cm" },
         "transfer": { "$ref": "#/$defs/text", "description": "Transfer side, rails, emergency cord." },
+          "transferSide": { "enum": ["left", "right", "both"], "description": "Which side of the accessible toilet has room for a wheelchair to transfer from, as you face the toilet." },
         "changingPlaces": { "$ref": "#/$defs/flag", "description": "A Changing Places toilet, with a hoist and an adult changing bench." },
         "nearestChangingPlaces": { "$ref": "#/$defs/text", "description": "Where the nearest one is, with its hours." }
       }

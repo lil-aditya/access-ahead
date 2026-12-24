@@ -100,6 +100,7 @@ export class AccessGuide {
       AccessGuide.section(h, "Toilets", [
         ["Accessible toilet", AccessGuide.mark(facts.toilets.accessible), facts.toilets.transfer],
         ["Its door", null, AccessGuide.measure(facts.toilets.doorWidthCm, "cm")],
+        ["Room to transfer", null, {left: "On the toilet's left side, as you face it", right: "On the toilet's right side, as you face it", both: "On both sides"}[facts.toilets.transferSide] || "Not measured yet"],
         ["Changing Places", AccessGuide.mark(facts.toilets.changingPlaces), facts.toilets.changingPlaces === false ? facts.toilets.nearestChangingPlaces : null],
       ]),
       AccessGuide.section(h, "Hearing and seeing", [

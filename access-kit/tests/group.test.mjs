@@ -71,3 +71,25 @@ test("a group's route suits every member, at the slowest pace", () => {
   const together = AccessRoute.leg(AccessMatch.combine([CHAIR, WALKER]), net, "a", "b");
   assert.ok(together.minutes > alone.minutes, `${together.minutes} > ${alone.minutes}`);
 });
+
+test("the side of the toilet to transfer from: matched, refused, not known, and both for a group", () => {
+  const facts = side => AccessFacts.forDate({kit: "access-statement/1", venue: {name: "Café"}, verified: {date: "2026-12-01"},
+    opening: [{days: ["Sat"], from: "09:00", to: "17:00"}], toilets: {accessible: true, ...(side ? {transferSide: side} : {})}}, "2026-12-19", {today: TODAY});
+  const check = (needs, side) => AccessMatch.evaluate(needs, facts(side)).checks.find(c => c.id === "transferSide");
+  const right = {accessibleToilet: true, transferSide: "right"};
+  assert.equal(check(right, "right").verdict, "fits");
+  assert.equal(check(right, "both").verdict, "fits");
+  assert.equal(check(right, "left").verdict, "no");
+  assert.match(check(right, "left").detail, /only on the toilet's left side; you need its right side/);
+  assert.equal(check(right, null).verdict, "unknown");
+  assert.match(check(right, null).ask, /Which side of the accessible toilet has room/);
+  // No side needed: no check at all.
+  assert.equal(check({accessibleToilet: true}, "left"), undefined);
+  // A group with one member transferring from each side needs room on both.
+  const group = AccessMatch.combine([right, {accessibleToilet: true, transferSide: "left"}]);
+  assert.equal(group.transferSide, "both");
+  assert.equal(check(group, "left").verdict, "no");
+  assert.equal(check(group, "both").verdict, "fits");
+  assert.ok(AccessMatch.describe(AccessMatch.normalize(right)).includes("Transfers onto the toilet from its right side"));
+  assert.equal(AccessMatch.normalize({transferSide: "sideways"}).transferSide, "either");
+});

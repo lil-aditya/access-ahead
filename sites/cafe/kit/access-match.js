@@ -30,6 +30,18 @@ export class AccessMatch {
   };
 
   /**
+   * The side of the toilet a visitor moves onto it from, as they face it. Accessible
+   * toilets often have room for a wheelchair beside them on one side only. "both" arises
+   * when a group has members who need each side.
+   */
+  static TRANSFER = {
+    either: "Either side",
+    left: "The toilet's left side",
+    right: "The toilet's right side",
+    both: "Both sides of the toilet",
+  };
+
+  /**
    * The needs a visitor can switch on, with how each is described.
    */
   static FLAGS = {
@@ -97,6 +109,7 @@ export class AccessMatch {
       maxStepCm: number(r.maxStepCm, 0, 50),
       stairs: Object.hasOwn(AccessMatch.STAIRS, r.stairs) ? r.stairs : "yes",
       maxWalkM: number(r.maxWalkM, 0, 5000),
+      transferSide: Object.hasOwn(AccessMatch.TRANSFER, r.transferSide) ? r.transferSide : "either",
     };
     for (const flag of Object.keys(AccessMatch.FLAGS)) {
       needs[flag] = r[flag] === true;
@@ -140,6 +153,9 @@ export class AccessMatch {
     for (const flag of Object.keys(AccessMatch.FLAGS)) {
       combined[flag] = members.some(m => m[flag]);
     }
+    // Members who transfer from different sides need room on both.
+    const sides = new Set(members.map(m => m.transferSide).flatMap(side => (side === "both" ? ["left", "right"] : side === "either" ? [] : [side])));
+    combined.transferSide = sides.size === 2 ? "both" : sides.size === 1 ? [...sides][0] : "either";
     return {...AccessMatch.normalize(combined), group: members};
   }
 
@@ -188,7 +204,7 @@ export class AccessMatch {
    */
   static isEmpty(needs) {
     return needs.mobility === "none" && needs.stairs === "yes" && needs.maxStepCm === null
-      && needs.maxWalkM === null && Object.keys(AccessMatch.FLAGS).every(flag => !needs[flag]);
+      && needs.maxWalkM === null && needs.transferSide === "either" && Object.keys(AccessMatch.FLAGS).every(flag => !needs[flag]);
   }
 
   /**
@@ -218,6 +234,9 @@ export class AccessMatch {
         lines.push(label);
       }
     }
+    if (needs.transferSide !== "either") {
+      lines.push(`Transfers onto the toilet from ${AccessMatch.TRANSFER[needs.transferSide].toLowerCase().replace("the toilet's ", "its ")}`);
+    }
     return lines;
   }
 
@@ -242,6 +261,7 @@ export class AccessMatch {
     add(AccessMatch.checkEntranceDoor(needs, facts));
     add(AccessMatch.checkFloors(needs, facts));
     add(AccessMatch.checkToilet(needs, facts));
+    add(AccessMatch.checkTransferSide(needs, facts));
     add(AccessMatch.checkChangingPlaces(needs, facts));
     add(AccessMatch.checkHearingLoop(needs, facts));
     add(AccessMatch.checkSessionFeature(needs.captions, facts, "captions", "Captions", "captioned", "captioned session",
@@ -449,6 +469,23 @@ export class AccessMatch {
     }
     return AccessMatch.make("toilet", label, "unknown", "The venue does not say whether it has an accessible toilet.",
       "Do you have an accessible toilet, and how wide is its door?");
+  }
+
+  static checkTransferSide(needs, facts) {
+    if (!needs.accessibleToilet || needs.transferSide === "either" || facts.toilets?.accessible === false) {
+      return null;
+    }
+    const label = "Room to transfer";
+    const has = facts.toilets?.transferSide ?? null;
+    const words = {left: "left side", right: "right side", both: "both sides"};
+    if (has === null) {
+      return AccessMatch.make("transferSide", label, "unknown", "The venue does not say which side of the accessible toilet has room to transfer from.",
+        "Which side of the accessible toilet has room for a wheelchair, as you face the toilet?");
+    }
+    const fits = has === "both" || has === needs.transferSide;
+    return fits
+      ? AccessMatch.make("transferSide", label, "fits", `There is room to transfer on the toilet's ${words[needs.transferSide]}, as you face it.`)
+      : AccessMatch.make("transferSide", label, "no", `There is room to transfer only on the toilet's ${words[has]}; you need its ${words[needs.transferSide]}.`);
   }
 
   static checkChangingPlaces(needs, facts) {
