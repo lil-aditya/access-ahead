@@ -12,8 +12,13 @@ needs **in code, on your device**. Nobody learns anything about you: each site i
 
 Then it plans the day for you: the order of your stops and when to arrive at each, in a quiet
 time if you need quiet, at a relaxed or captioned session if there is one, with the journeys
-at your pace and a rest between stops. And it is not limited to the venues it knows: **any
-venue on the web that publishes its facts with the kit can join your day by its address.**
+at your pace, a rest between stops, and the longest you would be without the toilet you need.
+It plans for **everyone coming**: a wheelchair user, a Deaf friend and an autistic child each
+keep their own needs, and the day has to work for all of them. And it is not limited to the
+venues it knows: **any venue on the web that publishes its facts with the kit can join your day
+by its address.**
+
+New here? Press **Show me an example day** on the planner: one press, no AI key.
 
 It ships with the **Access Statement kit**, an open, reusable format and set of modules
 that lets any venue publish measured, dated access facts that people and every agent on
@@ -58,6 +63,8 @@ that collects everyone's disability details is the last thing anyone needs.
 
 ## How it works
 
+![How Access Ahead works: the visitor's browser holds everyone's needs and runs both agents on the visitor's own key; the scout sends only a date to five other agentic websites, each answering with measured, dated facts; code on the page checks each venue per person, every journey at the group's pace, and plans the day's times](docs/screenshots/gallery-architecture.png)
+
 ```text
  Your browser, on Access Ahead                        Each venue's own website
  ┌──────────────────────────────────────────┐         ┌───────────────────────────────┐
@@ -75,7 +82,11 @@ that collects everyone's disability details is the last thing anyone needs.
  └──────────────────────────────────────────┘
 ```
 
-1. **Your needs stay here.** In the page and, if you choose, this site's own storage.
+1. **Your needs stay here.** In the page and, if you choose, this site's own storage. Add
+   **who's coming** and each person keeps their own needs: every verdict, route, day and time
+   is then for the whole group (the kit's `AccessMatch.combine`), each card says how it works
+   for each of you, and each check says who it is for. A route must suit everyone, at the
+   slowest member's pace. Tell the assistant "my son Sam needs somewhere quiet" and it adds Sam.
 2. **Venues publish facts.** Café, museum and theatre are each a separate agentic website
    on its own origin. Each publishes its access statement through a shared
    `get_access_facts` read in its action bridge: door widths, floors, lift status on the
@@ -103,7 +114,9 @@ that collects everyone's disability details is the last thing anyone needs.
    you need one, gets you to a performance 15 minutes early, puts the café at lunch, avoids a
    journey that does not work when another order is possible, keeps any time you set, and
    keeps the day inside the hours you can be out, leaving out as few stops as it must, each
-   with why. Every time comes with its reason. It is the kit's `AccessSchedule`, run on your
+   with why. If you need a Changing Places or an accessible toilet, it spreads the stops that
+   have one through the day and tells you the longest time without one, and the nearest one to
+   every other stop. Every time comes with its reason. It is the kit's `AccessSchedule`, run on your
    device; the assistant gets the same as `website_plan_times` and is told never to work out
    times itself.
 7. **Any venue can join.** Paste a venue's address into "Add a venue by its address". If its
@@ -201,8 +214,9 @@ Then open:
 | Access Statement Builder | http://localhost:8095/ |
 | Wrenmouth Library | http://localhost:8096/ |
 
-Try the no-key path first: fill in a few needs, then press **Ask all four sites** and **Plan
-the times for me**. Then add `localhost:8096` under **Add a venue by its address**. For the
+Try the no-key path first: press **Show me an example day**, or fill in a few needs, press
+**Ask all four sites** and **Plan the times for me**. Add someone under **Who's coming**, then
+add `localhost:8096` under **Add a venue by its address**. For the
 assistant, open **⚙ AI model settings**, then **Connect with Otari** or **Connect with
 OpenRouter**, or paste a key. The default model is `alibaba/qwen3.8-flash` on hosted Otari.
 On loopback addresses the runtime also keeps the key in a cookie other local pages can read,
@@ -215,16 +229,16 @@ Street."* Then: *"Book a wheelchair space and a companion seat for the 19:30 sho
 ## Tests
 
 ```shell
-node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 72 unit tests
+node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 80 unit tests
 node tools/build-all.mjs --check                                 # the skill's checks, all seven sites
 node tools/serve.mjs &                                           # then, in headless Chrome:
 node tools/e2e/smoke.mjs          # every page loads under its CSP with no console errors
-node tools/e2e/manual-check.mjs   # no-key path: bridge reads, verdicts, routes, days that work, times, the scheduler, calendar, print, share links, adding a venue by its address (35 checks)
+node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group (39 checks)
 node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, refusals, rows, export and import, its bridge (8 checks)
 node tools/e2e/mobile.mjs         # every site at a phone's width, with nothing wider than the screen
 node tools/e2e/a11y.mjs           # axe-core, WCAG 2.2 A and AA: every site and the planner's busiest states
 # stop the server, then:
-node tools/e2e/agent-check.mjs    # agent path with a scripted model router (30 checks)
+node tools/e2e/agent-check.mjs    # agent path with a scripted model router (32 checks)
 ```
 
 Every push runs all of these, and the challenge's conformance check, on GitHub Actions
@@ -237,6 +251,8 @@ needs no key and calls no model. It checks that:
 - only the internal scout agent can contact other sites, and it sees only the date;
 - the front agent's `website_plan_times` has the page's code work out the times, keeping the
   visitor's own;
+- a companion the visitor names is recorded under their name on the page, the plan is for
+  the group, and the name reaches no partner and not the scout;
 - each partner network runs in the planner's browser on the visitor's router and key;
 - the venues' facts and the street network reach the plan from their own code, and the
   routes between the stops are worked out on the page;
