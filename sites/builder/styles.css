@@ -73,6 +73,18 @@ code { font-size: 0.9em; background: #e8eaf6; padding: 1px 5px; border-radius: 4
 .builder-side h2 { font-size: 1.2rem; margin-bottom: 8px; }
 .builder-side h3 { font-size: 1rem; margin: 12px 0 6px; }
 progress { width: 100%; height: 16px; accent-color: var(--brand); }
+.eyes { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 8px; }
+.eyes li { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-left: 6px solid var(--unknown); border-radius: 8px; }
+.eyes li.eyes-works { border-left-color: var(--fits); }
+.eyes li.eyes-care { border-left-color: var(--partial); }
+.eyes li.eyes-no, .eyes li.eyes-closed { border-left-color: var(--no); }
+.eyes-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin: 0; }
+.eyes-result { font-weight: 700; }
+.eyes-works .eyes-result { color: var(--fits); }
+.eyes-care .eyes-result { color: var(--partial); }
+.eyes-check .eyes-result { color: var(--unknown); }
+.eyes-no .eyes-result, .eyes-closed .eyes-result { color: var(--no); }
+.eyes-why { margin: 0; color: var(--muted); font-size: 0.92rem; }
 .missing, .problems { margin: 0; padding-left: 20px; display: grid; gap: 2px; }
 .problems li { color: var(--no); }
 .export-row { display: flex; flex-wrap: wrap; gap: 10px; }

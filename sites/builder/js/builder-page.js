@@ -6,6 +6,7 @@ import { BuilderModel } from "./builder-model.js";
 import { EXAMPLE } from "./example.js";
 import { AccessFacts } from "../kit/access-facts.js";
 import { AccessGuide } from "../kit/access-guide.js";
+import { AccessProfiles } from "../kit/access-profiles.js";
 
 export class App {
   static page = null;
@@ -382,6 +383,52 @@ export class BuilderPage {
     } else {
       AccessGuide.render(preview, AccessFacts.forDate(statement, this.previewDate, {today: this.today}), {headingLevel: 3});
     }
+    this.renderEyes(statement);
+  }
+
+  /**
+   * Show the statement through its visitors' eyes: how it works on the preview date for
+   * each kind of visitor, checked as a planner such as Access Ahead checks it, and the
+   * unanswered questions that leave the most of them guessing.
+   *
+   * :param statement: The statement as it stands.
+   */
+  renderEyes(statement) {
+    const facts = AccessFacts.forDate(statement, this.previewDate, {today: this.today});
+    const list = this.doc.querySelector("#eyes-list");
+    const gapsList = this.doc.querySelector("#eyes-gaps");
+    list.replaceChildren();
+    gapsList.replaceChildren();
+    if (facts.ok === false) {
+      this.doc.querySelector("#eyes-note").textContent = facts.reason;
+      this.doc.querySelector("#eyes-gaps-box").hidden = true;
+      return;
+    }
+    const views = AccessProfiles.views(facts);
+    const works = views.filter(v => v.overall === "works" || v.overall === "care").length;
+    this.doc.querySelector("#eyes-note").textContent = works
+      ? `On ${facts.dateText}, checked as Access Ahead would: ${works} of ${views.length} kinds of visitor can plan a visit on your facts.`
+      : `On ${facts.dateText}, checked as Access Ahead would: no kind of visitor gets a clear answer yet. The questions under Measure next help the most.`;
+    const short = {works: "Works", care: "With care", check: "Check first", no: "Doesn't work", closed: "Closed that day"};
+    for (const v of views) {
+      const li = el("li", "", `eyes-${v.overall}`);
+      const head = el("p", "", "eyes-head");
+      head.append(el("span", v.label), el("span", short[v.overall] || v.overallText, "eyes-result"));
+      li.append(head);
+      // Say what decides the result: what does not work, what is not known, or what needs care.
+      const notKnown = v.unknown.length ? `Not known: ${v.unknown.map(u => u.label.toLowerCase()).join(", ")}.` : "";
+      const issue = v.issues[0] ? `${v.issues[0].label}: ${v.issues[0].detail}` : "";
+      const why = v.overall === "check" ? notKnown || issue : issue || notKnown;
+      if (why) {
+        li.append(el("p", why, "eyes-why"));
+      }
+      list.append(li);
+    }
+    const gaps = AccessProfiles.gaps(views).slice(0, 5);
+    for (const g of gaps) {
+      gapsList.append(el("li", `${g.ask || g.label} Leaves ${g.profiles.length} of ${views.length} kinds of visitor guessing.`));
+    }
+    this.doc.querySelector("#eyes-gaps-box").hidden = !gaps.length;
   }
 
   focusPath(path) {
@@ -459,6 +506,10 @@ export class BuilderPage {
       completeness: `${score.answered} of ${score.total} (${score.percent}%)`,
       unanswered: score.missing.map(m => ({field: m.path, question: m.question})),
       problems: AccessFacts.problems(statement),
+      throughVisitorsEyes: (() => {
+        const facts = AccessFacts.forDate(statement, this.previewDate, {today: this.today});
+        return facts.ok === false || !statement.venue?.name ? null : AccessProfiles.summary(facts);
+      })(),
       onThePageOnly: "Opening hours, floors, quiet times, sessions and notices are added with the form's buttons.",
     };
   }
