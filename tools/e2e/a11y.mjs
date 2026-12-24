@@ -170,6 +170,10 @@ try {
       await browser.evaluate(page, `{ document.querySelector("#venue-address").value = ${JSON.stringify(config.environments.local.library)}; document.querySelector("#add-venue-button").click(); true; }`);
       await browser.until(page, `!!document.querySelector(".venue-card .added-tag")`, 20000, "planner: a venue added");
       await audit(page, "planner: a venue added by its address");
+      await browser.evaluate(page, `{ document.querySelector("#person-label").value = "Sam"; document.querySelector("#add-person-form").requestSubmit();
+        const f = document.querySelector("#needs-form"); f.elements.signLanguage.checked = true; f.elements.signLanguage.dispatchEvent(new Event("change", {bubbles: true})); true; }`);
+      await browser.until(page, `document.querySelectorAll(".person").length === 2`, 5000, "planner: a group of two");
+      await audit(page, "planner: a group of two, with each person's results");
       await browser.evaluate(page, `document.querySelector("#find-days").click(), true`);
       await browser.until(page, `document.querySelectorAll("#days-result tbody tr").length > 0`, 30000, "planner: days worked out");
       await audit(page, "planner: days that work");

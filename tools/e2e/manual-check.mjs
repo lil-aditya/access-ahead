@@ -247,6 +247,28 @@ Find days: ${days.tally}
   }
   expect(/not a venue/.test(refusals[0]) && /Only https/.test(refusals[1]) && await browser.evaluate(adder, `document.querySelectorAll(".venue-card").length`) === 3, `a site that is not a venue, and a plain http address, are refused with the reason (${refusals.join(" | ")})`);
 
+  // Who's coming: a companion with their own needs, and the day checked for both.
+  await browser.evaluate(adder, `{ const d = document.querySelector("#plan-date"); d.value = ${JSON.stringify(shared.date)}; d.dispatchEvent(new Event("change", {bubbles: true})); document.querySelector("#ask-all").click(); true; }`);
+  await browser.until(adder, `[...document.querySelectorAll(".venue-card")].every(c => c.dataset.overall && c.dataset.overall !== "none")`, 30000, "the venues asked again");
+  await browser.evaluate(adder, `{ document.querySelector("#person-label").value = "Sam"; document.querySelector("#add-person-form").requestSubmit(); true; }`);
+  await browser.until(adder, `document.querySelector("#needs-heading").textContent === "Sam's access needs"`, 5000, "Sam's needs on the form");
+  await browser.evaluate(adder, `{ const f = document.querySelector("#needs-form"); f.elements.quiet.checked = false; f.elements.quiet.dispatchEvent(new Event("change", {bubbles: true})); f.elements.captions.checked = true; f.elements.captions.dispatchEvent(new Event("change", {bubbles: true})); true; }`);
+  const group = JSON.parse(await browser.evaluate(adder, `JSON.stringify({
+    people: [...document.querySelectorAll(".person")].map(b => b.textContent),
+    perPerson: [...document.querySelectorAll(".venue-card .per-person")].map(p => p.textContent),
+    forSam: [...document.querySelectorAll(".venue-card .check-for")].filter(t => t.textContent.includes("for Sam")).map(t => t.closest(".check-label").textContent),
+    forYou: [...document.querySelectorAll(".venue-card .check-for")].filter(t => t.textContent.includes("for you")).length,
+    summary: [...document.querySelectorAll("#needs-summary .person-needs")].map(p => p.textContent),
+    kept: JSON.parse(localStorage.getItem("access-ahead-needs") || "{}").people?.map(p => p.label) || [],
+  })`));
+  expect(group.people.length === 2 && group.summary.join(",") === "You,Sam" && group.perPerson.length === 3 && group.perPerson.every(p => p.startsWith("For each of you: You:") && p.includes("Sam:")),
+    `a companion added on the form gets their own needs, and every card gives each person's result (${group.perPerson[0]})`);
+  expect(group.forSam.some(t => /^Captions/.test(t)) && group.forYou > 0 && group.kept.join(",") === "You,Sam",
+    `each check says who it is for, and the group is kept on this device (${group.forSam.join(" | ")})`);
+  await browser.evaluate(adder, `document.querySelector(".remove-person").click(), true`);
+  const alone = await browser.evaluate(adder, `document.querySelectorAll(".person").length + "/" + document.querySelectorAll(".venue-card .per-person").length + "/" + document.querySelector("#needs-heading").textContent`);
+  expect(alone === "1/0/Your access needs", `removing the companion plans for the visitor alone again (${alone})`);
+
   // The streets service's own route checker, on a date in the resurfacing works.
   const streetsPage = await browser.open(`${config.environments.local.streets}/`);
   await browser.until(streetsPage, `!!document.querySelector("#streets-map svg.access-map")`, 15000, "streets map");

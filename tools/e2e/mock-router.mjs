@@ -10,6 +10,11 @@ export class MockRouter {
   static MODEL = "mock-planner-1";
 
   /**
+   * The companion the scripted visitor brings, named so it can be watched for.
+   */
+  static COMPANION = "Auntie Morwenna";
+
+  /**
    * :param key: The fake key the planner page should send.
    * :param date: The plan's ISO date the script uses.
    */
@@ -103,26 +108,29 @@ export class MockRouter {
     }
     if (results.length === 0) {
       return {calls: [
+        // A companion first, under the name the visitor used, then the visitor's own needs.
+        ["website_update_needs", {person: MockRouter.COMPANION, quiet: true, captions: true}],
         ["website_update_needs", {mobility: "powered_wheelchair", chairWidthCm: 68, changingPlaces: true, accessibleToilet: true}],
         ["website_set_day", {date: this.date, stops: [{venue: "cafe", time: "12:30"}, {venue: "museum", time: "14:00"}, {venue: "theatre", time: "19:30"}]}],
       ]};
     }
-    if (results.length === 2) {
+    if (results.length === 3) {
       return {calls: [["access_ahead_scout", {request: `Facts for ${this.date}.`}]]};
     }
-    if (results.length === 3) {
+    if (results.length === 4) {
       return {calls: [["website_get_plan_state", {}]]};
     }
-    if (results.length === 4) {
+    if (results.length === 5) {
       return {calls: [["website_plan_times", {restMinutes: 15}]]};
     }
     let summary = "no plan state";
     try {
-      const state = JSON.parse(results[3]).result;
+      const state = JSON.parse(results[4]).result;
       summary = state.venues.map(v => `${v.name}=${v.overall || v.facts}`).join("; ");
       const legs = Array.isArray(state.route?.legs) ? state.route.legs.map(l => `${l.from}->${l.to}=${l.verdict}`).join("; ") : String(state.route?.legs);
       summary += ` | routes: ${legs}`;
-      const times = JSON.parse(results[4]).result;
+      summary += ` | group: ${(state.group?.people || []).map(p => p.who).join(", ")}`;
+      const times = JSON.parse(results[5]).result;
       summary += ` | times: ${times.ok ? times.stops.map(x => `${x.venue}@${x.start}`).join(", ") : times.reason}`;
     } catch {
       // Keep the default.

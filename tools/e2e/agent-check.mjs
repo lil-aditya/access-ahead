@@ -104,7 +104,7 @@ try {
     document.querySelector("#ns-apply").click(); "applied";
   }`);
   await browser.until(page, `window.__nsweb?.engine?.byokKey === ${JSON.stringify(KEY)} && !!document.querySelector("#ns-send")`, 20000, "key applied");
-  router.watch(["68 cm", "Powered wheelchair", "powered_wheelchair", "Changing Places toilet (hoist", NAME, EMAIL]);
+  router.watch(["68 cm", "Powered wheelchair", "powered_wheelchair", "Changing Places toilet (hoist", "Morwenna", NAME, EMAIL]);
   const routerStart = router.records.length;
   const logStart = Date.now();
 
@@ -125,10 +125,14 @@ try {
   expect(mobility === "powered_wheelchair/68", "the needs form shows the needs the planner recorded");
   expect(/PLANNER_FINAL: .*Saltgrass Café=.*Wrenmouth Sea Museum=.*Gull Street Playhouse=/.test(turn1.reply) && !turn1.reply.includes("undefined"), "the planner answered from the plan state's verdicts");
   expect(/routes: Saltgrass Café->Wrenmouth Sea Museum=.*; Wrenmouth Sea Museum->Gull Street Playhouse=/.test(turn1.reply), "the plan state carried both routes, worked out on the page");
+  const group = JSON.parse(await browser.evaluate(page, `JSON.stringify({people: [...document.querySelectorAll(".person")].map(b => b.firstChild.textContent), summary: document.querySelector("#needs-summary").textContent})`));
+  expect(group.people.join(",") === `You,${MockRouter.COMPANION}` && group.summary.includes(MockRouter.COMPANION) && /group: You, Auntie Morwenna/.test(turn1.reply),
+    `the planner recorded a companion's needs under their name, and the plan is for the group (${group.people.join(", ")})`);
   expect(/times: Saltgrass Café@12:30, Wrenmouth Sea Museum@14:00, Gull Street Playhouse@19:30/.test(turn1.reply), "website_plan_times worked out the day in the page's code and kept the visitor's times");
   const legsShown = await browser.evaluate(page, `document.querySelectorAll("#route-legs li.leg").length`);
   expect(legsShown === 2 && await browser.evaluate(page, `!!document.querySelector("#route-map svg.access-map")`), "the route panel shows the map and both legs");
   const chats = router.records.slice(routerStart).filter(r => r.path === "/v1/chat/completions" && r.method === "POST");
+  expect(chats.filter(r => r.role !== "planner").every(r => !r.watchedSeen.includes("Morwenna")), "the companion's name reached no partner and not the scout");
   const venueChats = chats.filter(r => ["cafe", "museum", "theatre", "streets"].includes(r.role));
   expect(new Set(venueChats.map(r => r.role)).size === 4, "each partner network ran in the browser on the visitor's router");
   expect(venueChats.filter(r => !r.toolResults.length).every(r => r.lastUser === `Access facts for ${date}, please.` || (r.role === "streets" && r.lastUser === `Street network for ${date}, please.`)), "each partner received only the request text");
