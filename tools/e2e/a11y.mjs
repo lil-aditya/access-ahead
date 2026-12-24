@@ -144,6 +144,11 @@ try {
     await audit(page, `${name}: the page as it loads`);
     const missing = await open(`${env[name]}/no/such/page`);
     await audit(missing, `${name}: the 404 page`);
+    if (name === "planner") {
+      for (const doc of ["accessibility.html", "privacy.html"]) {
+        await audit(await open(`${env[name]}/${doc}`), `planner: ${doc}`);
+      }
+    }
 
     if (name === "planner") {
       await browser.evaluate(page, `(() => {

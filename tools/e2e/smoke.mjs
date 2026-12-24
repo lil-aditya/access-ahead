@@ -43,6 +43,14 @@ try {
     const missingOk = missing.status === 404 && missingView.h1 === "There is no page at this address" && missingView.styled && missingProblems.length === 0;
     console.log(`  ${missingOk ? "404 page OK" : "404 page PROBLEM"}: ${missing.status} ${missingView.h1}${missingProblems.length ? ` | ${missingProblems.join(" | ")}` : ""}`);
     failed ||= !missingOk;
+    // The planner's accessibility statement and privacy notice: static, under their own CSP.
+    for (const doc of name === "planner" ? ["accessibility.html", "privacy.html"] : []) {
+      const docPage = await browser.open(`${url}${doc}`);
+      const view = JSON.parse(await browser.evaluate(docPage, `JSON.stringify({h1: document.querySelector("h1")?.textContent || "", sections: document.querySelectorAll("main h2").length, links: [...document.querySelectorAll("main a")].map(a => a.getAttribute("href"))})`));
+      const docOk = view.h1.length > 0 && view.sections >= 3 && browser.problems(docPage).length === 0;
+      console.log(`  ${docOk ? "OK" : "PROBLEM"} ${doc}: ${view.h1} (${view.sections} sections)${browser.problems(docPage).length ? ` | ${browser.problems(docPage).join(" | ")}` : ""}`);
+      failed ||= !docOk;
+    }
   }
 } finally {
   await browser.close();
