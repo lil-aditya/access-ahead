@@ -9,6 +9,7 @@ import { DayLink } from "../sites/planner/js/day-link.js";
 import { VenueDirectory } from "../sites/planner/js/venue-directory.js";
 import { VenueAdder } from "../sites/planner/js/venue-adder.js";
 import { NeedsStore } from "../sites/planner/js/needs-store.js";
+import { DayVoice } from "../sites/planner/js/day-voice.js";
 import { VenueData as CafeData } from "../sites/cafe/js/venue-data.js";
 import { VenueData as MuseumData } from "../sites/museum/js/venue-data.js";
 import { VenueData as TheatreData } from "../sites/theatre/js/venue-data.js";
@@ -544,4 +545,39 @@ test("who's coming: a venue and a journey are checked for the whole group", () =
   store.update({mobility: "walking_aid"});
   const together = plan.legs(store.needs).legs[0];
   assert.ok(together.minutes >= alone.minutes, "the group goes at the slowest pace");
+});
+
+test("plain words: the day in short sentences, in order, with what does not work and the way between", () => {
+  const state = {
+    dateText: "Sat, Jan 9, 2027",
+    group: {people: [{who: "You"}, {who: "Sam"}]},
+    venues: [
+      {name: "Saltgrass Café", time: "12:30", overall: "Doesn't work for you", checks: [
+        {label: "Changing Places toilet", verdict: "Doesn't work", detail: "No Changing Places toilet here.", for: ["You"]},
+        {label: "Companion seat", verdict: "Not known", detail: "The venue does not say."},
+      ]},
+      {name: "Wrenmouth Sea Museum", time: "14:00", overall: "Works for you", checks: []},
+      {name: "Gull Street Playhouse", time: null, overall: null},
+    ],
+    route: {legs: [{from: "Saltgrass Café", to: "Wrenmouth Sea Museum", verdict: "Works", detail: "660 m, about 10 min, by Harbour Road."}]},
+    plannedTimes: {toilets: "Changing Places toilet on your day: Wrenmouth Sea Museum, 14:00–15:30."},
+  };
+  const words = DayVoice.words(state);
+  assert.equal(words[0], "Your day out on Sat, Jan 9, 2027.");
+  assert.match(words[1], /all 2 of you: You and Sam/);
+  assert.ok(words.includes("At 12:30, Saltgrass Café. Doesn't work for you."));
+  assert.ok(words.some(w => /^Changing Places toilet does not work for You\. No Changing Places toilet here\.$/.test(w)));
+  assert.ok(words.some(w => /1 thing is not known\. Ask Saltgrass Café before you go\./.test(w)));
+  assert.ok(words.some(w => /^Getting to Wrenmouth Sea Museum: works\. 660 m/.test(w)));
+  assert.ok(!words.some(w => w.includes("Gull Street")), "a venue with no facts is left out");
+  assert.equal(words[words.length - 1], state.plannedTimes.toilets);
+  assert.match(DayVoice.words({dateText: "Mon", venues: []}).join(" "), /No venue has been checked/);
+});
+
+test("plain words: only a voice on this device reads them", () => {
+  const synth = voices => ({getVoices: () => voices});
+  assert.equal(DayVoice.localVoice(null), null);
+  assert.equal(DayVoice.localVoice(synth([{name: "Cloud", lang: "en-GB", localService: false}])), null);
+  assert.equal(DayVoice.localVoice(synth([{name: "US", lang: "en-US", localService: true}, {name: "UK", lang: "en-GB", localService: true}])).name, "UK");
+  assert.equal(DayVoice.localVoice(synth([{name: "Fr", lang: "fr-FR", localService: true}])), null);
 });
