@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Accessibility of Access Ahead</title>
+  <meta name="description" content="How accessible Access Ahead is, how it is tested on every change, and what is not perfect yet.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./"><img src="favicon.svg" alt="" width="36" height="36"> Access Ahead</a>
+    </div>
+  </header>
+  <main id="main" class="wrap doc-page">
+    <h1>Accessibility of Access Ahead</h1>
+    <p class="lead">Access Ahead is for disabled people, so it has to work for them first. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA, and we check it on every change.</p>
+
+    <h2>What you can do on this site</h2>
+    <ul>
+      <li>Use every part with a keyboard alone. Focus is always visible, and it never jumps to the top of the page when a button finishes its work or goes away.</li>
+      <li>Read every result three ways: a colour, a symbol (✓, !, ✗ or ?) and words, such as "Doesn't work". Nothing depends on colour alone.</li>
+      <li>Zoom to 400%, or use a phone 320 pixels wide, without scrolling sideways.</li>
+      <li>Use Windows High Contrast or any forced colours: buttons keep their outline, and the person selected under "Who's coming" stays marked.</li>
+      <li>Hear what changes: new results are announced to screen readers as they arrive.</li>
+      <li>Read your day in plain words, or have it read aloud by a voice on your own device.</li>
+      <li>Plan without the chat, and without an AI key: every check works from the form.</li>
+      <li>Take your time: nothing on the site times out or moves on its own, and motion is turned off when your device asks for less motion.</li>
+    </ul>
+    <p>The text is set in Atkinson Hyperlegible, a typeface the Braille Institute designed for readers with low vision.</p>
+
+    <h2>How we check it</h2>
+    <p>Every change to the code runs these checks automatically before it is published, on all seven of the demo's websites:</p>
+    <ul>
+      <li>An automated audit with axe-core against WCAG 2.2 A and AA and best practices, on each page as it loads, its "page not found" page, and its busiest states: every venue answered, the map, the planned day, a group, an added venue, the step-by-step directions and the plain words open. It finds no problems.</li>
+      <li>Every site at 320 pixels wide, with the planner at its busiest, checked for anything wider than the screen.</li>
+      <li>Keyboard focus through the buttons that work for a while or are rebuilt.</li>
+      <li>The printout of a planned day.</li>
+    </ul>
+    <p>Automated checks find many problems, but not all. See below for what they cannot tell us.</p>
+
+    <h2>What is not perfect yet</h2>
+    <ul>
+      <li>We have not yet tested Access Ahead with people who use screen readers, switch access or voice control. That is the next step, and the most important one.</li>
+      <li>The chat comes from the open agentic web's shared runtime. We check it with the same audit and fixed one colour contrast in it, but we do not write its code.</li>
+      <li>The route map is a picture. The same information is in the list of journeys under it, with step-by-step directions.</li>
+      <li>Dates are written month first, as in "Sat, Jan 9, 2027", which may read oddly to people used to "Sat 9 Jan 2027".</li>
+    </ul>
+
+    <h2>Tell us about a problem</h2>
+    <p>If anything on Access Ahead does not work for you, please <a href="https://github.com/lil-aditya/access-ahead/issues">tell us on the project's page</a>. Say what you were trying to do and what you use, such as a screen reader or a magnifier.</p>
+
+    <p class="doc-meta">This statement was prepared on 24 December 2026. Access Ahead is a demonstration built for the Open Agentic Web Challenge, and its venues are fictional.</p>
+    <p><a href="./">Back to Access Ahead</a> · <a href="privacy.html">What Access Ahead keeps and sends</a></p>
+  </main>
+</body>
+</html>
