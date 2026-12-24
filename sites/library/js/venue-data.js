@@ -84,6 +84,7 @@ export class VenueData {
         accessible: true,
         doorWidthCm: 95,
         transfer: "Transfer from both sides, grab rails, emergency cord",
+        transferSide: "both",
         changingPlaces: true,
       },
       hearing: {hearingLoop: true, loopWhere: "The front desk and the study room", captionedMedia: true},

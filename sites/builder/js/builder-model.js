@@ -39,7 +39,8 @@ export class BuilderModel {
     {id: "toilets", title: "Toilets", fields: [
       {path: "toilets.accessible", label: "Is there an accessible toilet?", type: "bool"},
       {path: "toilets.doorWidthCm", label: "Its door width", type: "number", unit: "cm", max: 400, tip: "Clear width with the door fully open."},
-      {path: "toilets.transfer", label: "Transfer space and rails", type: "text", tip: "Such as \"Left-hand transfer, grab rails both sides, emergency cord\"."},
+      {path: "toilets.transfer", label: "Transfer space and rails", type: "text", tip: "Such as \"Grab rails both sides, emergency cord\"."},
+      {path: "toilets.transferSide", label: "Which side of the toilet has room for a wheelchair, as you face it?", type: "choice", options: ["left", "right", "both"], tip: "Stand facing the toilet. A wheelchair user needs clear floor beside it to move across: say which side has it. \"Left-hand transfer\" is read both ways, so this is clearer."},
       {path: "toilets.changingPlaces", label: "Is there a Changing Places toilet?", type: "bool", tip: "A Changing Places toilet has a hoist and an adult-sized changing bench."},
       {path: "toilets.nearestChangingPlaces", label: "If not, where is the nearest one?", type: "text", tip: "Give its opening hours too: one that closes at 5 pm is no use after an evening show."},
     ]},

@@ -74,6 +74,7 @@ export class VenueData {
         accessible: true,
         doorWidthCm: 90,
         transfer: "Left and right transfer, grab rails, emergency cord; one on each floor",
+        transferSide: "both",
         changingPlaces: true,
         nearestChangingPlaces: null,
       },

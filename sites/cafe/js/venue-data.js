@@ -74,6 +74,7 @@ export class VenueData {
         accessible: true,
         doorWidthCm: 80,
         transfer: "Left-hand transfer, grab rails on both sides, emergency cord",
+        transferSide: "left",
         changingPlaces: false,
         nearestChangingPlaces: "Wrenmouth Sea Museum, 350 m along the quay, open 10:00–17:00",
       },

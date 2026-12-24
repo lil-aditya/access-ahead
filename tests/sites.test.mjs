@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AccessFacts } from "../access-kit/access-facts.js";
+import { AccessMatch } from "../access-kit/access-match.js";
 import { DayPlan } from "../sites/planner/js/day-plan.js";
 import { DayLink } from "../sites/planner/js/day-link.js";
 import { VenueDirectory } from "../sites/planner/js/venue-directory.js";
@@ -628,4 +629,13 @@ test("what left this device: the page checks its own record of every request", (
   assert.match(summary.text, /All but 1 carried a date or dates.*request access seats to Gull Street Playhouse, with date, time, wheelchair spaces\./);
   assert.equal(Outbox.kind(Outbox.entries[1]), "nothing");
   Outbox.entries = [];
+});
+
+test("transfer side: a visitor who transfers from the right is turned away only by the café", () => {
+  const needs = {mobility: "manual_wheelchair", chairWidthCm: 62, accessibleToilet: true, transferSide: "right"};
+  const verdict = data => AccessMatch.evaluate(needs, AccessFacts.forDate(data.statement(), "2026-12-19", {today: TODAY})).checks.find(c => c.id === "transferSide").verdict;
+  assert.equal(verdict(CafeData), "no", "the café's room is on the left");
+  assert.equal(verdict(MuseumData), "fits");
+  assert.equal(verdict(TheatreData), "fits");
+  assert.equal(verdict(LibraryData), "fits");
 });

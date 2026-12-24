@@ -68,6 +68,7 @@ export class VenueData {
         accessible: true,
         doorWidthCm: 85,
         transfer: "Right-hand transfer, grab rails, emergency cord; in the stalls foyer",
+        transferSide: "right",
         changingPlaces: false,
         nearestChangingPlaces: "Wrenmouth Sea Museum, 400 m away, but it closes at 17:00, before evening shows",
       },
