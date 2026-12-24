@@ -108,6 +108,42 @@ export class AccessMatch {
   }
 
   /**
+   * Give the needs of a group going together: the most any of them needs, so a venue that
+   * works for the group works for each of them. Every flag anyone sets is set; the widest
+   * chair, the lowest step, the shortest walk and the fewest stairs count. The journeys go
+   * further: AccessRoute.limits reads the members kept in "group" and takes the strictest
+   * limit of each kind, and the slowest pace.
+   *
+   * :param list: Each member's needs.
+   * :return: Normalized needs, with group: the members' normalized needs when there is more
+   *   than one.
+   */
+  static combine(list) {
+    const members = (Array.isArray(list) ? list : []).map(n => AccessMatch.normalize(n));
+    if (members.length <= 1) {
+      return members[0] || AccessMatch.normalize({});
+    }
+    const min = values => {
+      const known = values.filter(v => v !== null);
+      return known.length ? Math.min(...known) : null;
+    };
+    const wheeled = members.filter(m => AccessMatch.usesWheels(m));
+    // Door widths and lifts are checked for the widest chair in the group.
+    const widest = wheeled.slice().sort((a, b) => (b.chairWidthCm || AccessMatch.TYPICAL_CHAIR_CM) - (a.chairWidthCm || AccessMatch.TYPICAL_CHAIR_CM))[0];
+    const combined = {
+      mobility: widest ? widest.mobility : members.some(m => m.mobility === "walking_aid") ? "walking_aid" : "none",
+      chairWidthCm: wheeled.length ? Math.max(...wheeled.map(m => m.chairWidthCm || 0)) || null : null,
+      maxStepCm: min(members.map(m => m.maxStepCm)),
+      stairs: ["no", "few", "yes"].find(level => members.some(m => m.stairs === level)),
+      maxWalkM: min(members.map(m => m.maxWalkM)),
+    };
+    for (const flag of Object.keys(AccessMatch.FLAGS)) {
+      combined[flag] = members.some(m => m[flag]);
+    }
+    return {...AccessMatch.normalize(combined), group: members};
+  }
+
+  /**
    * Tell whether the visitor uses a wheelchair or a scooter.
    *
    * :param needs: Normalized needs.

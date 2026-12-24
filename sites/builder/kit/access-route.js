@@ -160,6 +160,9 @@ export class AccessRoute {
    * :return: The limits: hard ones that rule a path out, and soft ones that only warn.
    */
   static limits(rawNeeds) {
+    if (Array.isArray(rawNeeds?.group) && rawNeeds.group.length > 1) {
+      return AccessRoute.groupLimits(rawNeeds);
+    }
     const needs = AccessMatch.normalize(rawNeeds);
     const wheels = AccessMatch.usesWheels(needs);
     const chair = needs.chairWidthCm || (wheels ? AccessMatch.TYPICAL_CHAIR_CM : null);
@@ -179,6 +182,42 @@ export class AccessRoute {
       roughSurfaces: wheels || needs.mobility === "walking_aid" ? ["cobbles", "gravel", "grass"] : [],
       maxWalkM: needs.maxWalkM,
       speed: AccessRoute.SPEED[needs.mobility] || AccessRoute.SPEED.none,
+    };
+  }
+
+  /**
+   * The limits of a group going together: a path must suit every member, so each limit is
+   * the strictest of theirs, and the group goes at the slowest member's pace.
+   *
+   * :param combined: AccessMatch.combine's result, with its group.
+   * :return: The limits, as limits() gives them.
+   */
+  static groupLimits(combined) {
+    const each = combined.group.map(member => AccessRoute.limits(member));
+    const least = key => {
+      const known = each.map(l => l[key]).filter(v => v !== null && v !== undefined);
+      return known.length ? Math.min(...known) : null;
+    };
+    const most = key => {
+      const known = each.map(l => l[key]).filter(v => v !== null && v !== undefined);
+      return known.length ? Math.max(...known) : null;
+    };
+    const union = key => [...new Set(each.flatMap(l => l[key]))];
+    return {
+      needs: AccessMatch.normalize(combined),
+      wheels: each.some(l => l.wheels),
+      chairWidthCm: most("chairWidthCm"),
+      chairAssumed: each.some(l => l.chairAssumed),
+      maxKerbCm: least("maxKerbCm"),
+      maxSteps: least("maxSteps"),
+      maxGradientPct: least("maxGradientPct"),
+      comfortGradientPct: least("comfortGradientPct"),
+      minWidthCm: most("minWidthCm"),
+      avoidSurfaces: union("avoidSurfaces"),
+      roughSurfaces: union("roughSurfaces"),
+      maxWalkM: least("maxWalkM"),
+      speed: least("speed"),
+      groupSize: each.length,
     };
   }
 

@@ -158,6 +158,14 @@ network (`sites/planner/js/facts-observer.js`).
 `captions`, `signLanguage`, `audioDescription`, `largePrint`, `quiet`, `assistanceDog`,
 `restSeating`, `companion` and `blueBadge`. They are functional needs, never diagnoses.
 
+For a group going together, `AccessMatch.combine([needsA, needsB, ...])` gives the most any of
+them needs: every flag anyone sets, the widest chair, the lowest step, the fewest stairs and
+the shortest walk. A venue that works for the combined needs works for each of them. The
+result keeps the members in `group`, and `AccessRoute.limits` reads it: a route must suit every
+member, so each limit is the strictest of theirs, and journey times go at the slowest pace.
+Pass the combined needs to `AccessMatch.evaluate`, `AccessRoute.leg` and
+`AccessSchedule.plan` as you would one person's.
+
 ## License
 
 Apache License 2.0, like the agentic-web runtime it plugs into.
