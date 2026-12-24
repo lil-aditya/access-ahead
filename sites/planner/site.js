@@ -17,7 +17,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Hello! Tell me what you need, in your own words, and what you would like to do in Wrenmouth. I ask each venue for its measured access facts (you agree to each contact first; they only get the date), and this page checks them against your needs.";
+  static GREETING = "Hello! Tell me what you need, and what anyone coming with you needs, in your own words, and what you would like to do in Wrenmouth. I ask each venue for its measured access facts (you agree to each contact first; they only get the date), this page checks them against everyone's needs, and I can plan the times.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
