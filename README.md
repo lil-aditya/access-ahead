@@ -245,7 +245,7 @@ node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 80 unit tests
 node tools/build-all.mjs --check                                 # the skill's checks, all seven sites
 node tools/serve.mjs &                                           # then, in headless Chrome:
 node tools/e2e/smoke.mjs          # every page loads under its CSP with no console errors
-node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group (39 checks)
+node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group (40 checks)
 node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, refusals, rows, export and import, its bridge (8 checks)
 node tools/e2e/mobile.mjs         # every site at a phone's width, with nothing wider than the screen
 node tools/e2e/a11y.mjs           # axe-core, WCAG 2.2 A and AA: every site and the planner's busiest states

@@ -42,6 +42,10 @@ try {
   })`));
   expect(shown.mobility === "powered_wheelchair" && shown.checked && shown.legs === 2 && shown.times === 3 && shown.days === 28,
     `Show me an example day fills in needs, the best day's verdicts, routes and planned times in one press (${JSON.stringify(shown)})`);
+  // A companion changes the needs: the planned times say they need planning again.
+  await browser.evaluate(example, `{ document.querySelector("#person-label").value = "Sam"; document.querySelector("#add-person-form").requestSubmit(); true; }`);
+  const stale = await browser.evaluate(example, `document.querySelector("#schedule-status").textContent + "|" + document.querySelectorAll("#schedule-result .tl-stop").length`);
+  expect(/needs changed/.test(stale) && stale.endsWith("|0"), `times planned for other needs are dropped, with the reason (${stale})`);
   await browser.evaluate(example, `document.querySelector("#forget").click(), true`);
   const page = await browser.open(planner);
   await browser.until(page, `document.querySelectorAll(".venue-card").length === 3`, 15000, "three venue cards");

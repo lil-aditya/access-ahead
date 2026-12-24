@@ -186,7 +186,7 @@ sites, including the planner with every answer, map, worked-out day and added ve
   consent before any contact, what each model saw, that only the internal scout agent can
   reach other sites and it saw only the date, that a companion's name reached no other site, that the key reached only the router, that
   venues saw no needs, and that details typed in the theatre's window reached no model.
-  Every push runs it on GitHub Actions, with 39 checks of the no-key path and the
+  Every push runs it on GitHub Actions, with 40 checks of the no-key path and the
   challenge's own conformance check, which all seven sites pass.
 
 ## Accomplishments that we're proud of
