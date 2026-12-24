@@ -68,7 +68,7 @@ On the "Enter a Submission" page:
 | Built with | The list under "Built with" there |
 | Try it out links | https://access-ahead.pages.dev/ and https://github.com/lil-aditya/access-ahead |
 | Video | Your YouTube link |
-| Images | `docs/screenshots/gallery-*.png` (nine; put `gallery-architecture.png` first), plus `live-turn1.png` from step 1 if you like |
+| Images | `docs/screenshots/gallery-*.png` (eleven; put `gallery-architecture.png` first), plus `live-turn1.png` from step 1 if you like |
 
 Keep the sites online until judging ends on 18 January. Cloudflare's free plan keeps them up.
 

@@ -69,6 +69,8 @@ journey, the best days of the next four weeks and the day's times fill in at onc
     week."
   - It offers a gentler way round a steep hill.
   - When no route works, it suggests a bus stop you can reach at each end.
+  - Every journey comes as steps to follow: each street's length, surface, slope in words,
+    narrow widths, kerbs, seats and that day's works.
   - The town never learns who is asking.
 - **Plan the times for me.** One button works out the order of the stops and when to arrive
   at each, in code on your device, with the reason for every time. It puts the museum in its
@@ -89,6 +91,8 @@ journey, the best days of the next four weeks and the day's times fill in at onc
 - **When can I go?** "Find days that work" reads each site's whole published statement once,
   sending nothing at all, not even a date, and checks the next four weeks on your device.
   It ranks the days by what gets in the way, and fills the plan for the day you pick.
+- **Hear it.** "Your day in plain words" puts the plan in short sentences, and "Read my day
+  aloud" speaks them with a voice installed on your device only, never a speech service.
 - **Take it with you.** "Add to calendar" saves the day as an `.ics` file, one event per
   stop with its verdict, the questions to ask and the route in. "Print my day" gives a
   sheet to carry.
@@ -108,7 +112,10 @@ publish, so we built the supply side too. The Builder is an agentic website wher
 measures and fills in their statement, guided by a tip for each field ("measure the clear
 width with the door fully open"). A completeness score counts the 20 questions disabled
 visitors ask most, and a live preview shows the access guide visitors will see. The owner
-downloads one file and pastes a few lines. They can also just describe the venue to its
+downloads one file and pastes a few lines. **Through your visitors' eyes** shows the owner
+how their statement works today for eight kinds of visitor, described by need (uses a
+powered wheelchair, hard of hearing, finds noise and crowds hard...), and which unanswered
+question leaves the most of them guessing. Measure that next. They can also just describe the venue to its
 assistant ("our side door is 90 cm with no step"), which fills the form without ever
 guessing a number. Any agent can ask the Builder to check a statement.
 
@@ -186,7 +193,7 @@ sites, including the planner with every answer, map, worked-out day and added ve
   consent before any contact, what each model saw, that only the internal scout agent can
   reach other sites and it saw only the date, that a companion's name reached no other site, that the key reached only the router, that
   venues saw no needs, and that details typed in the theatre's window reached no model.
-  Every push runs it on GitHub Actions, with 40 checks of the no-key path and the
+  Every push runs it on GitHub Actions, with 42 checks of the no-key path and the
   challenge's own conformance check, which all seven sites pass.
 
 ## Accomplishments that we're proud of
