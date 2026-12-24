@@ -191,7 +191,15 @@ test("streets: walkers may take Church Steps; wheels never do; resurfacing means
   assert.ok(AccessRoute.leg({}, streetsFor(0), "cafe", "theatre").pathIds.includes("church_steps"));
   const chair = AccessRoute.leg({mobility: "manual_wheelchair", chairWidthCm: 64}, streetsFor(0), "cafe", "theatre");
   assert.ok(!chair.pathIds.includes("church_steps"));
-  assert.ok(chair.gentler, "a gentler way than the 7% hill is offered");
+  // Lower Gull Street climbs 9%: too steep to push a manual chair up, so the way there goes
+  // round by Ropewalk; the way back can come down it, slowly, with a gentler way offered.
+  assert.ok(!chair.pathIds.includes("gull_lower"), "the 9% climb is not on the way up");
+  const back = AccessRoute.leg({mobility: "manual_wheelchair", chairWidthCm: 64}, streetsFor(0), "theatre", "cafe");
+  assert.ok(back.pathIds.includes("gull_lower"), "the way back comes down Gull Street");
+  assert.ok(back.distanceM < chair.distanceM);
+  assert.ok(back.warnings.some(w => /goes down at 9%/.test(w)));
+  assert.ok(back.gentler, "a gentler way than the steep descent is offered");
+  assert.ok(back.steps.some(st => /steeply downhill \(9%\)/.test(st.text)));
   const closed = AccessRoute.leg({mobility: "manual_wheelchair", chairWidthCm: 64}, streetsFor(15), "museum", "theatre");
   assert.equal(closed.verdict, "no");
   assert.match(closed.detail, /Gull Street \(upper\): Closed to pedestrians/);
