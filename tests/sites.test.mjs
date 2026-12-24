@@ -11,6 +11,7 @@ import { VenueAdder } from "../sites/planner/js/venue-adder.js";
 import { NeedsStore } from "../sites/planner/js/needs-store.js";
 import { DayVoice } from "../sites/planner/js/day-voice.js";
 import { BridgeCheck } from "../sites/planner/js/bridge-check.js";
+import { Outbox } from "../sites/planner/js/outbox.js";
 import { validate } from "../access-kit/tests/schema-lite.mjs";
 import { readFileSync } from "node:fs";
 import { VenueData as CafeData } from "../sites/cafe/js/venue-data.js";
@@ -611,4 +612,20 @@ test("every statement and street network the sites publish fits the kit's publis
   }
   assert.deepEqual(validate(statementSchema, EXAMPLE), [], "the Builder's example");
   assert.deepEqual(validate(schema("street-network.schema.json"), StreetsData.network(TODAY)), [], "Wrenmouth's streets");
+});
+
+test("what left this device: the page checks its own record of every request", () => {
+  Outbox.entries = [];
+  assert.equal(Outbox.summary().text, "Nothing has left this device yet.");
+  Outbox.record({to: "localhost:8091", site: "Saltgrass Café", action: "get_access_facts", sent: {date: "2027-01-09"}, why: "You pressed Ask all sites"});
+  Outbox.record({to: "localhost:8094", site: "Wrenmouth Streets", action: "get_street_survey", sent: {}, why: "Find days that work"});
+  let summary = Outbox.summary();
+  assert.equal(summary.onlyDates, true);
+  assert.equal(summary.text, "2 requests to 2 sites. Each carried a date or dates and nothing else, or nothing at all.");
+  Outbox.record({to: "localhost:8093", site: "Gull Street Playhouse", action: "request_access_seats", sent: {date: "2027-01-09", time: "19:30", wheelchairSpaces: 1}, why: "The assistant asked, after you agreed on its card"});
+  summary = Outbox.summary();
+  assert.equal(summary.onlyDates, false);
+  assert.match(summary.text, /All but 1 carried a date or dates.*request access seats to Gull Street Playhouse, with date, time, wheelchair spaces\./);
+  assert.equal(Outbox.kind(Outbox.entries[1]), "nothing");
+  Outbox.entries = [];
 });
