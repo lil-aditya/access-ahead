@@ -3,6 +3,7 @@
 // check of any access statement. Neither needs the page or anything about anyone.
 import { BuilderModel } from "./builder-model.js";
 import { AccessFacts } from "../kit/access-facts.js";
+import { AccessProfiles } from "../kit/access-profiles.js";
 
 export class SharedActions {
   static tipsAction(shared = false) {
@@ -34,7 +35,7 @@ export class SharedActions {
   static checkAction(shared = false) {
     const definition = {
       name: "check_statement",
-      description: "Check an access statement given as JSON text: mistakes to fix, and how many of the questions disabled visitors ask most it answers, with the ones it does not. Changes nothing.",
+      description: "Check an access statement given as JSON text: mistakes to fix, how many of the questions disabled visitors ask most it answers, with the ones it does not, and how it works today for eight kinds of visitor, with the questions that would help the most of them. Changes nothing.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -70,11 +71,19 @@ export class SharedActions {
       return {ok: false, reason: "An access statement is a JSON object."};
     }
     const score = AccessFacts.completeness(statement);
+    let visitors = null;
+    try {
+      const facts = AccessFacts.forDate(statement, AccessFacts.todayIso());
+      visitors = facts.ok === false ? null : AccessProfiles.summary(facts);
+    } catch {
+      visitors = null;
+    }
     return {
       ok: true,
       problems: AccessFacts.problems(statement),
       completeness: `${score.answered} of ${score.total} (${score.percent}%)`,
       unanswered: score.missing.map(m => m.question),
+      throughVisitorsEyes: visitors,
     };
   }
 }

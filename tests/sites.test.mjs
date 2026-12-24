@@ -372,6 +372,9 @@ test("builder: the shared check reports problems and completeness, and refuses n
   assert.equal(SharedActions.check("{not json").ok, false);
   assert.equal(SharedActions.check("[1,2]").ok, false);
   assert.equal(SharedActions.tipsAction(true).callerOrigins[0], "*");
+  // How the statement works today for each kind of visitor, and what to measure next.
+  assert.equal(ok.throughVisitorsEyes.visitors.length, 8);
+  assert.ok(ok.throughVisitorsEyes.answerNext.length > 0);
 });
 
 test("day link: holds the date and the times only, and reads back the same day", () => {

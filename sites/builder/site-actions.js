@@ -9,7 +9,7 @@ class SiteActions {
   static registerActions(actions) {
     actions.register({
       name: "get_draft",
-      description: "Read the owner's draft access statement on this page: the statement so far, how many of the questions visitors ask most it answers, the unanswered ones with their field paths, and mistakes to fix. Changes nothing. Call it before suggesting what to fill in next, and again after filling in.",
+      description: "Read the owner's draft access statement on this page: the statement so far, how many of the questions visitors ask most it answers, the unanswered ones with their field paths, mistakes to fix, and how it works on the preview date for eight kinds of visitor with the questions that would help the most of them. Changes nothing. Call it before suggesting what to fill in next, and again after filling in.",
       effect: "read",
       inputSchema: {type: "object", properties: {}, additionalProperties: false},
       execute: () => App.page.getDraft(),
