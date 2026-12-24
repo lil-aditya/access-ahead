@@ -163,6 +163,7 @@ Find days: ${days.tally}
     stops: [...document.querySelectorAll("#schedule-result .tl-stop")].map(li => ({time: li.querySelector(".tl-time").textContent, name: li.querySelector(".tl-name").textContent, why: [...li.querySelectorAll(".tl-why li")].map(x => x.textContent)})),
     legs: [...document.querySelectorAll("#schedule-result .tl-leg")].map(li => li.textContent),
     status: document.querySelector("#schedule-status").textContent,
+    toilets: document.querySelector("#schedule-result .tl-toilets")?.textContent || "",
     sources: [...document.querySelectorAll(".venue-card .facts-meta")].map(m => m.textContent.includes("published statement")),
     sessions: (await import("./js/planner-page.js")).App.page.getState().venues.find(v => v.id === "theatre").sessions?.map(x => x.time) || [],
   })`));
@@ -179,6 +180,8 @@ Find days: ${days.tally}
   expect(!theatreStop || sched.sessions.some(t => theatreStop.time.includes(`· ${t}`)), `the theatre's time is one of its performances (${theatreStop?.time} of ${sched.sessions.join(", ")})`);
   expect(sched.legs.length === sched.stops.length - 1 && sched.legs.every(l => / min /.test(l) && !l.includes("not checked yet")), "each journey in the plan has its minutes from the street network");
   expect(sched.sources.every(Boolean), "the scheduler used the facts already on the page and asked no site");
+  expect(/^Changing Places toilet on your day: Wrenmouth Sea Museum/.test(sched.toilets) && /Longest time without one: \d\d:\d\d–\d\d:\d\d/.test(sched.toilets),
+    `the plan says where the Changing Places toilet is and the longest time without one (${sched.toilets.slice(0, 120)}…)`);
   await browser.evaluate(page, `document.querySelector("#use-times").click(), true`);
   const used = JSON.parse(await browser.evaluate(page, `JSON.stringify({
     badges: Object.fromEntries(["cafe", "museum", "theatre"].map(id => [id, document.querySelector("#venue-" + id + " .time-badge").textContent])),
