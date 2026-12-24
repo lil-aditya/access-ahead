@@ -148,7 +148,10 @@ button { font: inherit; cursor: pointer; }
 .code code { background: none; padding: 0; color: inherit; }
 .site-footer { padding: 24px 0 40px; color: var(--muted); font-size: 0.95rem; }
 
-@media (max-width: 1000px) { .planner-grid, .venues-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .planner-grid, .venues-grid { grid-template-columns: minmax(0, 1fr); } }
+/* A grid item grows to its widest content, such as the table of days, unless told it may
+   shrink: then the table scrolls inside its own box and the page never scrolls sideways. */
+.planner-grid > *, .day-panel > *, .finder > *, .scheduler > *, #days-result > * { min-width: 0; }
 @media (max-width: 760px) { .flow { grid-template-columns: 1fr; } }
 
 /* Assistant (from the agentify-website skill's assistant.css), in Access Ahead's colors. */
