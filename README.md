@@ -178,7 +178,7 @@ sites", and the page calls each site's bridge directly, sending only the date.
 
 | Path | What it is |
 | --- | --- |
-| [`sites/planner/`](sites/planner/) | **Access Ahead**, the planner (network `access_ahead`). Calls the three venues. |
+| [`sites/planner/`](sites/planner/) | **Access Ahead**, the planner (network `access_ahead`). Calls the three venues. With its own [accessibility statement](sites/planner/accessibility.html) and [privacy notice](sites/planner/privacy.html), in plain words. |
 | [`sites/cafe/`](sites/cafe/) | **Saltgrass Café**, a venue site (network `saltgrass_cafe`). |
 | [`sites/museum/`](sites/museum/) | **Wrenmouth Sea Museum**, a venue site (network `wrenmouth_sea_museum`), with a lift repair notice. |
 | [`sites/theatre/`](sites/theatre/) | **Gull Street Playhouse**, a venue site (network `gull_street_playhouse`) with performances, wheelchair spaces and a shared access-request write. |

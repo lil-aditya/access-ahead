@@ -171,7 +171,9 @@ product has to be accessible itself, so:
 - buttons stay visible in Windows High Contrast mode;
 - keyboard focus is never dropped: a busy button stays focusable, and a button that goes
   away hands focus to what it made;
-- the day can be read in plain words or aloud, with a voice on the device.
+- the day can be read in plain words or aloud, with a voice on the device;
+- the planner publishes its own accessibility statement, with what is not perfect yet, and a
+  privacy notice that says what is kept and sent, in plain words.
 
 ## Challenges we ran into
 
