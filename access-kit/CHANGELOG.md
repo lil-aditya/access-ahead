@@ -4,6 +4,25 @@ The Access Statement kit follows semantic versioning. Statements in the `access-
 format and networks in the `street-network/1` format stay valid across every 1.x release:
 new fields are optional, and a field a version does not know is ignored.
 
+## 1.3.0
+
+- Direction on slopes: a path can say which end it climbs towards (`uphillTo`), and
+  `AccessRoute.assess(path, limits, towards)` judges it for the way it is walked. A slope too
+  steep to climb is usable going down, up to `DOWNHILL_FACTOR` (1.5) times the climbing
+  limit, with care; the way back can differ from the way there; directions say uphill or
+  downhill. Without `uphillTo`, every slope is judged as a climb, as before.
+- Rests on the way: for a visitor with `maxWalkM`, `AccessRoute.shortest` is now a
+  resource-constrained search over (place, distance since the last rest). The route must
+  reach a venue, a place with `seats` or the middle of a path with seats at least that often;
+  it rests only where it must, and `leg` names each rest and adds `REST_MINUTES` for it. Only
+  when no such route exists does it fall back to the best one, with the reason.
+- `AccessRoute.walk(paths, from)` pairs each path of a route with the place it goes towards.
+- The map judges paths both ways: usable one way only is amber.
+- The side of an accessible toilet with room to transfer, as you face it:
+  `toilets.transferSide` (`left`, `right` or `both`) in the statement, `transferSide` in the
+  needs (`either`, `left`, `right`, or `both` for a group), a `transferSide` check in
+  `AccessMatch.evaluate`, and a row in the guide.
+
 ## 1.2.0
 
 - `street-network.schema.json`: the street network format, `street-network/1`, as a JSON

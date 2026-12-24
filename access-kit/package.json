@@ -1,6 +1,6 @@
 {
   "name": "access-statement-kit",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Publish a venue's measured, dated access facts on the open agentic web, and check them, and the streets between venues, against a visitor's needs on the visitor's own device, and plan a day's times from them.",
   "license": "Apache-2.0",
   "type": "module",
