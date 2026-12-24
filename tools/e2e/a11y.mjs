@@ -180,6 +180,21 @@ try {
       await browser.until(page, `document.querySelectorAll("#days-result tbody tr").length > 0`, 30000, "planner: days worked out");
       await audit(page, "planner: days that work");
     }
+    if (["cafe", "museum", "theatre", "library"].includes(name)) {
+      // Who it works for shows on a day the venue is open: try the coming days until one is.
+      await browser.evaluate(page, `(async () => {
+        const input = document.querySelector(".ag-datebar input");
+        for (let i = 1; i < 21 && !document.querySelector(".ag-who"); i++) {
+          const d = new Date(Date.now() + i * 86400000).toISOString().slice(0, 10);
+          input.value = d;
+          input.dispatchEvent(new Event("change"));
+          await new Promise(r => setTimeout(r, 150));
+        }
+        return true;
+      })()`);
+      await browser.until(page, `!!document.querySelector(".ag-who li")`, 10000, `${name}: an open day`);
+      await audit(page, `${name}: an open day, with who it works for`);
+    }
     if (name === "streets") {
       await browser.until(page, `!!document.querySelector("#streets-map svg.access-map")`, 15000, "streets map");
       await browser.evaluate(page, `{

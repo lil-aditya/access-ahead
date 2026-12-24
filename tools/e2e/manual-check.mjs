@@ -286,6 +286,14 @@ Find days: ${days.tally}
   const alone = await browser.evaluate(adder, `document.querySelectorAll(".person").length + "/" + document.querySelectorAll(".venue-card .per-person").length + "/" + document.querySelector("#needs-heading").textContent`);
   expect(alone === "1/0/Your access needs", `removing the companion plans for the visitor alone again (${alone})`);
 
+  // A venue's own access guide says who it works for that day, from the same kit.
+  const museumPage = await browser.open(`${config.environments.local.museum}/`);
+  await browser.until(museumPage, `!!document.querySelector(".ag-datebar input")`, 10000, "the museum's guide");
+  await browser.evaluate(museumPage, `{ const i = document.querySelector(".ag-datebar input"); i.value = ${JSON.stringify(shared.date)}; i.dispatchEvent(new Event("change")); true; }`);
+  await browser.until(museumPage, `document.querySelectorAll(".ag-who li").length === 8`, 10000, "who it works for");
+  const who = await browser.evaluate(museumPage, `[...document.querySelectorAll(".ag-who li")].map(li => li.textContent).join(" | ")`);
+  expect(/Uses a powered wheelchair: /.test(who) && /Hard of hearing: works/.test(who), `a venue's own guide says who it works for that day (${who.slice(0, 90)}…)`);
+
   // The streets service's own route checker, on a date in the resurfacing works.
   const streetsPage = await browser.open(`${config.environments.local.streets}/`);
   await browser.until(streetsPage, `!!document.querySelector("#streets-map svg.access-map")`, 15000, "streets map");
