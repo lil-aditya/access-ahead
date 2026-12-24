@@ -12,6 +12,7 @@
     "./access-map.js": "./access-map.js",
     "./access-match.js": "./access-match.js",
     "./access-page.js": "./access-page.js",
+    "./access-profiles.js": "./access-profiles.js",
     "./access-route.js": "./access-route.js",
     "./access-schedule.js": "./access-schedule.js",
     "./access-statement.schema.json": "./access-statement.schema.json"
@@ -24,6 +25,7 @@
     "access-map.js",
     "access-match.js",
     "access-page.js",
+    "access-profiles.js",
     "access-route.js",
     "access-schedule.js",
     "access-statement.schema.json",
