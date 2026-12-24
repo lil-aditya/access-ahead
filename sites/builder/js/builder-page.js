@@ -381,7 +381,7 @@ export class BuilderPage {
     if (!statement.venue?.name) {
       preview.replaceChildren(el("p", "Give your venue a name to see its access guide here.", "tip"));
     } else {
-      AccessGuide.render(preview, AccessFacts.forDate(statement, this.previewDate, {today: this.today}), {headingLevel: 3});
+      AccessGuide.render(preview, AccessFacts.forDate(statement, this.previewDate, {today: this.today}), {headingLevel: 3, profiles: false});
     }
     this.renderEyes(statement);
   }
