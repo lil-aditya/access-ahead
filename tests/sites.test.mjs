@@ -10,6 +10,7 @@ import { VenueDirectory } from "../sites/planner/js/venue-directory.js";
 import { VenueAdder } from "../sites/planner/js/venue-adder.js";
 import { NeedsStore } from "../sites/planner/js/needs-store.js";
 import { DayVoice } from "../sites/planner/js/day-voice.js";
+import { BridgeCheck } from "../sites/planner/js/bridge-check.js";
 import { VenueData as CafeData } from "../sites/cafe/js/venue-data.js";
 import { VenueData as MuseumData } from "../sites/museum/js/venue-data.js";
 import { VenueData as TheatreData } from "../sites/theatre/js/venue-data.js";
@@ -583,4 +584,11 @@ test("plain words: only a voice on this device reads them", () => {
   assert.equal(DayVoice.localVoice(synth([{name: "Cloud", lang: "en-GB", localService: false}])), null);
   assert.equal(DayVoice.localVoice(synth([{name: "US", lang: "en-US", localService: true}, {name: "UK", lang: "en-GB", localService: true}])).name, "UK");
   assert.equal(DayVoice.localVoice(synth([{name: "Fr", lang: "fr-FR", localService: true}])), null);
+});
+
+test("a site that cannot be asked is explained in plain words", () => {
+  assert.match(BridgeCheck.reason(new TypeError("Failed to fetch"), "a.example"), /^a\.example could not be reached\. Check the address/);
+  assert.match(BridgeCheck.reason(new Error("Action bridge unavailable. Check framing policy, callerOrigins and login; no action was sent."), "b.example"), /did not open its action bridge/);
+  assert.match(BridgeCheck.reason(new Error("Action response timed out; outcome unknown."), "c.example"), /did not answer in time/);
+  assert.equal(BridgeCheck.reason(new Error("b.example does not share get_access_facts with this site."), "b.example"), "b.example does not share get_access_facts with this site.");
 });

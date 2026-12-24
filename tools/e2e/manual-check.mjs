@@ -260,11 +260,11 @@ Find days: ${days.tally}
   const removed = JSON.parse(await browser.evaluate(adder, `JSON.stringify({cards: document.querySelectorAll(".venue-card").length, askAll: document.querySelector("#ask-all").textContent, kept: localStorage.getItem("access-ahead-venues")})`));
   expect(removed.cards === 3 && removed.askAll === "Ask all four sites" && removed.kept === null, "an added venue stays after a reload, and Remove takes it off the plan and the device");
   const refusals = [];
-  for (const address of [new URL(config.environments.local.streets).host, "http://example.org"]) {
+  for (const address of [new URL(config.environments.local.streets).host, "http://example.org", "localhost:8099"]) {
     await browser.evaluate(adder, `{ const i = document.querySelector("#venue-address"); i.value = ${JSON.stringify(address)}; document.querySelector("#add-venue-button").click(); true; }`);
     refusals.push(await browser.until(adder, `(() => { const s = document.querySelector("#add-venue-status"); return s.classList.contains("status-error") ? s.textContent : ""; })()`, 15000, "a refusal"));
   }
-  expect(/not a venue/.test(refusals[0]) && /Only https/.test(refusals[1]) && await browser.evaluate(adder, `document.querySelectorAll(".venue-card").length`) === 3, `a site that is not a venue, and a plain http address, are refused with the reason (${refusals.join(" | ")})`);
+  expect(/not a venue/.test(refusals[0]) && /Only https/.test(refusals[1]) && /could not be reached\. Check the address/.test(refusals[2]) && await browser.evaluate(adder, `document.querySelectorAll(".venue-card").length`) === 3, `a site that is not a venue, a plain http address and one that does not answer are refused, each with a plain reason (${refusals.join(" | ")})`);
 
   // Who's coming: a companion with their own needs, and the day checked for both.
   await browser.evaluate(adder, `{ const d = document.querySelector("#plan-date"); d.value = ${JSON.stringify(shared.date)}; d.dispatchEvent(new Event("change", {bubbles: true})); document.querySelector("#ask-all").click(); true; }`);
