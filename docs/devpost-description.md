@@ -28,11 +28,15 @@ browser does the matching.
 
 ## What it does
 
-Access Ahead is an open agentic website that plans an accessible day out across four other
-agentic websites in the made-up town of Wrenmouth:
+Access Ahead is an open agentic website that plans an accessible day out, for you and
+everyone coming with you, across other agentic websites in the made-up town of Wrenmouth:
 
-- three venues: Saltgrass Café, Wrenmouth Sea Museum and Gull Street Playhouse;
-- the town's own streets service, Wrenmouth Streets.
+- three venues it knows: Saltgrass Café, Wrenmouth Sea Museum and Gull Street Playhouse;
+- the town's own streets service, Wrenmouth Streets;
+- and any venue you add by its address, such as Wrenmouth Library, which it has never heard of.
+
+In one minute, with no key: press **Show me an example day**. Every venue's verdict, every
+journey, the best days of the next four weeks and the day's times fill in at once.
 
 - **Tell it your needs once**, on a form or in your own words in the chat: a powered
   wheelchair 68 cm wide, no steps, a Changing Places toilet, captions, somewhere quiet.
