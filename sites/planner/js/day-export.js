@@ -100,6 +100,9 @@ export class DayExport {
       const legIn = legs.find(l => l.to === stop.name);
       if (legIn) {
         description.push(`Getting here from ${legIn.from}: ${legIn.verdict}. ${legIn.detail}${legIn.warnings?.length ? ` ${legIn.warnings.join(". ")}.` : ""}${legIn.gentler ? ` ${legIn.gentler}` : ""}${legIn.bus ? ` ${legIn.bus}` : ""}`);
+        if (legIn.steps?.length) {
+          description.push(`Step by step: ${legIn.steps.join(" ")}`);
+        }
       }
       for (const request of stop.requests || []) {
         description.push(`Access request ${request.reference}: ${request.summary}`);
