@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A hand-written sample in OpenStreetMap's XML format, for the Access Statement kit's importer
+  (access-osm.js) and its tests. The place, its streets and its venues are fictional; the
+  coordinates are in the sea. It shows the tags the importer reads: incline with a direction,
+  width, surface, kerbs on crossings, steps with and without a count, a bench, a bus stop, a
+  private path it leaves out, and two venues given by node.
+-->
+<osm version="0.6" generator="Access Statement kit sample">
+  <bounds minlat="49.9990" minlon="-30.5010" maxlat="50.0015" maxlon="-30.4965"/>
+  <!-- Harbour Street, west to east, with the crossing to Chapel Lane at node 2 -->
+  <node id="1" lat="50.00000" lon="-30.50000"/>
+  <node id="2" lat="50.00000" lon="-30.49860"/>
+  <node id="3" lat="50.00000" lon="-30.49720"/>
+  <!-- The north kerb of the crossing to Chapel Lane: lowered -->
+  <node id="8" lat="50.00003" lon="-30.49860">
+    <tag k="barrier" v="kerb"/>
+    <tag k="kerb" v="lowered"/>
+  </node>
+  <!-- The north kerb of the crossing to Hill Road: raised, 12 cm -->
+  <node id="9" lat="50.00003" lon="-30.49720">
+    <tag k="barrier" v="kerb"/>
+    <tag k="kerb" v="raised"/>
+    <tag k="kerb:height" v="0.12"/>
+  </node>
+  <node id="4" lat="50.00090" lon="-30.49860"/>
+  <node id="5" lat="50.00030" lon="-30.50000"/>
+  <node id="11" lat="50.00060" lon="-30.49930"/>
+  <node id="6" lat="50.00090" lon="-30.49720"/>
+  <node id="12" lat="50.00050" lon="-30.50050"/>
+  <node id="13" lat="49.99960" lon="-30.49720"/>
+  <!-- The venues: a café at the west end, a gallery at the top of Hill Road -->
+  <node id="101" lat="49.99995" lon="-30.50005">
+    <tag k="amenity" v="cafe"/>
+    <tag k="name" v="Saltwater Café"/>
+  </node>
+  <node id="102" lat="50.00095" lon="-30.49715">
+    <tag k="tourism" v="gallery"/>
+    <tag k="name" v="Tidepool Gallery"/>
+  </node>
+  <!-- A bench beside Chapel Lane, and the bus stop on Harbour Street -->
+  <node id="201" lat="50.00045" lon="-30.49855">
+    <tag k="amenity" v="bench"/>
+  </node>
+  <node id="202" lat="49.99992" lon="-30.49722">
+    <tag k="highway" v="bus_stop"/>
+    <tag k="name" v="Harbour Street stop"/>
+    <tag k="bench" v="yes"/>
+    <tag k="shelter" v="yes"/>
+  </node>
+  <way id="1001">
+    <nd ref="1"/>
+    <nd ref="2"/>
+    <nd ref="3"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Harbour Street"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="sidewalk:both:width" v="1.8"/>
+    <tag k="incline" v="0%"/>
+  </way>
+  <way id="1002">
+    <nd ref="2"/>
+    <nd ref="8"/>
+    <tag k="highway" v="footway"/>
+    <tag k="footway" v="crossing"/>
+    <tag k="crossing" v="marked"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="width" v="2"/>
+    <tag k="incline" v="0%"/>
+  </way>
+  <way id="1003">
+    <nd ref="8"/>
+    <nd ref="4"/>
+    <tag k="highway" v="footway"/>
+    <tag k="name" v="Chapel Lane"/>
+    <tag k="incline" v="4%"/>
+    <tag k="width" v="1.2 m"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="1004">
+    <nd ref="1"/>
+    <nd ref="5"/>
+    <tag k="highway" v="steps"/>
+    <tag k="name" v="Church Steps"/>
+    <tag k="incline" v="up"/>
+    <tag k="width" v="1.6"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="1005">
+    <nd ref="5"/>
+    <nd ref="11"/>
+    <nd ref="4"/>
+    <tag k="highway" v="footway"/>
+    <tag k="name" v="Upper Walk"/>
+    <tag k="width" v="1.5"/>
+    <tag k="surface" v="paving_stones"/>
+    <tag k="incline" v="1%"/>
+  </way>
+  <way id="1006">
+    <nd ref="4"/>
+    <nd ref="6"/>
+    <tag k="highway" v="footway"/>
+    <tag k="name" v="Gallery Lane"/>
+    <tag k="surface" v="sett"/>
+    <tag k="width" v="2"/>
+    <tag k="incline" v="0%"/>
+  </way>
+  <way id="1007">
+    <nd ref="3"/>
+    <nd ref="9"/>
+    <tag k="highway" v="footway"/>
+    <tag k="footway" v="crossing"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="width" v="2"/>
+    <tag k="incline" v="0%"/>
+  </way>
+  <way id="1008">
+    <nd ref="9"/>
+    <nd ref="6"/>
+    <tag k="highway" v="footway"/>
+    <tag k="name" v="Hill Road"/>
+    <tag k="incline" v="10%"/>
+    <tag k="width" v="1.6"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="1009">
+    <nd ref="5"/>
+    <nd ref="12"/>
+    <tag k="highway" v="footway"/>
+    <tag k="access" v="private"/>
+    <tag k="name" v="Vicarage Path"/>
+  </way>
+  <way id="1010">
+    <nd ref="3"/>
+    <nd ref="13"/>
+    <tag k="highway" v="steps"/>
+    <tag k="name" v="Slipway Steps"/>
+    <tag k="step_count" v="3"/>
+    <tag k="incline" v="down"/>
+    <tag k="surface" v="concrete"/>
+  </way>
+</osm>

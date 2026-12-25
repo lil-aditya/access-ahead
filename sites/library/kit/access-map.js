@@ -52,28 +52,32 @@ export class AccessMap {
 
   static render(container, net, options = {}) {
     const places = new Map(net.places.map(p => [p.id, p]));
-    const xs = [];
-    const ys = [];
+    // Loops, not Math.max(...list): a real town has more points than a call takes arguments.
+    const box = {x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity};
+    const grow = (x, y) => {
+      box.x0 = Math.min(box.x0, x);
+      box.y0 = Math.min(box.y0, y);
+      box.x1 = Math.max(box.x1, x);
+      box.y1 = Math.max(box.y1, y);
+    };
     for (const p of net.places) {
-      xs.push(p.x);
-      ys.push(p.y);
+      grow(p.x, p.y);
     }
     for (const path of net.paths) {
       for (const [x, y] of path.shape || []) {
-        xs.push(x);
-        ys.push(y);
+        grow(x, y);
       }
     }
     // Sizes are for a map about 1,000 units across, like Wrenmouth's; a larger area, such as
     // one imported in metres, scales its labels, lines and markers up to match.
-    const extent = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    const extent = Math.max(box.x1 - box.x0, box.y1 - box.y0);
     const k = Math.max(1, extent / 1100);
     const size = n => Math.round(n * k * 10) / 10;
     const pad = size(110);
-    const minX = Math.min(...xs) - pad;
-    const minY = Math.min(...ys) - pad;
-    const width = Math.max(...xs) - minX + pad;
-    const height = Math.max(...ys) - minY + pad;
+    const minX = box.x0 - pad;
+    const minY = box.y0 - pad;
+    const width = box.x1 - minX + pad;
+    const height = box.y1 - minY + pad;
     const prefix = options.idPrefix || "access-map";
     const svg = AccessMap.node("svg", {
       viewBox: `${minX} ${minY} ${width} ${height}`, role: "img", class: "access-map",

@@ -11,6 +11,7 @@
     "./access-guide.js": "./access-guide.js",
     "./access-map.js": "./access-map.js",
     "./access-match.js": "./access-match.js",
+    "./access-osm.js": "./access-osm.js",
     "./access-page.js": "./access-page.js",
     "./access-profiles.js": "./access-profiles.js",
     "./access-route.js": "./access-route.js",
@@ -25,15 +26,21 @@
     "access-guide.js",
     "access-map.js",
     "access-match.js",
+    "access-osm.js",
     "access-page.js",
     "access-profiles.js",
     "access-route.js",
     "access-schedule.js",
     "access-statement.schema.json",
     "street-network.schema.json",
+    "examples/harbour-sample.osm",
+    "tools/osm-import.mjs",
     "README.md",
     "CHANGELOG.md"
   ],
+  "bin": {
+    "access-osm-import": "./tools/osm-import.mjs"
+  },
   "sideEffects": [
     "./access-guide.css"
   ],
