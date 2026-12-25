@@ -135,6 +135,10 @@ export class AccessRoute {
         widthCm: AccessFacts.known(p.widthCm), surface: AccessFacts.known(p.surface),
         kerbCm: AccessFacts.known(p.kerbCm), steps: AccessFacts.known(p.steps),
         seats: p.seats === true, note: AccessFacts.known(p.note), closed: false, works: [],
+        // A flight of steps whose steps were not counted: steps stays null, but it has some.
+        flight: p.flight === true,
+        // The points the path bends through between its two places, for maps and turns.
+        shape: AccessRoute.points(p.shape),
         // The end the path climbs towards, when the survey says; null when it does not.
         uphillTo: typeof p.uphillTo === "string" && (p.uphillTo === p.from || p.uphillTo === p.to) ? p.uphillTo : null,
         // Optional label position for maps.
@@ -165,6 +169,28 @@ export class AccessRoute {
       paths: paths,
       works: works.map(w => ({path: w.path, text: String(w.text || ""), from: w.from, to: w.to, untilText: AccessFacts.dateText(w.to)})),
     };
+  }
+
+  /**
+   * The most places, paths and dated works a network may have: enough for a real town
+   * centre, and a bound on what another site can make a page work through.
+   */
+  static MAX = {places: 10000, paths: 20000, works: 200, shapePoints: 200};
+
+  /**
+   * Read a path's shape: the [x, y] points it bends through, in order from its from end.
+   *
+   * :param raw: The shape as given.
+   * :return: A list of [x, y] pairs inside the map's range; empty when there is none.
+   */
+  static points(raw) {
+    if (!Array.isArray(raw)) {
+      return [];
+    }
+    const inRange = v => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 10000;
+    return raw.slice(0, AccessRoute.MAX.shapePoints)
+      .filter(pt => Array.isArray(pt) && inRange(pt[0]) && inRange(pt[1]))
+      .map(pt => [pt[0], pt[1]]);
   }
 
   /**
@@ -200,7 +226,7 @@ export class AccessRoute {
     const text = (v, max = 200) => (typeof v === "string" ? v.slice(0, max) : null);
     const num = (v, max) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max ? v : null);
     const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
-    const places = list(raw.places, 200).filter(p => p && typeof p.id === "string").map(p => ({
+    const places = list(raw.places, AccessRoute.MAX.places).filter(p => p && typeof p.id === "string").map(p => ({
       id: p.id.slice(0, 60), name: text(p.name, 120) || p.id.slice(0, 60),
       x: num(p.x, 10000) ?? 0, y: num(p.y, 10000) ?? 0, venue: text(p.venue, 80), stop: p.stop === true, seats: p.seats === true,
       lx: num(p.lx, 10000), ly: num(p.ly, 10000),
@@ -214,15 +240,16 @@ export class AccessRoute {
       today: AccessFacts.parseDate(raw.today) ? raw.today : null,
       verified: {date: AccessFacts.parseDate(raw.verified?.date) ? raw.verified.date : null, by: text(raw.verified?.by)},
       places: places,
-      paths: list(raw.paths, 500).filter(p => p && ids.has(p.from) && ids.has(p.to) && typeof p.id === "string").map(p => ({
+      paths: list(raw.paths, AccessRoute.MAX.paths).filter(p => p && ids.has(p.from) && ids.has(p.to) && typeof p.id === "string").map(p => ({
         id: p.id.slice(0, 60), name: text(p.name, 120) || p.id.slice(0, 60), from: p.from, to: p.to,
         lengthM: num(p.lengthM, 100000), gradientPct: num(p.gradientPct, 100), widthCm: num(p.widthCm, 10000),
         surface: AccessRoute.SURFACES.includes(p.surface) ? p.surface : null, kerbCm: num(p.kerbCm, 200),
         steps: num(p.steps, 1000), seats: p.seats === true, note: text(p.note), closed: p.closed === true,
+        flight: p.flight === true, shape: AccessRoute.points(p.shape),
         uphillTo: (p.uphillTo === p.from || p.uphillTo === p.to) ? p.uphillTo : null,
         works: list(p.works, 5).map(w => text(w)).filter(Boolean), lx: num(p.lx, 10000), ly: num(p.ly, 10000),
       })),
-      works: list(raw.works, 50).map(w => ({
+      works: list(raw.works, AccessRoute.MAX.works).map(w => ({
         path: text(w?.path, 60), text: text(w?.text), from: AccessFacts.parseDate(w?.from) ? w.from : null,
         to: AccessFacts.parseDate(w?.to) ? w.to : null, untilText: AccessFacts.parseDate(w?.to) ? AccessFacts.dateText(w.to) : null,
       })),
@@ -316,8 +343,11 @@ export class AccessRoute {
       blockers.push(`${path.name} is closed${path.works.length ? `: ${path.works.join("; ")}` : ""}`);
     }
     if (limits.maxSteps !== Infinity) {
-      if (path.steps === null) {
-        unknown.push(`whether ${path.name} has steps`);
+      if (path.steps === null && path.flight && limits.maxSteps === 0) {
+        // Steps not counted are still steps: no route for someone who can manage none.
+        blockers.push(`${path.name} is a flight of steps`);
+      } else if (path.steps === null) {
+        unknown.push(path.flight ? `how many steps ${path.name} has` : `whether ${path.name} has steps`);
       } else if (path.steps > limits.maxSteps) {
         blockers.push(`${path.name} has ${path.steps} steps`);
       }
@@ -599,7 +629,10 @@ export class AccessRoute {
       }
       const stepsCount = known("steps").reduce((n, v) => n + v, 0);
       if (stepsCount > 0) {
-        parts.push(`${stepsCount} steps`);
+        parts.push(`${stepsCount} step${stepsCount === 1 ? "" : "s"}`);
+      }
+      if (ps.some(p => p.steps === null && p.flight)) {
+        parts.push("a flight of steps, not counted");
       }
       if (ps.some(p => p.seats)) {
         parts.push("with seats");

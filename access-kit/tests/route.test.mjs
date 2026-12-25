@@ -247,3 +247,51 @@ test("a visitor who must rest gets a route with somewhere to sit often enough, a
   assert.equal(far.verdict, "partial");
   assert.match(far.warnings.join(" "), /No route has somewhere to sit at least every 90 m/);
 });
+
+test("a flight of steps that was not counted still keeps out anyone who can manage none", () => {
+  const net = hill({
+    paths: [
+      {id: "flight", name: "Chapel Steps", from: "low", to: "high", lengthM: 60, flight: true, widthCm: 200, surface: "paved", kerbCm: 0},
+      {id: "ring1", name: "Ring Road", from: "low", to: "ring", lengthM: 200, gradientPct: 1, widthCm: 200, surface: "smooth", kerbCm: 0, steps: 0},
+      {id: "ring2", name: "Ring Road", from: "ring", to: "high", lengthM: 200, gradientPct: 2, widthCm: 200, surface: "smooth", kerbCm: 0, steps: 0},
+    ],
+  });
+  const flight = net.paths.find(p => p.id === "flight");
+  assert.equal(flight.flight, true);
+  assert.equal(flight.steps, null);
+  const chair = AccessRoute.limits({mobility: "manual_wheelchair", chairWidthCm: 60});
+  assert.match(AccessRoute.assess(flight, chair).blockers[0], /Chapel Steps is a flight of steps/);
+  assert.deepEqual(AccessRoute.leg({mobility: "manual_wheelchair", chairWidthCm: 60}, net, "low", "high").pathIds, ["ring1", "ring2"]);
+  // Someone who can manage a few steps is asked how many there are, not routed blind.
+  const few = AccessRoute.limits({mobility: "walking_aid", stairs: "few"});
+  assert.deepEqual(AccessRoute.assess(flight, few).blockers, []);
+  assert.deepEqual(AccessRoute.assess(flight, few).unknown, ["how many steps Chapel Steps has"]);
+  // Someone for whom steps are no matter just goes, and the directions say what is there.
+  const walker = AccessRoute.leg({}, net, "low", "high");
+  assert.deepEqual(walker.pathIds, ["flight"]);
+  assert.match(walker.steps[0].text, /a flight of steps, not counted/);
+  // One step is a step.
+  const one = AccessRoute.directions(net, [{...flight, flight: false, steps: 1}], "low");
+  assert.match(one[0].text, /, 1 step[.,]/);
+});
+
+test("a path's shape is kept when it is in range, and a real town's size is allowed", () => {
+  const net = hill({
+    paths: [
+      {id: "steep", name: "Steep Street", from: "low", to: "high", lengthM: 150, gradientPct: 2, steps: 0,
+        shape: [[10, 80], [5, 40], ["x", 1], [20000, 5], [3]]},
+    ],
+  });
+  assert.deepEqual(net.paths[0].shape, [[10, 80], [5, 40]]);
+  assert.deepEqual(net.paths.find(p => p.id === "steep").flight, false);
+  const clean = AccessRoute.sanitize(net);
+  assert.deepEqual(clean.paths[0].shape, [[10, 80], [5, 40]]);
+  // Thousands of places and paths come through, up to the kit's bound.
+  const places = Array.from({length: 3000}, (_, i) => ({id: `p${i}`, name: `P${i}`, x: i % 100, y: Math.floor(i / 100)}));
+  const paths = Array.from({length: 2999}, (_, i) => ({id: `e${i}`, name: "Way", from: `p${i}`, to: `p${i + 1}`, lengthM: 10}));
+  const big = AccessRoute.sanitize({...net, places, paths});
+  assert.equal(big.places.length, 3000);
+  assert.equal(big.paths.length, 2999);
+  const huge = AccessRoute.sanitize({...net, places: Array.from({length: AccessRoute.MAX.places + 5}, (_, i) => ({id: `p${i}`, x: 0, y: 0})), paths: []});
+  assert.equal(huge.places.length, AccessRoute.MAX.places);
+});

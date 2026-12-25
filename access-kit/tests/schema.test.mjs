@@ -37,3 +37,18 @@ test("a small statement and a small network fit; broken ones are caught with whe
   assert.ok(bad.some(e => e.startsWith("$.paths[0].steps")));
   assert.ok(bad.some(e => e.includes("colour is not allowed")));
 });
+
+test("a network with a flight of steps and a curved path fits; a bad shape is caught", () => {
+  const net = {kit: "street-network/1", area: {name: "Town"}, verified: {date: "2026-12-01"},
+    places: [{id: "a", name: "A", x: 0, y: 0}, {id: "b", name: "B", x: 10, y: 0}],
+    paths: [
+      {id: "ab", name: "Crescent", from: "a", to: "b", lengthM: 40, shape: [[3, 4], [7, 4]]},
+      {id: "ba", name: "Steps", from: "b", to: "a", lengthM: 12, flight: true},
+    ]};
+  assert.deepEqual(validate(STREETS, net), []);
+  const bad = validate(STREETS, {...net, paths: [{...net.paths[0], shape: [[3], [7, 4, 1], [-1, 2]]}, {...net.paths[1], flight: "yes"}]});
+  assert.ok(bad.some(e => e.startsWith("$.paths[0].shape[0]: fewer than 2")), bad.join("\n"));
+  assert.ok(bad.some(e => e.startsWith("$.paths[0].shape[1]: more than 2")), bad.join("\n"));
+  assert.ok(bad.some(e => e.startsWith("$.paths[0].shape[2][0]: below 0")), bad.join("\n"));
+  assert.ok(bad.some(e => e.startsWith("$.paths[1].flight")), bad.join("\n"));
+});

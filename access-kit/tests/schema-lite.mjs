@@ -1,6 +1,7 @@
 // A small JSON Schema checker for the kit's tests: the keywords the kit's two schemas use
 // ($ref to #/$defs, type, const, enum, oneOf, pattern, minimum, maximum, maxLength,
-// required, properties, additionalProperties: false, items), so the tests need no package.
+// required, properties, additionalProperties: false, items, prefixItems, minItems,
+// maxItems), so the tests need no package.
 
 /**
  * Check a value against a schema.
@@ -70,8 +71,22 @@ export function validate(schema, value, root = schema, at = "$") {
       }
     }
   }
-  if (Array.isArray(value) && schema.items) {
-    value.forEach((item, i) => errors.push(...validate(schema.items, item, root, `${at}[${i}]`)));
+  if (Array.isArray(value)) {
+    if (schema.minItems !== undefined && value.length < schema.minItems) {
+      errors.push(`${at}: fewer than ${schema.minItems} items`);
+    }
+    if (schema.maxItems !== undefined && value.length > schema.maxItems) {
+      errors.push(`${at}: more than ${schema.maxItems} items`);
+    }
+    const first = schema.prefixItems || [];
+    first.forEach((sub, i) => {
+      if (i < value.length) {
+        errors.push(...validate(sub, value[i], root, `${at}[${i}]`));
+      }
+    });
+    if (schema.items) {
+      value.slice(first.length).forEach((item, i) => errors.push(...validate(schema.items, item, root, `${at}[${i + first.length}]`)));
+    }
   }
   return errors;
 }

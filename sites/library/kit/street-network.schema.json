@@ -67,7 +67,14 @@
           "surface": { "oneOf": [{ "$ref": "#/$defs/surface" }, { "type": "null" }] },
           "kerbCm": { "type": ["number", "null"], "minimum": 0, "maximum": 200, "description": "The highest kerb with no dropped kerb." },
           "steps": { "type": ["integer", "null"], "minimum": 0, "maximum": 1000 },
+          "flight": { "type": "boolean", "description": "True for a flight of steps whose steps were not counted: leave steps out or null. Nobody who can manage no steps is routed along it." },
           "seats": { "type": "boolean", "description": "True when there are seats to rest on along it." },
+          "shape": {
+            "description": "The points the path bends through between its from place and its to place, in order, as [x, y] on the same map. Maps draw it, and directions turn by it.",
+            "type": "array",
+            "maxItems": 200,
+            "items": { "type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [{ "$ref": "#/$defs/coordinate" }, { "$ref": "#/$defs/coordinate" }] }
+          },
           "note": { "type": "string" },
           "lx": { "$ref": "#/$defs/coordinate" },
           "ly": { "$ref": "#/$defs/coordinate" }

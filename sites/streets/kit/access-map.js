@@ -43,11 +43,33 @@ export class AccessMap {
    *   for screen readers; idPrefix, for unique ids when a page has several maps.
    * :return: The SVG element.
    */
+  /**
+   * The points a path is drawn through: its from place, the bends of its shape, its to place.
+   */
+  static line(path, a, b) {
+    return [[a.x, a.y], ...(path.shape || []), [b.x, b.y]];
+  }
+
   static render(container, net, options = {}) {
     const places = new Map(net.places.map(p => [p.id, p]));
-    const xs = net.places.map(p => p.x);
-    const ys = net.places.map(p => p.y);
-    const pad = 110;
+    const xs = [];
+    const ys = [];
+    for (const p of net.places) {
+      xs.push(p.x);
+      ys.push(p.y);
+    }
+    for (const path of net.paths) {
+      for (const [x, y] of path.shape || []) {
+        xs.push(x);
+        ys.push(y);
+      }
+    }
+    // Sizes are for a map about 1,000 units across, like Wrenmouth's; a larger area, such as
+    // one imported in metres, scales its labels, lines and markers up to match.
+    const extent = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    const k = Math.max(1, extent / 1100);
+    const size = n => Math.round(n * k * 10) / 10;
+    const pad = size(110);
     const minX = Math.min(...xs) - pad;
     const minY = Math.min(...ys) - pad;
     const width = Math.max(...xs) - minX + pad;
@@ -60,7 +82,7 @@ export class AccessMap {
     svg.append(
       AccessMap.node("title", {id: `${prefix}-title`}, options.title || `Street map for ${net.dateText}`),
       AccessMap.node("desc", {id: `${prefix}-desc`}, options.summary || "Paths are grey where usable, amber where to take care or usable one way only, red where not usable. The route is drawn in blue."),
-      AccessMap.node("rect", {x: minX, y: minY, width: width, height: height, fill: "#f7f8fc", rx: 16}),
+      AccessMap.node("rect", {x: minX, y: minY, width: width, height: height, fill: "#f7f8fc", rx: size(16)}),
     );
     const limits = options.limits || null;
     const onRoute = new Set((options.routes || []).flatMap(r => r.pathIds || []));
@@ -79,58 +101,77 @@ export class AccessMap {
         const usable = ways.filter(w => !w.blockers.length);
         state = !usable.length ? "blocked" : usable.length < 2 || usable.some(w => w.warnings.length) || path.works.length ? "care" : "fine";
       }
-      const line = AccessMap.node("line", {
-        x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: AccessMap.COLORS[state], "stroke-width": path.steps ? 5 : 7,
-        "stroke-linecap": "round", "stroke-dasharray": state === "blocked" ? "10 8" : path.steps ? "3 6" : "",
-      });
-      svg.append(line);
+      const stepped = path.steps || path.flight;
+      const points = AccessMap.line(path, a, b);
+      const shape = points.length === 2
+        ? AccessMap.node("line", {x1: a.x, y1: a.y, x2: b.x, y2: b.y})
+        : AccessMap.node("polyline", {points: points.map(pt => pt.join(",")).join(" "), fill: "none", "stroke-linejoin": "round"});
+      for (const [key, value] of Object.entries({
+        stroke: AccessMap.COLORS[state], "stroke-width": size(stepped ? 5 : 7), "stroke-linecap": "round",
+        "stroke-dasharray": state === "blocked" ? `${size(10)} ${size(8)}` : stepped ? `${size(3)} ${size(6)}` : "",
+      })) {
+        shape.setAttribute(key, String(value));
+      }
+      svg.append(shape);
+      // Labels sit at the middle of the path as drawn.
+      const mid = points[Math.floor(points.length / 2)];
+      const before = points[Math.floor(points.length / 2) - 1] || mid;
+      const cx = points.length === 2 ? (a.x + b.x) / 2 : points.length % 2 ? mid[0] : (mid[0] + before[0]) / 2;
+      const cy = points.length === 2 ? (a.y + b.y) / 2 : points.length % 2 ? mid[1] : (mid[1] + before[1]) / 2;
       const name = path.name.replace(/ \((lower|upper|east|west)\)$/, "");
       if (!labelled.has(name)) {
         labelled.add(name);
         const label = AccessMap.node("text", {
-          x: path.lx ?? (a.x + b.x) / 2, y: path.ly ?? (a.y + b.y) / 2 - 10, "text-anchor": "middle", class: "access-map-street",
-          "font-size": 15, fill: "#474b63", stroke: "#f7f8fc", "stroke-width": 4, "paint-order": "stroke",
-        }, path.steps ? `${name} (${path.steps} steps)` : name);
+          x: path.lx ?? cx, y: path.ly ?? cy - size(10), "text-anchor": "middle", class: "access-map-street",
+          "font-size": size(15), fill: "#474b63", stroke: "#f7f8fc", "stroke-width": size(4), "paint-order": "stroke",
+        }, path.steps ? `${name} (${path.steps} steps)` : path.flight ? `${name} (steps)` : name);
         svg.append(label);
       }
       if (path.works.length) {
         svg.append(AccessMap.node("text", {
-          x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + 22, "text-anchor": "middle", "font-size": 18,
-          fill: AccessMap.COLORS.care, stroke: "#f7f8fc", "stroke-width": 4, "paint-order": "stroke",
+          x: cx, y: cy + size(22), "text-anchor": "middle", "font-size": size(18),
+          fill: AccessMap.COLORS.care, stroke: "#f7f8fc", "stroke-width": size(4), "paint-order": "stroke",
         }, "⚠ works"));
       }
     }
+    const byId = new Map(net.paths.map(p => [p.id, p]));
     for (const id of onRoute) {
-      const path = net.paths.find(p => p.id === id);
+      const path = byId.get(id);
       const a = path && places.get(path.from);
       const b = path && places.get(path.to);
       if (a && b) {
-        svg.append(AccessMap.node("line", {
-          x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: AccessMap.COLORS.route, "stroke-width": 12,
-          "stroke-linecap": "round", opacity: 0.85,
-        }));
+        const points = AccessMap.line(path, a, b);
+        svg.append(points.length === 2
+          ? AccessMap.node("line", {
+            x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: AccessMap.COLORS.route, "stroke-width": size(12),
+            "stroke-linecap": "round", opacity: 0.85,
+          })
+          : AccessMap.node("polyline", {
+            points: points.map(pt => pt.join(",")).join(" "), fill: "none", stroke: AccessMap.COLORS.route, "stroke-width": size(12),
+            "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.85,
+          }));
       }
     }
     for (const place of net.places) {
       if (place.venue) {
         svg.append(
-          AccessMap.node("circle", {cx: place.x, cy: place.y, r: 14, fill: AccessMap.COLORS.venue, stroke: "#fff", "stroke-width": 4}),
+          AccessMap.node("circle", {cx: place.x, cy: place.y, r: size(14), fill: AccessMap.COLORS.venue, stroke: "#fff", "stroke-width": size(4)}),
           AccessMap.node("text", {
-            x: place.lx ?? place.x, y: place.ly ?? place.y - 24, "text-anchor": "middle", "font-size": 19, "font-weight": 700,
-            fill: AccessMap.COLORS.venue, stroke: "#f7f8fc", "stroke-width": 5, "paint-order": "stroke",
+            x: place.lx ?? place.x, y: place.ly ?? place.y - size(24), "text-anchor": "middle", "font-size": size(19), "font-weight": 700,
+            fill: AccessMap.COLORS.venue, stroke: "#f7f8fc", "stroke-width": size(5), "paint-order": "stroke",
           }, place.name),
         );
       } else if (place.stop) {
         svg.append(
-          AccessMap.node("rect", {x: place.x - 11, y: place.y - 11, width: 22, height: 22, rx: 5, fill: AccessMap.COLORS.stop, stroke: "#fff", "stroke-width": 3}),
-          AccessMap.node("text", {x: place.x, y: place.y + 6, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#fff"}, "B"),
+          AccessMap.node("rect", {x: place.x - size(11), y: place.y - size(11), width: size(22), height: size(22), rx: size(5), fill: AccessMap.COLORS.stop, stroke: "#fff", "stroke-width": size(3)}),
+          AccessMap.node("text", {x: place.x, y: place.y + size(6), "text-anchor": "middle", "font-size": size(14), "font-weight": 700, fill: "#fff"}, "B"),
           AccessMap.node("text", {
-            x: place.x, y: place.y + 32, "text-anchor": "middle", "font-size": 14, fill: AccessMap.COLORS.stop,
-            stroke: "#f7f8fc", "stroke-width": 4, "paint-order": "stroke",
+            x: place.x, y: place.y + size(32), "text-anchor": "middle", "font-size": size(14), fill: AccessMap.COLORS.stop,
+            stroke: "#f7f8fc", "stroke-width": size(4), "paint-order": "stroke",
           }, place.name),
         );
       } else {
-        svg.append(AccessMap.node("circle", {cx: place.x, cy: place.y, r: 5, fill: "#7b8196"}));
+        svg.append(AccessMap.node("circle", {cx: place.x, cy: place.y, r: size(5), fill: "#7b8196"}));
       }
     }
     container.replaceChildren(svg);
