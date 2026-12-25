@@ -29,7 +29,10 @@ by its address.**
   with exactly what was in it and its own check of the record.
 - **Code decides, not the model:** every verdict, route and time comes from the open
   Access Statement kit, with the measured reason. "Not known" comes with the question to ask.
-- **Checked on every push:** 97 unit tests, 89 checks in a real browser, zero
+- **Not just a demo town:** any town already on OpenStreetMap can publish its streets in the
+  kit's format, from the map's own slopes, widths, kerbs, steps and benches, with a list of
+  what to survey next; routes run on a real town centre's thousands of paths in milliseconds.
+- **Checked on every push:** 116 unit tests, 94 checks in a real browser, zero
   accessibility findings (axe-core, WCAG 2.2 A and AA, plus 320 px reflow and High Contrast),
   and the challenge's own conformance check on all seven sites.
 
@@ -46,6 +49,10 @@ by its address.**
    powered wheelchair, 68 cm wide, and need a Changing Places toilet. My son Sam needs
    somewhere quiet. Plan this Saturday: lunch at Saltgrass at 12:30, the museum at 14:00 and
    the 19:30 show at Gull Street."* Watch the consent cards: each site is sent only a date.
+5. On **[Wrenmouth Streets](https://wrenmouth-streets.pages.dev/#import)**, under **Publish your
+   own town's streets**, press **Try a sample export**, or load your own town's `.osm` file from
+   openstreetmap.org: the page makes it a street network, says what to survey next, and
+   routes on it.
 
 It ships with the **Access Statement kit**, an open, reusable format and set of modules
 that lets any venue publish measured, dated access facts that people and every agent on
@@ -78,6 +85,8 @@ Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.
 | **Step by step**: every journey as directions you can follow or have read aloud. | **Through your visitors' eyes**: a venue owner sees who their statement works for, and what to measure next. |
 | ![Wrenmouth Streets' map of measured streets, steps and bus stops](docs/screenshots/gallery-streets.png) | ![The Access Statement Builder with its example venue and completeness score](docs/screenshots/gallery-builder.png) |
 | **Wrenmouth Streets**, the town's streets service. | **The Access Statement Builder**, for venue owners. |
+| ![Publish your own town's streets: a sample OpenStreetMap export read on the device, with what the map gives and what to survey next](docs/screenshots/gallery-import.png) | ![The imported town on a map, and a manual wheelchair's route on it, turn by turn, kept off the steps and a raised kerb](docs/screenshots/gallery-import-route.png) |
+| **Publish your own town's streets**: an OpenStreetMap export becomes a street network, with what to survey next. | Routes on the imported town, **turn by turn**: off the uncounted steps, round the raised kerb. |
 
 ## The problem
 
@@ -142,9 +151,21 @@ that collects everyone's disability details is the last thing anyone needs.
    It names any detour ("210 m longer, because Harbour
    Road east is narrowed to 70 cm this week"), offers a gentler way round a steep hill, and
    when there is no usable route, suggests a bus stop near each end that the visitor can
-   reach. Each journey also comes as steps to follow: "Then go along Ropewalk for 320 m to
-   Gull Street, halfway up: smooth, a gentle slope (3%), with seats." The town never learns
-   who is asking or what they need.
+   reach. Each journey also comes as steps to follow, with which way to set off and turn,
+   worked out from the map: "Then bear right along Ropewalk for 320 m to Gull Street, halfway
+   up: smooth, gently uphill (3%), with seats." The town never learns who is asking or what
+   they need.
+
+   **Any mapped town can publish its streets.** Wrenmouth is surveyed by hand, but most towns
+   are on OpenStreetMap, which often records slopes and which way they climb, widths,
+   surfaces, kerbs at crossings, steps (counted or not), stiles, benches and bus stops. The
+   kit's `AccessOsm` turns an export into a street network in the same format, on the device,
+   and reports what the map does not say yet ("Check the kerbs at 40 crossings"), so a council
+   knows what to survey. Wrenmouth Streets has it as **Publish your own town's streets**, with
+   a sample export, and the kit has it as a command-line tool. The route search keeps its
+   labels in a binary heap and each place's paths in an index, so a 3,600-place town routes
+   corner to corner, with rests, in well under a second, finding exactly the routes the plain
+   search found.
 5. **When can I go?** "Find days that work" reads each site's whole published statement
    or survey once, sending nothing at all, not even a date. Then it checks the next four
    weeks on your device: every venue and every journey for each day. It ranks the days by
@@ -190,10 +211,10 @@ sites", and the page calls each site's bridge directly, sending only the date.
 | [`sites/cafe/`](sites/cafe/) | **Saltgrass Café**, a venue site (network `saltgrass_cafe`). |
 | [`sites/museum/`](sites/museum/) | **Wrenmouth Sea Museum**, a venue site (network `wrenmouth_sea_museum`), with a lift repair notice. |
 | [`sites/theatre/`](sites/theatre/) | **Gull Street Playhouse**, a venue site (network `gull_street_playhouse`) with performances, wheelchair spaces and a shared access-request write. |
-| [`sites/streets/`](sites/streets/) | **Wrenmouth Streets**, the town's step-free streets service (network `wrenmouth_streets`): map, dated works, a route checker and the measured street network. |
+| [`sites/streets/`](sites/streets/) | **Wrenmouth Streets**, the town's step-free streets service (network `wrenmouth_streets`): map, dated works, a route checker and the measured street network, and **Publish your own town's streets**, which turns another town's OpenStreetMap export into a network on the device. |
 | [`sites/library/`](sites/library/) | **Wrenmouth Library**, a venue site (network `wrenmouth_library`) that Access Ahead does **not** list. Built only from the kit, it joins a visitor's day when they add it by its address. |
 | [`sites/builder/`](sites/builder/) | **The Access Statement Builder** (network `statement_builder`), for venue owners: measuring tips, a completeness score against the questions visitors ask most, the statement through eight kinds of visitor's eyes with what to measure next, a live preview, import and download; its assistant fills the form from the owner's own words. Shares `check_statement` and `get_measuring_tips` with every site. |
-| [`access-kit/`](access-kit/) | **The Access Statement kit**: schema, facts engine, matching engine, street routing engine, day scheduler, SVG map, actions, access guide. Reusable by any venue, town or planner. |
+| [`access-kit/`](access-kit/) | **The Access Statement kit**: schemas, facts engine, matching engine, street routing engine, OpenStreetMap importer, day scheduler, SVG map, actions, access guide. Reusable by any venue, town or planner. |
 | [`tools/`](tools/) | Sync, origin switching, build, a local server that applies `_headers` like a static host, the headless-Chrome checks, and a runner for the challenge's own conformance check. |
 | [`tests/`](tests/) | Node tests for the planner's day logic and the theatre's booking rules. |
 | [`vendor/agentify-website/`](vendor/agentify-website/) | The agentify-website skill from cognizant-ai-labs/agentic-web (Apache-2.0), unmodified: browser runtime and build scripts. |
@@ -273,14 +294,14 @@ Street."* Then: *"Book a wheelchair space and a companion seat for the 19:30 sho
 ## Tests
 
 ```shell
-node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 97 unit tests
+node --test "tests/*.test.mjs" "access-kit/tests/*.test.mjs"   # 116 unit tests
 node tools/build-all.mjs --check                                 # the skill's checks, all seven sites
 node tools/serve.mjs &                                           # then, in headless Chrome:
 node tools/e2e/smoke.mjs          # every page loads under its CSP with no console errors
-node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group, steps and plain words, a venue's Who it works for, keyboard focus, what left the device, the toilet's transfer side (47 checks)
+node tools/e2e/manual-check.mjs   # no-key path: the example day, bridge reads, verdicts, routes, days that work, times, the scheduler and its toilets, calendar, print, share links, adding a venue, a group, steps and plain words, a venue's Who it works for, keyboard focus, what left the device, the toilet's transfer side, a town imported from OpenStreetMap (52 checks)
 node tools/e2e/builder-check.mjs  # the Builder: example, filling fields, the visitors' view, refusals, rows, export and import, its bridge (9 checks)
-node tools/e2e/mobile.mjs         # every site at 320 px (WCAG reflow), the planner at its busiest, with nothing wider than the screen
-node tools/e2e/a11y.mjs           # axe-core, WCAG 2.2 A and AA: every site and the planner's busiest states
+node tools/e2e/mobile.mjs         # every site at 320 px (WCAG reflow), the planner and the streets import at their busiest, with nothing wider than the screen
+node tools/e2e/a11y.mjs           # axe-core, WCAG 2.2 A and AA: every site and the planner's and the streets site's busiest states
 # stop the server, then:
 node tools/e2e/agent-check.mjs    # agent path with a scripted model router (33 checks)
 ```
@@ -325,7 +346,12 @@ site the way another agentic website would. Other hosts: see
 - The venues are fictional, and their "booked" wheelchair spaces are seeded. A real venue's
   bridge would read its own booking system.
 - Wrenmouth's streets are a small made-up network of 15 places and 19 paths. The routing
-  engine works on any network in the same format; a real town would publish its own survey.
+  engine works on any network in the same format, and a real town can start from its
+  OpenStreetMap data. The map is only as good as its mappers: where it does not say, the
+  importer says "not known" rather than guess, except that a path with no kerb on it is taken
+  to have none, and a lowered or raised kerb with no height counts as 2 or 10 cm, with a note.
+  Kerbs are read from kerb nodes and crossing ways, not from a crossing drawn only as a point
+  on a road. An area must be under 10 km across.
 - The theatre keeps access requests in its own site storage; a real box office would
   receive them on its server.
 - Write actions on the planner (`update_needs`, `set_day`, `plan_times`, `clear_plan`) run without a
@@ -341,8 +367,9 @@ site the way another agentic website would. Other hosts: see
 - A route assumes you can rest at any venue, at any place the survey marks with seats, and
   halfway along a path with seats. A slope the survey gives no direction for is judged as a
   climb both ways, and going down is allowed up to 1.5 times the steepest you can climb.
-- Step-by-step directions are only as good as the town's survey. It has no compass
-  headings, so they name each street and where it leads, not "turn left".
+- Step-by-step directions are only as good as the town's survey. Turns come from the map's
+  coordinates and each path's shape; a survey drawn roughly, as Wrenmouth's schematic map is,
+  gives turns as rough as its drawing.
 - "Who it works for" and "Through your visitors' eyes" check eight common kinds of visitor,
   each by core needs. They are a quick guide, not a verdict on any one person: everyone's
   needs differ, and the planner checks each visitor's own.
@@ -361,6 +388,10 @@ site the way another agentic website would. Other hosts: see
   based on [nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy), Apache License 2.0
   ([`vendor/agentify-website/`](vendor/agentify-website/NOTICE.md)). The headless-Chrome
   helpers in `tools/e2e/vendor/` come from the same repository.
+- The kit's importer reads [OpenStreetMap](https://www.openstreetmap.org/copyright) data, which
+  is © OpenStreetMap contributors under the Open Database Licence; a network made from it says
+  so. The sample export in `access-kit/examples/` is hand-written and fictional, not
+  OpenStreetMap data.
 - The accessibility audit downloads [axe-core](https://github.com/dequelabs/axe-core)
   (Deque Systems, Mozilla Public License 2.0) when it runs; it is not part of this
   repository.

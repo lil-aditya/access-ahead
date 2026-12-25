@@ -75,7 +75,14 @@ verdict, journey and time.
   bench, a bus shelter or a venue at least as often as you need to rest, draws it on a map coloured for you, names any detour ("210 m longer,
   because Harbour Road east is narrowed to 70 cm this week"), offers a gentler way round a
   hill, suggests a reachable bus stop when nothing works, and gives every journey as steps
-  to follow. The town never learns who is asking.
+  to follow, turn by turn ("Then bear right along Ropewalk… Then turn right along Gull
+  Street"), worked out from the map. The town never learns who is asking.
+- **Not just a demo town.** Most towns are on OpenStreetMap already. On Wrenmouth Streets,
+  "Publish your own town's streets" turns an `.osm` export into a street network in the same
+  open format, on the device, from the map's own slopes and which way they climb, widths,
+  surfaces, kerbs at crossings, steps (counted or not), stiles, benches and bus stops, and
+  lists what to survey next ("Check the kerbs at 40 crossings"). The kit does the same from
+  the command line, and routes a real town centre's thousands of paths in milliseconds.
 - **Plan the times for me.** One button works out the order of the stops and when to arrive
   at each, with the reason for every time: the museum's quiet morning if you need quiet, the
   relaxed matinee, 15 minutes early for your wheelchair space, the café at lunch, a rest
@@ -148,8 +155,10 @@ dependency-free. It contains:
   date-dependent features and temporary notices;
 - the facts engine and the matching engine;
 - a street routing engine: constraint-based shortest paths over kerbs, gradients, widths,
-  surfaces and steps, with dated works, gentler alternatives, bus fallbacks and
-  step-by-step directions;
+  surfaces and steps, on a binary heap and a path index, with dated works, gentler
+  alternatives, bus fallbacks and turn-by-turn directions;
+- an OpenStreetMap importer: an `.osm` export or Overpass JSON to a street network, with a
+  report of what the map does not say yet, and a command-line tool;
 - a day scheduler: a branch-and-bound search over the order of the stops and their candidate
   times (opening, quiet times, sessions with a needed feature, lunch, as soon as you can get
   there), costed by what works, waiting, the length of the day and time away from the toilet
@@ -196,6 +205,14 @@ product has to be accessible itself, so:
   a constraint. The router searches over (place, distance since the last rest), keeping only
   labels nothing else beats on both cost and distance, so it finds a route with somewhere to
   sit often enough, rests only where it must, and says where.
+- **From a demo town to a real one.** OpenStreetMap often knows a staircase is there without
+  counting its steps, and draws a kerb as a point where a crossing meets a pavement. Treating
+  an uncounted staircase as "not known" would route a wheelchair down it with a question
+  mark, so the street format gained an uncounted `flight`, which keeps out anyone who can
+  manage no steps. A kerb at the end of a crossing belongs to the crossing, not to the
+  pavement walked past it. And a real town is thousands of paths, so the search moved to a
+  binary heap and a path index; a test proves it finds exactly the routes the plain search
+  found, on 40 random towns.
 - **Planning for a group without flattening it.** Merging everyone's needs into one
   "most restrictive" person works for venues, but not for streets: a powered chair and a
   walking frame have different gradient limits and different speeds. The kit keeps the
@@ -214,7 +231,7 @@ product has to be accessible itself, so:
   reach other sites and it saw only the date, that a companion's name reached no other
   site, that the key reached only the router, that venues saw no needs, and that details
   typed in the theatre's window reached no model.
-  Every push runs it on GitHub Actions, with 47 checks of the no-key path and the
+  Every push runs it on GitHub Actions, with 52 checks of the no-key path and the
   challenge's own conformance check, which all seven sites pass.
 
 ## Accomplishments that we're proud of
@@ -244,7 +261,8 @@ fits this problem well.
 - More functional needs and fact types, such as ramp gradients, bed heights for hotels,
   and allergen-free kitchens.
 - Live notices fed from a venue's own systems.
-- Live works fed from a council's own systems, and real survey data from a first town.
+- Live works fed from a council's own systems, and a first real town imported from
+  OpenStreetMap, with its access group surveying what the map does not say yet.
 
 ## Built with
 

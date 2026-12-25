@@ -69,7 +69,7 @@ On the "Enter a Submission" page:
 | Try it out links | https://access-ahead.pages.dev/ and https://github.com/lil-aditya/access-ahead |
 | Video | Your YouTube link |
 | Thumbnail | `docs/screenshots/gallery-cover.png` (3:2, made from `docs/cover.svg`) |
-| Images | `docs/screenshots/gallery-*.png` (eleven more; put `gallery-architecture.png` first), plus `live-turn1.png` from step 1 if you like |
+| Images | `docs/screenshots/gallery-*.png` (thirteen more; put `gallery-architecture.png` first, and `gallery-import.png` and `gallery-import-route.png` near the end, for "any real town"), plus `live-turn1.png` from step 1 if you like |
 
 Keep the sites online until judging ends on 18 January. Cloudflare's free plan keeps them up.
 
