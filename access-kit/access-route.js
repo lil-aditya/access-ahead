@@ -10,6 +10,68 @@
 import { AccessFacts } from "./access-facts.js";
 import { AccessMatch } from "./access-match.js";
 
+/**
+ * A binary min-heap of search labels, ordered by cost and then by the order they were
+ * added, so labels of equal cost come out first in, first out. Each push and pop takes
+ * O(log n), where a scan of every open label took O(n).
+ */
+class LabelQueue {
+  constructor() {
+    this.items = [];
+    this.added = 0;
+  }
+
+  get size() {
+    return this.items.length;
+  }
+
+  static before(a, b) {
+    return a.cost < b.cost || (a.cost === b.cost && a.seq < b.seq);
+  }
+
+  push(label) {
+    const items = this.items;
+    label.seq = this.added++;
+    items.push(label);
+    let i = items.length - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (!LabelQueue.before(items[i], items[parent])) {
+        break;
+      }
+      [items[i], items[parent]] = [items[parent], items[i]];
+      i = parent;
+    }
+  }
+
+  pop() {
+    const items = this.items;
+    const top = items[0];
+    const last = items.pop();
+    if (items.length) {
+      items[0] = last;
+      let i = 0;
+      for (;;) {
+        const left = 2 * i + 1;
+        const right = left + 1;
+        let least = i;
+        if (left < items.length && LabelQueue.before(items[left], items[least])) {
+          least = left;
+        }
+        if (right < items.length && LabelQueue.before(items[right], items[least])) {
+          least = right;
+        }
+        if (least === i) {
+          break;
+        }
+        [items[i], items[least]] = [items[least], items[i]];
+        i = least;
+      }
+    }
+    return top;
+  }
+}
+
 export class AccessRoute {
   /**
    * The format name every street network carries.
@@ -299,6 +361,39 @@ export class AccessRoute {
   }
 
   /**
+   * The paths at each place, in the network's order, built once per network and kept while
+   * its list of paths stays the same.
+   *
+   * :param net: The network for a date.
+   * :return: A Map of place id to the paths that start or end there.
+   */
+  static adjacency(net) {
+    const cached = AccessRoute.ADJACENCY.get(net);
+    if (cached && cached.paths === net.paths && cached.count === net.paths.length) {
+      return cached.byPlace;
+    }
+    const byPlace = new Map();
+    const add = (id, path) => {
+      const list = byPlace.get(id);
+      if (list) {
+        list.push(path);
+      } else {
+        byPlace.set(id, [path]);
+      }
+    };
+    for (const p of net.paths) {
+      add(p.from, p);
+      if (p.to !== p.from) {
+        add(p.to, p);
+      }
+    }
+    AccessRoute.ADJACENCY.set(net, {paths: net.paths, count: net.paths.length, byPlace: byPlace});
+    return byPlace;
+  }
+
+  static ADJACENCY = new WeakMap();
+
+  /**
    * Find the route between two places that suits the visitor best: the shortest usable one,
    * with stretches to take care on counted as longer, so a smooth route of about the same
    * length wins.
@@ -341,17 +436,13 @@ export class AccessRoute {
     const places = new Map(net.places.map(p => [p.id, p]));
     // A venue has somewhere to sit; so does a place the survey marks with seats.
     const restsAt = id => Boolean(places.get(id)?.venue || places.get(id)?.seats);
-    const open = [{place: from, since: 0, cost: 0, prev: null, path: null, rest: false, restAt: false}];
+    const atPlace = AccessRoute.adjacency(net);
+    const open = new LabelQueue();
+    open.push({place: from, since: 0, cost: 0, prev: null, path: null, rest: false, restAt: false});
     const kept = new Map();
     let found = null;
-    while (open.length) {
-      let i = 0;
-      for (let j = 1; j < open.length; j++) {
-        if (open[j].cost < open[i].cost) {
-          i = j;
-        }
-      }
-      const label = open.splice(i, 1)[0];
+    while (open.size) {
+      const label = open.pop();
       if (label.place === to) {
         found = label;
         break;
@@ -362,9 +453,9 @@ export class AccessRoute {
       }
       here.push(label);
       kept.set(label.place, here);
-      for (const p of net.paths) {
-        const next = p.from === label.place ? p.to : p.to === label.place ? p.from : null;
-        if (next === null || !usable(p, next)) {
+      for (const p of atPlace.get(label.place) || []) {
+        const next = p.from === label.place ? p.to : p.from;
+        if (!usable(p, next)) {
           continue;
         }
         const step = cost(p, next);
