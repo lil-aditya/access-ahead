@@ -35,7 +35,8 @@ needs with the visitor.
 | `access-guide.js`, `access-guide.css` | `AccessGuide.render(container, facts)` renders the facts for people: headline marks, each section with measurements, notices, sessions and the date they were last checked. On a day the venue is open it also says **who it works for**: the facts checked for eight common kinds of visitor (`access-profiles.js`), each with the reason when it does not work; pass `{profiles: false}` to leave it out. DOM building only, so it works under a strict CSP and Trusted Types. |
 | `access-page.js` | `AccessPage.mount(container, {loadStatement})` adds a date picker and the guide to a venue page in one call. |
 | `access-statement.schema.json`, `street-network.schema.json` | The two formats as JSON Schemas (draft 2020-12): a venue's access statement (`access-statement/1`) and a street network (`street-network/1`). Every measurement is optional; a missing one is reported as not known. |
-| `access-route.js` | Journeys between places. A town publishes its street network (`street-network/1`): places, bus stops, and paths with measured length, gradient, width, surface, kerbs and steps, plus dated works. `AccessRoute.forDate(network, date)` applies the day's works; `AccessRoute.leg(needs, net, from, to)` finds the best route this visitor can use, judging each path for the way it is walked (a path's `uphillTo` says which end is higher, so a slope too steep to climb can still be used going down) and, for a visitor who can go only so far without a rest, reaching somewhere to sit at least that often. It names any detour and why, offers a gentler way round steep or rough stretches, and when nothing works, suggests a bus stop reachable at each end. Each leg has `steps`: directions a person can follow or have read to them, one per street, with its length, surface, slope, narrow widths, kerbs, steps, seats and that day's works (`AccessRoute.directions`). `AccessRoute.sanitize(raw)` cleans a network from another origin. |
+| `access-route.js` | Journeys between places. A town publishes its street network (`street-network/1`): places, bus stops, and paths with measured length, gradient, width, surface, kerbs and steps, plus dated works. `AccessRoute.forDate(network, date)` applies the day's works; `AccessRoute.leg(needs, net, from, to)` finds the best route this visitor can use, judging each path for the way it is walked (a path's `uphillTo` says which end is higher, so a slope too steep to climb can still be used going down) and, for a visitor who can go only so far without a rest, reaching somewhere to sit at least that often. It names any detour and why, offers a gentler way round steep or rough stretches, and when nothing works, suggests a bus stop reachable at each end. Each leg has `steps`: directions a person can follow or have read to them, one per street, with which way to set off ("Go south along Pier Lane") and which way to turn ("Then turn left along Harbour Road"), worked out from the map's coordinates and each path's `shape`, and its length, surface, slope, narrow widths, kerbs, steps, seats and that day's works (`AccessRoute.directions`). A path can be a `flight` of steps that were not counted: nobody who can manage no steps is routed along it. The search keeps its labels in a binary heap and each place's paths in an index, so a town centre of thousands of paths routes in milliseconds. `AccessRoute.sanitize(raw)` cleans a network from another origin, up to 10,000 places and 20,000 paths. |
+| `access-osm.js` | A real town's street network from OpenStreetMap. `AccessOsm.toNetwork(text, {name, venues})` reads the `.osm` file from openstreetmap.org's Export, or Overpass JSON, on the device, and returns `{network, report}`: the network in the kit's format, and what the map gives and what to survey next. See [Import a town from OpenStreetMap](#import-a-town-from-openstreetmap). |
 | `access-profiles.js` | A statement through its visitors' eyes. `AccessProfiles.views(facts)` checks the facts for a date against eight common kinds of visitor, each described by what they need, never by a diagnosis (uses a powered wheelchair, needs a Changing Places toilet, hard of hearing, finds noise and crowds hard, and so on). `AccessProfiles.gaps(views)` ranks the unanswered questions by how many kinds of visitor each leaves guessing: a venue owner's best next measurements. `AccessProfiles.summary(facts)` gives both in short, for an assistant. |
 | `access-map.js` | `AccessMap.render(container, net, {limits, routes})` draws the network as an SVG map coloured for a visitor (usable, take care, not usable), with works marked and routes on top. DOM building only. |
 | `access-schedule.js` | `AccessSchedule.plan(needs, stops, travel, options)` works out a day's times from each venue's facts for the date: the order of the stops and when to arrive at each, with the reasons. It keeps to opening hours and sessions, gets the visitor to a performance early, puts a visit in a quiet time or a captioned, signed or relaxed session when they need one, puts a café at lunch, leaves a rest between stops, avoids journeys that do not work when another order is possible, keeps times the visitor set, and keeps the day within the hours they can be out, leaving out as few stops as possible, each with why. For a visitor who needs a Changing Places or an accessible toilet, it spreads the stops that have one through the day and returns `toilets`: where they are, the longest time without one, and the nearest one each other venue names. A visit's length comes from the statement's `venue.visitMinutes`. |
@@ -55,7 +56,7 @@ npm install ../access-ahead/access-kit
 import { AccessFacts } from "access-statement-kit/access-facts.js";
 ```
 
-Run its tests from the folder with `npm test`. This is version 1.3.0; what each version added is
+Run its tests from the folder with `npm test`. This is version 1.4.0; what each version added is
 in [`CHANGELOG.md`](CHANGELOG.md). Statements and street networks stay valid across every 1.x
 release.
 
@@ -122,6 +123,46 @@ const leg = AccessRoute.leg({ mobility: "manual_wheelchair", chairWidthCm: 64 },
 
 The town's route check on its own page can take the visitor's needs there; the shared read
 never needs them.
+
+## Import a town from OpenStreetMap
+
+Most towns are mapped on OpenStreetMap already, and the map often records what a wheelchair
+user needs. The importer reads it:
+
+| OpenStreetMap | Street network |
+| --- | --- |
+| `incline=5%`, `-5%`, `10°`, `up`, `down` | `gradientPct`, and `uphillTo` from the way's direction |
+| `width`, `est_width`; a road's `sidewalk:*:width` | `widthCm` |
+| `surface` (a road's `sidewalk:surface` first) | `surface`: smooth, paved, cobbles, gravel, or grass for soft ground |
+| `barrier=kerb` with `kerb:height`, or `kerb=flush`, `lowered`, `raised` | `kerbCm` on the crossing it belongs to; a lowered kerb counts as 2 cm and a raised one as 10 cm when no height is given, and the path's note says so |
+| `highway=steps` with `step_count`, or without | `steps`, or `flight: true` |
+| `barrier=stile`; a kissing gate, turnstile or cycle barrier with `maxwidth` | a flight; the gate's width, or not known |
+| `amenity=bench` within 15 m | `seats: true` |
+| `highway=bus_stop` within 30 m, with `bench=yes` | a place with `stop` and `seats` |
+| the venue nodes you name | a place with `venue` |
+| `wheelchair=no` or `limited` | a note |
+
+Paths are split where they meet and keep their bends as `shape`; places are named after what
+is there ("Foot of Chapel Lane", where the map says which way it climbs, or "Harbour Street,
+at the crossing"). A path with no kerb on it is taken to have none, and a crossing with no kerb
+mapped is not known. Private paths and areas are left out.
+
+```js
+import { AccessOsm } from "./kit/access-osm.js";
+const { network, report } = AccessOsm.toNetwork(osmText, { name: "Wrenmouth town centre", venues: { 123456789: "saltgrass_cafe" } });
+// report.known: {gradientPct: 80, widthCm: 90, surface: 100, kerbCm: 100}, in percent;
+// report.next: ["Measure the slope of 2 paths, and which way each climbs", ...]
+```
+
+Or from the command line, with the network written to a file and the report printed:
+
+```shell
+node access-kit/tools/osm-import.mjs export.osm --name "Wrenmouth town centre" --venue 123456789=saltgrass_cafe --out street-network.json
+```
+
+[`examples/harbour-sample.osm`](examples/harbour-sample.osm) is a small hand-written export to
+try it on. Map data from OpenStreetMap is © OpenStreetMap contributors, under the Open Database
+Licence; a network made from it says so in `verified.by`, and so should a site that publishes it.
 
 ## Check a visitor's needs on a planning site
 

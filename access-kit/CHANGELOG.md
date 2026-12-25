@@ -4,6 +4,26 @@ The Access Statement kit follows semantic versioning. Statements in the `access-
 format and networks in the `street-network/1` format stay valid across every 1.x release:
 new fields are optional, and a field a version does not know is ignored.
 
+## 1.4.0
+
+- `access-osm.js`: `AccessOsm.toNetwork(text, options)` makes a street network from an
+  OpenStreetMap export (an `.osm` file or Overpass JSON), on the device: incline with its
+  direction, widths, surfaces, kerbs on crossings, counted and uncounted steps, stiles and
+  narrow gates, benches, bus stops and named venues. It returns a report of what the map gives
+  and what to survey next. `tools/osm-import.mjs` does the same from the command line, and
+  `examples/harbour-sample.osm` is a sample to try.
+- Paths can be a `flight` of steps whose steps were not counted: nobody who can manage no steps
+  is routed along it, and someone who can manage a few is asked how many there are. Paths can
+  give their `shape`, the points they bend through; the map draws it.
+- Directions say which way to set off and which way to turn ("Go south along Pier Lane", "Then
+  turn left along Harbour Road"), from the map's coordinates (larger y further south) and
+  each path's shape. Steps carry `heading` and `turn`. One step is "1 step".
+- The route search keeps its labels in a binary heap and finds each place's paths in an index:
+  the same routes, tie for tie, but fast on a real town's thousands of paths.
+  `AccessRoute.sanitize` takes up to 10,000 places and 20,000 paths.
+- The map scales its labels and lines to the area's size, both ways, and names a street only on
+  a stretch long enough to hold its name.
+
 ## 1.3.0
 
 - Direction on slopes: a path can say which end it climbs towards (`uphillTo`), and
