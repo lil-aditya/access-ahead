@@ -153,7 +153,9 @@ test("directions follow the route in order, one step per street, with what each 
   assert.equal(walker.steps.map(s => s.lengthM).reduce((a, b) => a + b, 0), walker.distanceM);
   assert.equal(walker.steps[walker.steps.length - 1].toName, "B");
   assert.match(walker.steps[walker.steps.length - 1].text, /where you arrive/);
-  assert.match(walker.steps[0].text, /^Go along /);
+  // The Steps run from A to B, due east on the map.
+  assert.match(walker.steps[0].text, /^Go east along The Steps /);
+  assert.equal(walker.steps[0].heading, "east");
   // The long way round for a wheelchair: Long Road is one step, with its seats and slope.
   const chair = AccessRoute.leg({mobility: "manual_wheelchair", chairWidthCm: 60}, day, "a", "b");
   const road = chair.steps.find(s => s.name === "Long Road");
@@ -294,4 +296,46 @@ test("a path's shape is kept when it is in range, and a real town's size is allo
   assert.equal(big.paths.length, 2999);
   const huge = AccessRoute.sanitize({...net, places: Array.from({length: AccessRoute.MAX.places + 5}, (_, i) => ({id: `p${i}`, x: 0, y: 0})), paths: []});
   assert.equal(huge.places.length, AccessRoute.MAX.places);
+});
+
+test("which way to set off and which way to turn come from the map, north up", () => {
+  assert.equal(AccessRoute.compass([0, -1]), "north");
+  assert.equal(AccessRoute.compass([1, 0]), "east");
+  assert.equal(AccessRoute.compass([1, 1]), "south-east");
+  assert.equal(AccessRoute.compass([-3, -2]), "north-west");
+  assert.equal(AccessRoute.compass(null), null);
+  // Heading east, then south, is a right turn when larger y is further south.
+  assert.equal(AccessRoute.turn([1, 0], [0, 1]).turn, "right");
+  assert.equal(AccessRoute.turn([0, 1], [1, 0]).turn, "left");
+  assert.equal(AccessRoute.turn([1, 0], [1, 0.1]).words, "carry straight on");
+  assert.equal(AccessRoute.turn([1, 0], [1, -1]).words, "bear left");
+  assert.equal(AccessRoute.turn([1, 0], [-1, 0.5]).words, "turn sharply right");
+  assert.equal(AccessRoute.turn([1, 0], [-1, 0.01]).words, "turn back");
+  assert.equal(AccessRoute.turn(null, [1, 0]), null);
+  // A path's shape decides how it sets off and arrives: this one leaves north, bends, and
+  // arrives heading east.
+  const net = {places: [{id: "a", x: 0, y: 100}, {id: "b", x: 100, y: 0}], paths: []};
+  const bend = {from: "a", to: "b", shape: [[0, 0]]};
+  assert.deepEqual(AccessRoute.heading(AccessRoute.trace(net, bend, "b")), [0, -100]);
+  assert.deepEqual(AccessRoute.heading(AccessRoute.trace(net, bend, "b"), true), [100, 0]);
+  // Walked the other way, it sets off west and arrives heading south.
+  assert.equal(AccessRoute.compass(AccessRoute.heading(AccessRoute.trace(net, bend, "a"))), "west");
+  assert.equal(AccessRoute.compass(AccessRoute.heading(AccessRoute.trace(net, bend, "a"), true)), "south");
+});
+
+test("directions name the way to set off, then each turn", () => {
+  // Low is south of High; Ring corner is east of both. Going round: north-east to the
+  // corner, then a sharp left back north-west to High.
+  const leg = AccessRoute.leg({mobility: "manual_wheelchair", chairWidthCm: 60}, hill(), "low", "high");
+  assert.equal(leg.steps.length, 1, "Ring Road is one street");
+  assert.match(leg.steps[0].text, /^Go north-east along Ring Road/);
+  const net = hill({
+    paths: [
+      {id: "ring1", name: "East Road", from: "low", to: "ring", lengthM: 200, gradientPct: 1, widthCm: 200, surface: "smooth", kerbCm: 0, steps: 0},
+      {id: "ring2", name: "North Road", from: "ring", to: "high", lengthM: 200, gradientPct: 2, widthCm: 200, surface: "smooth", kerbCm: 0, steps: 0},
+    ],
+  });
+  const round = AccessRoute.leg({}, net, "low", "high");
+  assert.deepEqual(round.steps.map(s => s.turn), [null, "left"]);
+  assert.match(round.steps[1].text, /^Then turn left along North Road for 200 m to High, where you arrive/);
 });

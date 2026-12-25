@@ -45,7 +45,7 @@ try {
   // Step-by-step directions under each journey, and the day in plain words, read aloud only
   // with a voice on this device.
   const steps = JSON.parse(await browser.evaluate(example, `JSON.stringify([...document.querySelectorAll("#route-legs .leg-steps li")].map(li => li.textContent))`));
-  expect(steps.length >= 2 && /^Go along /.test(steps[0]) && steps.some(t => /where you arrive/.test(t)), `each journey has step-by-step directions (${steps[0]})`);
+  expect(steps.length >= 2 && /^Go [a-z-]+ (along|across) /.test(steps[0]) && steps.some(t => /^Then (turn|bear|carry)/.test(t)) && steps.some(t => /where you arrive/.test(t)), `each journey has step-by-step directions, with which way to set off and turn (${steps[0]})`);
   await browser.evaluate(example, `document.querySelector("#read-day").click(), true`);
   const spoken = await browser.until(example, `(() => { const n = document.querySelector("#export-note").textContent; return /no voice of its own|Reading your day aloud/.test(n) ? n : ""; })()`, 5000, "the read-aloud answer");
   const plain = JSON.parse(await browser.evaluate(example, `JSON.stringify({open: document.querySelector("#plain-words").open, words: [...document.querySelectorAll("#plain-words-list li")].map(li => li.textContent)})`));

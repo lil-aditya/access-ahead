@@ -580,6 +580,103 @@ export class AccessRoute {
   }
 
   /**
+   * The eight compass points, clockwise from north. On a network's map larger y is further
+   * south, so north is up.
+   */
+  static COMPASS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+
+  /**
+   * The points a path is walked through, in the direction walked: the place it leaves, the
+   * bends of its shape, the place it reaches.
+   *
+   * :param net: The network for a date.
+   * :param path: The path.
+   * :param towards: The place it is walked towards.
+   * :return: A list of [x, y], or null when a place is missing.
+   */
+  static trace(net, path, towards) {
+    const place = id => net.places.find(p => p.id === id);
+    const a = place(path.from);
+    const b = place(path.to);
+    if (!a || !b) {
+      return null;
+    }
+    const points = [[a.x, a.y], ...(path.shape || []), [b.x, b.y]];
+    return towards === path.from ? points.reverse() : points;
+  }
+
+  /**
+   * The direction a walked path sets off in, or arrives from, as a vector on the map.
+   *
+   * :param points: From trace().
+   * :param end: True for the way it arrives, false for the way it sets off.
+   * :return: [dx, dy], or null when the points do not give one.
+   */
+  static heading(points, end = false) {
+    if (!points) {
+      return null;
+    }
+    // The first (or last) bend that is not on top of the place gives the direction.
+    const list = end ? [...points].reverse() : points;
+    const [x0, y0] = list[0];
+    for (const [x, y] of list.slice(1)) {
+      if (x !== x0 || y !== y0) {
+        return end ? [x0 - x, y0 - y] : [x - x0, y - y0];
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The compass point a direction heads towards.
+   *
+   * :param vector: [dx, dy], with y growing southwards.
+   * :return: Such as "north-east", or null.
+   */
+  static compass(vector) {
+    if (!vector) {
+      return null;
+    }
+    const bearing = (Math.atan2(vector[0], -vector[1]) * 180 / Math.PI + 360) % 360;
+    return AccessRoute.COMPASS[Math.round(bearing / 45) % 8];
+  }
+
+  /**
+   * The turn from one direction into the next, as a person walking would say it.
+   *
+   * :param arrive: The direction the last path arrives from, [dx, dy].
+   * :param leave: The direction the next path sets off in, [dx, dy].
+   * :return: {turn, words, degrees}: turn is "straight", "bear left", "left", "sharp left",
+   *   "back", and the same to the right; words read "carry straight on", "bear left", "turn
+   *   left", "turn sharply left" or "turn back"; degrees, positive to the right. Null when a
+   *   direction is not known.
+   */
+  static turn(arrive, leave) {
+    if (!arrive || !leave) {
+      return null;
+    }
+    // With y growing southwards, a positive cross product turns clockwise: to the right.
+    const cross = arrive[0] * leave[1] - arrive[1] * leave[0];
+    const dot = arrive[0] * leave[0] + arrive[1] * leave[1];
+    const degrees = Math.atan2(cross, dot) * 180 / Math.PI;
+    const side = degrees > 0 ? "right" : "left";
+    const size = Math.abs(degrees);
+    if (size < 25) {
+      return {turn: "straight", words: "carry straight on", degrees: Math.round(degrees)};
+    }
+    if (size < 60) {
+      return {turn: `bear ${side}`, words: `bear ${side}`, degrees: Math.round(degrees)};
+    }
+    if (size < 135) {
+      return {turn: side, words: `turn ${side}`, degrees: Math.round(degrees)};
+    }
+    if (size < 170) {
+      return {turn: `sharp ${side}`, words: `turn sharply ${side}`, degrees: Math.round(degrees)};
+    }
+    return {turn: "back", words: "turn back", degrees: Math.round(degrees)};
+  }
+
+  /**
    * Turn a route into steps a person can follow, or have read to them: each street walked
    * in order, joined while the name stays the same, with its length, surface, slope, any
    * narrow width, kerb or steps, seats, notes and that day's works, and the place it ends at.
@@ -589,7 +686,9 @@ export class AccessRoute {
    * :param from: The start place id.
    * :param limits: The visitor's limits, for what to take care with; optional.
    * :param rests: Where the visitor rests, from shortest(): [{path} or {place}].
-   * :return: [{name, lengthM, toName, text, care, rest}], in order.
+   * :return: [{name, lengthM, toName, text, care, rest, heading, turn}], in order. The first
+   *   step says which way to set off (heading, a compass point); each later one says which
+   *   way to turn into it (turn, from turn()), both worked out from the map's coordinates.
    */
   static directions(net, paths, from, limits = null, rests = []) {
     const placeName = id => net.places.find(p => p.id === id)?.name || id;
@@ -645,6 +744,14 @@ export class AccessRoute {
       const restPlaces = step.towards.filter((id, j) => (j < step.towards.length - 1 || i < steps.length - 1) && rests.some(r => r.place === id));
       const rest = restOn || restPlaces.length > 0;
       const toName = placeName(step.to);
+      // Which way to set off, or which way to turn from the street before.
+      const setOff = AccessRoute.heading(AccessRoute.trace(net, ps[0], step.towards[0]));
+      const heading = i === 0 ? AccessRoute.compass(setOff) : null;
+      const before = steps[i - 1];
+      const turned = before
+        ? AccessRoute.turn(AccessRoute.heading(AccessRoute.trace(net, before.paths[before.paths.length - 1], before.towards[before.towards.length - 1]), true), setOff)
+        : null;
+      const lead = i === 0 ? (heading ? `Go ${heading}` : "Go") : (turned ? `Then ${turned.words}` : "Then go");
       const arrive = i === steps.length - 1 ? ", where you arrive" : "";
       // A square or a park is crossed, and the place at its far side may share its name.
       const how = toName === step.name
@@ -656,9 +763,11 @@ export class AccessRoute {
         name: step.name,
         lengthM: lengthM,
         toName: toName,
-        text: `${i === 0 ? "Go" : "Then go"} ${how}: ${parts.join(", ")}.${extra.length ? ` ${extra.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(". ")}.` : ""}`,
+        text: `${lead} ${how}: ${parts.join(", ")}.${extra.length ? ` ${extra.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(". ")}.` : ""}`,
         care: care,
         rest: rest,
+        heading: heading,
+        turn: turned ? turned.turn : null,
       };
     });
   }

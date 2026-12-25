@@ -639,3 +639,14 @@ test("transfer side: a visitor who transfers from the right is turned away only 
   assert.equal(verdict(TheatreData), "fits");
   assert.equal(verdict(LibraryData), "fits");
 });
+
+test("Wrenmouth's directions set off and turn the way its map shows", () => {
+  const net = streetsFor(26);
+  const walk = AccessRoute.leg({}, net, "cafe", "museum");
+  assert.deepEqual(walk.steps.map(s => s.heading || s.turn), ["south", "left", "bear right"]);
+  assert.match(walk.steps[0].text, /^Go south along Pier Lane for 60 m to Pier Lane corner/);
+  assert.match(walk.steps[1].text, /^Then turn left along Harbour Road for 490 m to Quay corner/);
+  // The way back is the mirror: north-west along The Quay, then right up Pier Lane.
+  const back = AccessRoute.leg({}, net, "museum", "cafe");
+  assert.deepEqual(back.steps.map(s => s.heading || s.turn), ["north-west", "bear left", "right"]);
+});
