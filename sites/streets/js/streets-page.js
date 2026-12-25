@@ -7,6 +7,7 @@ import { AccessMatch } from "../kit/access-match.js";
 import { AccessRoute } from "../kit/access-route.js";
 import { AccessMap } from "../kit/access-map.js";
 import { SITES } from "../config.js";
+import { ImportPanel } from "./import-panel.js";
 
 export class App {
   /**
@@ -68,6 +69,8 @@ export class StreetsPage {
     this.doc.querySelector("#planner-link").href = `${SITES.planner}/`;
     this.renderStreets();
     this.setDate(this.today);
+    this.importer = new ImportPanel(this.doc, this.today, (box, leg) => this.renderLeg(box, leg));
+    this.importer.start();
   }
 
   /**

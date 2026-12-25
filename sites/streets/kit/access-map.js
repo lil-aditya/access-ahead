@@ -68,10 +68,11 @@ export class AccessMap {
         grow(x, y);
       }
     }
-    // Sizes are for a map about 1,000 units across, like Wrenmouth's; a larger area, such as
-    // one imported in metres, scales its labels, lines and markers up to match.
-    const extent = Math.max(box.x1 - box.x0, box.y1 - box.y0);
-    const k = Math.max(1, extent / 1100);
+    // Sizes are for a map 700 to 1,100 units across, like Wrenmouth's. An area drawn larger
+    // or smaller, such as a town or a few streets imported in metres, scales its labels,
+    // lines and markers to match.
+    const extent = Math.max(box.x1 - box.x0, box.y1 - box.y0, 1);
+    const k = extent < 700 ? extent / 700 : Math.max(1, extent / 1100);
     const size = n => Math.round(n * k * 10) / 10;
     const pad = size(110);
     const minX = box.x0 - pad;
@@ -123,7 +124,13 @@ export class AccessMap {
       const cx = points.length === 2 ? (a.x + b.x) / 2 : points.length % 2 ? mid[0] : (mid[0] + before[0]) / 2;
       const cy = points.length === 2 ? (a.y + b.y) / 2 : points.length % 2 ? mid[1] : (mid[1] + before[1]) / 2;
       const name = path.name.replace(/ \((lower|upper|east|west)\)$/, "");
-      if (!labelled.has(name)) {
+      // A street is named once, on a stretch long enough to hold some of its name: a few
+      // metres of crossing would only cover its neighbours.
+      let drawn = 0;
+      for (let i = 1; i < points.length; i++) {
+        drawn += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+      }
+      if (!labelled.has(name) && (path.lx !== null && path.lx !== undefined || drawn >= size(45))) {
         labelled.add(name);
         const label = AccessMap.node("text", {
           x: path.lx ?? cx, y: path.ly ?? cy - size(10), "text-anchor": "middle", class: "access-map-street",

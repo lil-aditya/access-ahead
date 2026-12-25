@@ -178,6 +178,23 @@ thead th { background: #e7efe8; }
 @media (max-width: 900px) { .map-grid, .route-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .field-row { grid-template-columns: minmax(0, 1fr); } }
 
+/* Publish your own town's streets */
+.lead-small { max-width: 70ch; }
+#osm-form, #osm-route-form { display: grid; gap: 14px; }
+.or-row { margin: 0; color: var(--muted); font-weight: 700; }
+.osm-network { margin-top: 24px; }
+.osm-network h3 { margin: 0 0 10px; }
+.osm-network .route-result, .osm-download { margin-top: 14px; }
+.osm-download p { margin: 8px 0 0; }
+.osm-known { margin: 8px 0 12px; }
+.osm-known caption { padding: 0 0 6px; }
+.osm-known th, .osm-known td { padding: 6px 10px; }
+.osm-network .map-grid { grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); }
+#osm-file { padding: 6px; }
+.chip[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
+#osm-sample { justify-self: start; }
+@media (max-width: 900px) { .osm-network .map-grid { grid-template-columns: minmax(0, 1fr); } }
+
 /* The hidden attribute always hides, whatever display a class sets. */
 [hidden] { display: none !important; }
 /* On a phone the wrapped header would take a quarter of the screen: let it scroll away. */

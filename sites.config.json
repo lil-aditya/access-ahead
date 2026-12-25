@@ -23,7 +23,8 @@
     "streets": {
       "folder": "sites/streets",
       "network": "wrenmouth_streets",
-      "port": 8094
+      "port": 8094,
+      "samples": ["harbour-sample.osm"]
     },
     "builder": {
       "folder": "sites/builder",

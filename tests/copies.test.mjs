@@ -25,6 +25,17 @@ test("each site's kit/ is the Access Statement kit, byte for byte", () => {
   }
 });
 
+test("a site's samples/ are the kit's examples, byte for byte", () => {
+  let checked = 0;
+  for (const [name, site] of existingSites(config)) {
+    for (const file of site.samples || []) {
+      assert.ok(readFileSync(path.join(KIT, "examples", file)).equals(readFileSync(path.join(site.dir, "samples", file))), `${name}/samples/${file} is stale: run node tools/sync.mjs`);
+      checked++;
+    }
+  }
+  assert.ok(checked > 0, "the streets site serves the kit's sample export");
+});
+
 test("each site's runtime/ is the skill's runtime, unchanged", () => {
   const runtime = path.join(SKILL, "runtime");
   const expected = files(runtime);

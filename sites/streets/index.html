@@ -21,6 +21,7 @@
           <li><a href="#map">Map and works</a></li>
           <li><a href="#route">Check a route</a></li>
           <li><a href="#streets">Every street</a></li>
+          <li><a href="#import">Your town</a></li>
           <li><a href="#assistant">Ask us</a></li>
         </ul>
       </nav>
@@ -118,7 +119,61 @@
       </div>
     </section>
 
-    <section id="assistant" class="band band-alt assistant" aria-labelledby="assistant-heading">
+    <section id="import" class="band band-alt" aria-labelledby="import-heading">
+      <div class="wrap">
+        <h2 id="import-heading">Publish your own town's streets</h2>
+        <p class="lead-small">Wrenmouth was surveyed by hand. Your town is probably on OpenStreetMap already, and the map often records slopes and which way they climb, widths, surfaces, kerbs at crossings, steps, benches and bus stops. Load an export here and this page turns it into a street network in the same open format, ready for any planner to route on. The file is read on this device: nothing is uploaded.</p>
+        <div class="route-grid">
+          <form id="osm-form" class="panel" novalidate>
+            <div class="field">
+              <label for="osm-name">The area's name</label>
+              <input id="osm-name" name="name" type="text" autocomplete="off" placeholder="Such as Wrenmouth town centre">
+            </div>
+            <div class="field">
+              <label for="osm-file">An OpenStreetMap export</label>
+              <input id="osm-file" name="file" type="file" accept=".osm,.xml,.json,application/json,application/xml" aria-describedby="osm-file-hint">
+              <p id="osm-file-hint" class="hint">An .osm file from openstreetmap.org: zoom to your town centre and press Export. Or Overpass JSON.</p>
+            </div>
+            <p class="or-row">or</p>
+            <button type="button" id="osm-sample" class="chip" aria-disabled="false">Try a sample export</button>
+          </form>
+          <div id="osm-result" class="panel route-result" tabindex="-1" aria-live="polite"></div>
+        </div>
+        <div id="osm-network" class="osm-network" hidden>
+          <div class="map-grid">
+            <div>
+              <h3>The network on a map</h3>
+              <div id="osm-map" class="map-box"></div>
+            </div>
+            <div>
+              <h3>Check a route on it</h3>
+              <form id="osm-route-form" class="panel" novalidate>
+                <div class="field"><label for="osm-from">From</label><select id="osm-from" name="osm-from"></select></div>
+                <div class="field"><label for="osm-to">To</label><select id="osm-to" name="osm-to"></select></div>
+                <div class="field">
+                  <label for="osm-mobility">How you get around</label>
+                  <select id="osm-mobility" name="osm-mobility">
+                    <option value="none">On foot</option>
+                    <option value="walking_aid">Walking stick, frame or crutches</option>
+                    <option value="manual_wheelchair" selected>Manual wheelchair</option>
+                    <option value="powered_wheelchair">Powered wheelchair</option>
+                    <option value="scooter">Mobility scooter</option>
+                  </select>
+                </div>
+                <button type="submit" class="primary">Check this route</button>
+              </form>
+              <div id="osm-route-result" class="panel route-result" tabindex="-1" aria-live="polite"></div>
+              <div class="panel osm-download">
+                <button type="button" id="osm-download" class="primary">Download the street network</button>
+                <p id="osm-download-note" class="hint" role="status"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="assistant" class="band assistant" aria-labelledby="assistant-heading">
       <div class="wrap">
         <h2 id="assistant-heading">Ask Wrenmouth Streets</h2>
         <p>Ask about a street, the works on a date, or a step-free route between two places.</p>

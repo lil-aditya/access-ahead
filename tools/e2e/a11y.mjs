@@ -210,6 +210,12 @@ try {
       }`);
       await browser.until(page, `document.querySelector("#route-result")?.innerText.trim().length > 0`, 10000, "streets: route result");
       await audit(page, "streets: a route checked");
+      // Another town published from OpenStreetMap: the report, the map and a route on it.
+      await browser.evaluate(page, `document.querySelector("#osm-sample").click(), true`);
+      await browser.until(page, `!document.querySelector("#osm-network").hidden`, 15000, "streets: the sample export read");
+      await browser.evaluate(page, `document.querySelector("#osm-route-form button[type=submit]").click(), true`);
+      await browser.until(page, `document.querySelector("#osm-route-result")?.innerText.trim().length > 0`, 10000, "streets: a route on the imported town");
+      await audit(page, "streets: a town imported from OpenStreetMap, with a route on it");
     }
     if (name === "builder") {
       await browser.until(page, `document.querySelectorAll(".builder-section").length > 10`, 15000, "builder form");

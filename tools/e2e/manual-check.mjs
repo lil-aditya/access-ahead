@@ -346,6 +346,44 @@ Find days: ${days.tally}
 Streets route check: ${streetsRoute.text.replace(/\s+/g, " ").slice(0, 300)}`);
   expect(/Doesn't work/.test(streetsRoute.text) && /Closed to pedestrians/.test(streetsRoute.text) && /Take the bus/.test(streetsRoute.text), "the streets page's own checker finds the closure and suggests the bus");
   expect(/Gull Street \(upper\): Closed to pedestrians/.test(streetsRoute.works), "the streets page lists that day's works");
+  // Publishing another town from OpenStreetMap: the kit's sample export, read on the page.
+  await browser.evaluate(streetsPage, `document.querySelector("#osm-sample").click(), true`);
+  await browser.until(streetsPage, `/Harbour sample/.test(document.querySelector("#osm-result").textContent)`, 15000, "the sample export read");
+  const importFocus = await browser.evaluate(streetsPage, `document.activeElement?.id || ""`);
+  const imported = JSON.parse(await browser.evaluate(streetsPage, `{
+    const report = document.querySelector("#osm-result").innerText;
+    const from = document.querySelector("#osm-from").selectedOptions[0]?.textContent;
+    const to = document.querySelector("#osm-to").selectedOptions[0]?.textContent;
+    document.querySelector("#osm-route-form button[type=submit]").click();
+    document.querySelector("#osm-download").click();
+    JSON.stringify({
+      report, from, to,
+      shown: !document.querySelector("#osm-network").hidden,
+      drawn: document.querySelectorAll("#osm-map svg.access-map line, #osm-map svg.access-map polyline").length,
+      route: document.querySelector("#osm-route-result").innerText,
+      focus: document.activeElement?.id || "",
+      note: document.querySelector("#osm-download-note").textContent,
+    });
+  }`));
+  console.log(`\nImported sample: ${imported.report.replace(/\s+/g, " ").slice(0, 240)}\nRoute on it: ${imported.route.replace(/\s+/g, " ").slice(0, 240)}`);
+  expect(/9 places and 10 paths/.test(imported.report) && /To survey next/.test(imported.report) && /Measure the slope of 2 paths/.test(imported.report) && /© OpenStreetMap contributors/.test(imported.report) && importFocus === "osm-result",
+    `the streets page reads the sample OpenStreetMap export on the device, says what to survey next, and moves focus to the result (${importFocus})`);
+  expect(imported.shown && imported.drawn >= 10 && imported.from === "Saltwater Café (venue)" && imported.to === "Tidepool Gallery (venue)",
+    `the imported network is drawn, with its venues offered for a route (${imported.drawn} paths drawn)`);
+  expect(/With care/.test(imported.route) && /Then turn left along Crossing of Harbour Street/.test(imported.route) && /Chapel Lane/.test(imported.route) && imported.focus === "osm-route-result",
+    "a route on the imported town keeps a manual wheelchair off its steps and its raised kerb, turn by turn");
+  expect(/harbour-sample-fictional-street-network\.json is downloaded/.test(imported.note), `the imported network can be downloaded (${imported.note})`);
+  const refused = await browser.evaluate(streetsPage, `{
+    const input = document.querySelector("#osm-file");
+    const files = new DataTransfer();
+    files.items.add(new File(["just some text"], "notes.osm"));
+    input.files = files.files;
+    input.dispatchEvent(new Event("change"));
+    await new Promise(r => setTimeout(r, 300));
+    JSON.stringify({text: document.querySelector("#osm-result").innerText, hidden: document.querySelector("#osm-network").hidden});
+  }`);
+  const refusedShown = JSON.parse(refused);
+  expect(/not an OpenStreetMap export/.test(refusedShown.text) && refusedShown.hidden, `a file that is not an export is refused with the reason (${refusedShown.text})`);
   const streetsProblems = browser.problems(streetsPage).filter(p => !/Password field is not contained in a form/.test(p));
   expect(streetsProblems.length === 0, `no console errors on the streets page${streetsProblems.length ? `: ${streetsProblems.join(" | ")}` : ""}`);
   console.log(`\nscreenshot: ${path.join(out, "planner-checked.png")}`);

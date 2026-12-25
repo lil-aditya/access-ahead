@@ -27,6 +27,12 @@ try {
       await browser.until(page, `document.querySelector("#try-example-note").textContent.startsWith("The example is filled in")`, 30000, "the example day");
       await browser.evaluate(page, `document.querySelectorAll("details").forEach(d => d.open = true), true`);
     }
+    if (name === "streets") {
+      // At its busiest: a town imported from OpenStreetMap, with a route checked on it.
+      await browser.evaluate(page, `document.querySelector("#osm-sample").click(), true`);
+      await browser.until(page, `!document.querySelector("#osm-network").hidden`, 15000, "the sample export read");
+      await browser.evaluate(page, `document.querySelector("#osm-route-form button[type=submit]").click(), document.querySelectorAll("details").forEach(d => d.open = true), true`);
+    }
     const wide = JSON.parse(await browser.evaluate(page, `JSON.stringify({
       scroll: document.documentElement.scrollWidth,
       offenders: [...document.querySelectorAll("body *")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > ${WIDTH + 2} && getComputedStyle(e).position !== "fixed"; })
